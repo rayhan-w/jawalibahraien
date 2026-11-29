@@ -25,6 +25,34 @@ export async function POST(req) {
   if (denied) return denied;
   try {
     const body = await req.json();
+
+    if (db.hasDb) {
+      // Persist every key to the settings table; a failed write is reported
+      // honestly instead of silently landing in volatile memory.
+      try {
+        for (const [key, val] of Object.entries(body)) {
+          const value = val === null || val === undefined
+            ? ''
+            : typeof val === 'object'
+              ? JSON.stringify(val)
+              : String(val);
+          await db.queryStrict(
+            `INSERT INTO settings (setting_key, setting_value) VALUES (?, ?)
+             ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
+            [key, value]
+          );
+        }
+        const [rows] = await db.queryStrict('SELECT setting_key, setting_value FROM settings');
+        const settingsObj = {};
+        rows.forEach((r) => {
+          settingsObj[r.setting_key] = r.setting_value;
+        });
+        return NextResponse.json({ success: true, message: 'Settings saved successfully', data: settingsObj });
+      } catch (err) {
+        return NextResponse.json({ success: false, message: err.message }, { status: 500 });
+      }
+    }
+
     const mock = db.getMockDb().settings;
     for (const [key, val] of Object.entries(body)) {
       mock[key] = val;

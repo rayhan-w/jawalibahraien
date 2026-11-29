@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
+import db from '@/lib/db';
 import { customersFromOrders } from '@/lib/store';
+import { mapOrderRow } from '@/lib/rows';
 
 const seedCustomers = [
   { id: 1, name: 'Ahmed Al-Khalifa', phone: '+973 3988 1234', orders_count: 5, total_orders: 5, total_spent: 890.500, city: 'Manama', country: 'Bahrain' },
@@ -12,8 +14,20 @@ export async function GET(req) {
   try {
     const { searchParams } = new URL(req.url);
     const phone = searchParams.get('phone');
+
+    let derived = null;
+    if (db.hasDb) {
+      try {
+        const [rows] = await db.queryStrict('SELECT * FROM orders ORDER BY created_at DESC');
+        derived = customersFromOrders(rows.map(mapOrderRow));
+      } catch (err) {
+        console.warn('admin customers: DB read failed, using in-memory store:', err.message);
+      }
+    }
+    if (!derived) derived = customersFromOrders();
+
     const byPhone = new Map();
-    for (const c of customersFromOrders()) byPhone.set(c.phone.replace(/\s+/g, ''), c);
+    for (const c of derived) byPhone.set(c.phone.replace(/\s+/g, ''), c);
     for (const c of seedCustomers) {
       const key = c.phone.replace(/\s+/g, '');
       if (!byPhone.has(key)) byPhone.set(key, c);

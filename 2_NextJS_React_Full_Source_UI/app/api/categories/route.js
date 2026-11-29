@@ -1,9 +1,20 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import db from '@/lib/db';
+import { mapCategoryRow } from '@/lib/rows';
 
 export async function GET() {
   try {
+    if (db.hasDb) {
+      try {
+        const [rows] = await db.queryStrict(
+          'SELECT * FROM categories ORDER BY sort_order ASC, id ASC'
+        );
+        return NextResponse.json({ success: true, data: rows.map(mapCategoryRow) });
+      } catch (err) {
+        console.warn('categories: DB read failed, using in-memory data:', err.message);
+      }
+    }
     const mock = db.getMockDb();
     const sorted = [...mock.categories].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
     return NextResponse.json({ success: true, data: sorted });
@@ -26,6 +37,19 @@ export async function POST(req) {
       icon: body.icon || 'fa-tag',
       sort_order: body.sort_order || mock.categories.length + 1,
     };
+
+    if (db.hasDb) {
+      try {
+        await db.queryStrict(
+          'INSERT INTO categories (id, name, name_ar, slug, icon, sort_order) VALUES (?, ?, ?, ?, ?, ?)',
+          [newCat.id, newCat.name, newCat.name_ar, newCat.slug, newCat.icon, newCat.sort_order]
+        );
+      } catch (err) {
+        return NextResponse.json({ success: false, message: err.message }, { status: 500 });
+      }
+      return NextResponse.json({ success: true, data: newCat });
+    }
+
     mock.categories.push(newCat);
     return NextResponse.json({ success: true, data: newCat });
   } catch (err) {

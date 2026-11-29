@@ -1,6 +1,23 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import db from '@/lib/db';
+import { mapProductRow, pickProductFields, round3 } from '@/lib/rows';
+
+// Product list source: the real MySQL DB when configured (db.hasDb), the
+// in-memory mock otherwise. A failed DB read falls back to the mock with a
+// warning so the storefront never hard-crashes.
+async function loadProducts() {
+  const mock = db.getMockDb();
+  if (db.hasDb) {
+    try {
+      const [rows] = await db.queryStrict('SELECT * FROM products');
+      return rows.map(mapProductRow);
+    } catch (err) {
+      console.warn('products: DB read failed, using in-memory catalog:', err.message);
+    }
+  }
+  return [...mock.products];
+}
 
 export async function GET(req) {
   try {
@@ -10,9 +27,8 @@ export async function GET(req) {
     const filter = searchParams.get('filter');
     const sort = searchParams.get('sort');
     const limit = parseInt(searchParams.get('limit') || '50', 10);
-    const mock = db.getMockDb();
 
-    let items = [...mock.products];
+    let items = await loadProducts();
 
     // Search filter
     if (search && search.trim()) {
@@ -88,14 +104,19 @@ export async function POST(req) {
       title: body.title,
       title_ar: body.title_ar || body.title,
       brand: body.brand || 'Jawali',
-      price: Number(body.price || 0),
-      old_price: body.old_price ? Number(body.old_price) : null,
+      sku: body.sku || '',
+      price: round3(body.price || 0),
+      old_price: body.old_price ? round3(body.old_price) : null,
       stock: Number(body.stock || 10),
       badge: body.badge || '',
       image: body.image || '/logo.PNG',
-      rating: 4.8,
-      reviews_count: 0,
-      category_id: body.category_id || 1,
+      rating: body.rating !== undefined && body.rating !== '' && body.rating !== null
+        ? Number(body.rating)
+        : 4.8,
+      reviews_count: body.reviews_count !== undefined && body.reviews_count !== '' && body.reviews_count !== null
+        ? Number(body.reviews_count)
+        : 0,
+      category_id: body.category_id ? Number(body.category_id) : 1,
       sub_category: body.sub_category || '',
       is_featured: body.is_featured ? 1 : 0,
       is_bestseller: body.is_bestseller ? 1 : 0,
@@ -105,6 +126,28 @@ export async function POST(req) {
       description: body.description || '',
       description_ar: body.description_ar || body.description || '',
     };
+
+    if (db.hasDb) {
+      // Persist EVERY field the admin form sends (badge_ar, gallery_images,
+      // features, condition, ...) so nothing is lost on redeploy/restart.
+      const fields = pickProductFields(
+        { ...body, ...newProduct, views: newProduct.views },
+        { forInsert: true }
+      );
+      const fullProduct = { id: newProduct.id, ...fields };
+      const columns = ['id', ...Object.keys(fields)];
+      const placeholders = columns.map(() => '?').join(', ');
+      try {
+        await db.queryStrict(
+          `INSERT INTO products (${columns.join(', ')}) VALUES (${placeholders})`,
+          columns.map((c) => fullProduct[c])
+        );
+      } catch (err) {
+        return NextResponse.json({ success: false, message: err.message }, { status: 500 });
+      }
+      return NextResponse.json({ success: true, data: fullProduct });
+    }
+
     mock.products.unshift(newProduct);
     return NextResponse.json({ success: true, data: newProduct });
   } catch (err) {

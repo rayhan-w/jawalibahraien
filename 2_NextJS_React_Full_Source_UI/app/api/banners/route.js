@@ -1,9 +1,18 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import db from '@/lib/db';
+import { mapBannerRow } from '@/lib/rows';
 
 export async function GET() {
   try {
+    if (db.hasDb) {
+      try {
+        const [rows] = await db.queryStrict('SELECT * FROM banners ORDER BY sort_order ASC, id ASC');
+        return NextResponse.json({ success: true, data: rows.map(mapBannerRow) });
+      } catch (err) {
+        console.warn('banners: DB read failed, using in-memory data:', err.message);
+      }
+    }
     const mock = db.getMockDb();
     return NextResponse.json({ success: true, data: mock.banners });
   } catch (err) {
@@ -32,6 +41,25 @@ export async function POST(req) {
       is_active: 1,
       sort_order: 1,
     };
+
+    if (db.hasDb) {
+      try {
+        await db.queryStrict(
+          `INSERT INTO banners (id, title, title_ar, subtitle, subtitle_ar, badge, badge_ar, image, link, button_text, button_text_ar, is_active, sort_order)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            newBanner.id, newBanner.title, newBanner.title_ar, newBanner.subtitle,
+            newBanner.subtitle_ar, newBanner.badge, newBanner.badge_ar, newBanner.image,
+            newBanner.link, newBanner.button_text, newBanner.button_text_ar,
+            newBanner.is_active, newBanner.sort_order,
+          ]
+        );
+      } catch (err) {
+        return NextResponse.json({ success: false, message: err.message }, { status: 500 });
+      }
+      return NextResponse.json({ success: true, data: newBanner });
+    }
+
     mock.banners.push(newBanner);
     return NextResponse.json({ success: true, data: newBanner });
   } catch (err) {

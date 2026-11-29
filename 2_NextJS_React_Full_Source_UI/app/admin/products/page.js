@@ -41,8 +41,8 @@ export default function AdminProductsPage() {
     warranty: '',
     colors: '',
     sizes: '',
-    rating: '4.8',
-    reviews_count: '120',
+    rating: '0',
+    reviews_count: '0',
     is_featured: false,
     is_bestseller: false,
     is_new: false,
@@ -204,8 +204,8 @@ export default function AdminProductsPage() {
       warranty: '1 Year Official Warranty',
       colors: '',
       sizes: '',
-      rating: '4.8',
-      reviews_count: '120',
+      rating: '0',
+      reviews_count: '0',
       is_featured: false,
       is_bestseller: false,
       is_new: false,
@@ -393,12 +393,17 @@ export default function AdminProductsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const json = await res.json();
-      if (json.success) {
+      let json = null;
+      try {
+        json = await res.json();
+      } catch {
+        json = null;
+      }
+      if (res.ok && json?.success) {
         setIsModalOpen(false);
         loadData();
       } else {
-        alert(json.message || 'Operation failed');
+        alert(json?.message || `Operation failed (HTTP ${res.status}). The product was not saved — please try again.`);
       }
     } catch (err) {
       alert('Server error occurred');
@@ -424,14 +429,24 @@ export default function AdminProductsPage() {
   const toggleStatus = async (p, field) => {
     try {
       const updatedVal = !p[field];
-      await fetch(`/api/products/${p.id}`, {
+      const res = await fetch(`/api/products/${p.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ [field]: updatedVal }),
       });
+      let json = null;
+      try {
+        json = await res.json();
+      } catch {
+        json = null;
+      }
+      if (!res.ok || !json?.success) {
+        alert(json?.message || 'Status update failed — please try again.');
+      }
       loadData();
     } catch (e) {
       console.error(e);
+      alert('সার্ভার সমস্যা হয়েছে।');
     }
   };
 

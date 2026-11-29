@@ -86,7 +86,7 @@ export default function FloatingSupport() {
       <style jsx>{`
         .floating-support-container {
           position: fixed;
-          bottom: 75px;
+          bottom: 100px;
           left: 16px;
           right: auto;
           z-index: 1000;

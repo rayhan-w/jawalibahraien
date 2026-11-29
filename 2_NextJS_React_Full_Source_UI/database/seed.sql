@@ -36,5 +36,21 @@ INSERT INTO payment_methods (id, name, name_ar, code, type, icon, logo, is_activ
 ('cod', 'Cash on Delivery (الدفع عند الاستلام)', 'الدفع نقداً عند الاستلام (COD)', 'cod', 'cod', 'fa-hand-holding-dollar', '/cod-logo.svg', 1, '', '', 'Pay in cash directly to the courier agent when your package is delivered to your doorstep.', 'ادفع المبلغ نقداً لمندوب التوصيل عند استلام طلبك عند باب منزلك.', 'none', 0),
 ('credit_card', 'Debit & Credit Cards (Visa / Mastercard)', 'بطاقات مدى والائتمان (فيزا / ماستركارد)', 'card', 'gateway', 'fa-credit-card', '/online card.jpg', 0, 'Online Secure 3D Payment', '', 'Online card payment is not yet activated. Please use BenefitPay, STC Pay, or Cash on Delivery.', 'ادفع بأمان تام عبر بطاقتك الائتمانية أو بطاقة الخصم المباشر بحماية وتشفير عالي.', 'none', 0),
 ('stc_pay', 'STC Pay Bahrain', 'إس تي سي باي البحرين', 'stcpay', 'mobile_wallet', 'fa-wallet', '/stcpay.png', 1, '+973 33989339', '', 'Transfer through STC Pay wallet directly to our merchant number.', 'قم بالتحويل عبر محفظة STC Pay إلى رقم التاجر المعتمد.', 'none', 0),
-('bkash_nagad', 'bKash / Nagad (Bangladesh Branch Orders)', 'بيكاش / نقد (لطلبات فرع بنغلاديش)', 'bdt_wallet', 'mobile_wallet', 'fa-money-bill-transfer', '/bkash-Logo.png', 1, '01339893391 (Personal)', '', 'Send money to our official bKash/Nagad personal number and enter your TrxID below.', 'أرسل المبلغ إلى رقم بيكاش أو نقد الشخصي وأدخل رقم المعاملة أدناه.', 'none', 0)
+('bkash_nagad', 'bKash / Nagad (Bangladesh Branch Orders)', 'بيكاش / نقد (لطلبات فرع بنغلاديش)', 'bdt_wallet', 'mobile_wallet', 'fa-money-bill-transfer', '/bkash-Logo.png', 0, '01339893391 (Personal)', '', 'Send money to our official bKash/Nagad personal number and enter your TrxID below.', 'أرسل المبلغ إلى رقم بيكاش أو نقد الشخصي وأدخل رقم المعاملة أدناه.', 'none', 0)
 ON DUPLICATE KEY UPDATE name = VALUES(name), is_active = VALUES(is_active), account_number = VALUES(account_number), iban = VALUES(iban), instructions = VALUES(instructions);
+
+INSERT INTO sub_categories (id, category_id, name, name_ar, slug, sort_order) VALUES
+(1, 1, 'iPhone & iOS', 'آيفون و آي أو إس', 'iphone', 1),
+(2, 1, 'Samsung Galaxy', 'سامسونج جالكسي', 'samsung', 2),
+(3, 2, 'TWS Wireless Earbuds', 'سماعات بلوتوث لاسلكية', 'earbuds-audio', 3),
+(4, 4, 'Solar & Heavy Power Banks', 'شواحن شمسية وسعات ضخمة', 'solar-power-banks', 4),
+(5, 5, 'Fast PD Wall Chargers', 'شواحن جدارية سريعة', 'wall-chargers', 5),
+(6, 8, 'MagSafe Car Mounts', 'حوامل سيارات ماج سيف', 'magsafe-car-holders', 6),
+(7, 10, 'Gaming Mobile Triggers & Coolers', 'أزرار ومبردات ألعاب الجوال', 'gaming-accessories', 7)
+ON DUPLICATE KEY UPDATE name = VALUES(name), name_ar = VALUES(name_ar), category_id = VALUES(category_id), sort_order = VALUES(sort_order);
+
+INSERT INTO coupons (id, code, discount_type, discount_value, min_spend, is_active) VALUES
+(1, 'JAWALI10', 'percentage', 10, 10, 1),
+(2, 'BAHRAIN5', 'flat', 5, 25, 1),
+(3, 'WELCOME', 'flat', 2, 5, 1)
+ON DUPLICATE KEY UPDATE discount_type = VALUES(discount_type), discount_value = VALUES(discount_value), min_spend = VALUES(min_spend), is_active = VALUES(is_active);

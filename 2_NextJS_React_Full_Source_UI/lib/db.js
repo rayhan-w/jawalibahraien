@@ -319,7 +319,7 @@ const mockDb = {
       type: 'mobile_wallet',
       icon: 'fa-money-bill-transfer',
       logo: '/bkash-Logo.png',
-      is_active: true,
+      is_active: false,
       account_number: '01339893391 (Personal)',
       iban: '',
       instructions: 'Send money to our official bKash/Nagad personal number and enter your TrxID below.',
@@ -327,6 +327,20 @@ const mockDb = {
       fee_type: 'none',
       fee_amount: 0,
     }
+  ],
+  coupons: [
+    { id: 1, code: 'JAWALI10', discount_type: 'percentage', discount_value: 10, min_spend: 10, is_active: 1 },
+    { id: 2, code: 'BAHRAIN5', discount_type: 'flat', discount_value: 5, min_spend: 25, is_active: 1 },
+    { id: 3, code: 'WELCOME', discount_type: 'flat', discount_value: 2, min_spend: 5, is_active: 1 },
+  ],
+  subCategories: [
+    { id: 1, category_id: 1, name: 'iPhone & iOS', name_ar: 'آيفون و آي أو إس', slug: 'iphone', sort_order: 1 },
+    { id: 2, category_id: 1, name: 'Samsung Galaxy', name_ar: 'سامسونج جالكسي', slug: 'samsung', sort_order: 2 },
+    { id: 3, category_id: 2, name: 'TWS Wireless Earbuds', name_ar: 'سماعات بلوتوث لاسلكية', slug: 'earbuds-audio', sort_order: 3 },
+    { id: 4, category_id: 4, name: 'Solar & Heavy Power Banks', name_ar: 'شواحن شمسية وسعات ضخمة', slug: 'solar-power-banks', sort_order: 4 },
+    { id: 5, category_id: 5, name: 'Fast PD Wall Chargers', name_ar: 'شواحن جدارية سريعة', slug: 'wall-chargers', sort_order: 5 },
+    { id: 6, category_id: 8, name: 'MagSafe Car Mounts', name_ar: 'حوامل سيارات ماج سيف', slug: 'magsafe-car-holders', sort_order: 6 },
+    { id: 7, category_id: 10, name: 'Gaming Mobile Triggers & Coolers', name_ar: 'أزرار ومبردات ألعاب الجوال', slug: 'gaming-accessories', sort_order: 7 },
   ]
 };
 
@@ -360,7 +374,23 @@ const db = {
     if (lower.includes('from payment_methods')) {
       return [mockDb.paymentMethods, []];
     }
+    if (lower.includes('from coupons')) {
+      return [mockDb.coupons, []];
+    }
+    if (lower.includes('from sub_categories')) {
+      return [mockDb.subCategories, []];
+    }
     return [[], []];
+  },
+  // Strict query: requires a real MySQL pool and THROWS on error instead of
+  // silently falling back to the in-memory mock. Used for writes (and reads
+  // that must distinguish "DB empty" from "DB unreachable") whenever a real
+  // DB is configured, so failures surface honestly instead of vanishing.
+  async queryStrict(sql, params = []) {
+    if (!pool) {
+      throw new Error('Database is not configured');
+    }
+    return pool.query(sql, params);
   },
   getMockDb() {
     return mockDb;

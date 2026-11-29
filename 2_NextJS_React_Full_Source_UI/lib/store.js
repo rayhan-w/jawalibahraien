@@ -164,9 +164,7 @@ export function deleteReview(id) {
 
 const round3 = (n) => Math.round((Number(n) || 0) * 1000) / 1000;
 
-export function computeStats() {
-  const orders = store.orders;
-  const products = db.getMockDb().products || [];
+export function computeStats(orders = store.orders, products = db.getMockDb().products || []) {
   const nonCancelled = orders.filter((o) => o.status !== 'cancelled');
   const bhdOrders = nonCancelled.filter((o) => (o.currency || 'BHD') === 'BHD');
   const total_sales = round3(bhdOrders.reduce((s, o) => s + (Number(o.total_price) || 0), 0));
@@ -194,13 +192,20 @@ export function computeStats() {
     pendingDispatch: byStatus('pending') + byStatus('confirmed'),
     pendingPayments,
     stockOutCount: products.filter((p) => Number(p.stock) === 0).length,
+    // Latest orders for the dashboard "Recent Orders" table — same source
+    // as the totals above. `total_amount` aliases `total_price` because the
+    // dashboard table reads that field name.
+    recentOrders: [...orders]
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      .slice(0, 10)
+      .map((o) => ({ ...o, total_amount: o.total_price })),
   };
   return stats;
 }
 
-export function customersFromOrders() {
+export function customersFromOrders(orders = store.orders) {
   const map = new Map();
-  for (const o of store.orders) {
+  for (const o of orders) {
     const phone = (o.customer_phone || '').trim();
     if (!phone) continue;
     if (!map.has(phone)) {

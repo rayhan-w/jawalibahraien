@@ -23,11 +23,14 @@ CREATE TABLE IF NOT EXISTS products (
   title VARCHAR(500) NOT NULL,
   title_ar VARCHAR(500) NULL,
   brand VARCHAR(191) NULL,
+  sku VARCHAR(191) NULL,
   price DECIMAL(12,3) NOT NULL DEFAULT 0,
   old_price DECIMAL(12,3) NULL,
   stock INT NOT NULL DEFAULT 0,
   badge VARCHAR(100) NULL,
-  image TEXT NULL,
+  badge_ar VARCHAR(100) NULL,
+  image MEDIUMTEXT NULL,
+  gallery_images MEDIUMTEXT NULL,
   rating DECIMAL(3,2) NULL DEFAULT 0,
   reviews_count INT NOT NULL DEFAULT 0,
   category_id BIGINT NULL,
@@ -35,14 +38,43 @@ CREATE TABLE IF NOT EXISTS products (
   is_featured TINYINT(1) NOT NULL DEFAULT 0,
   is_bestseller TINYINT(1) NOT NULL DEFAULT 0,
   is_new TINYINT(1) NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
   sort_order INT NOT NULL DEFAULT 0,
   views INT NOT NULL DEFAULT 0,
   description TEXT NULL,
   description_ar TEXT NULL,
+  short_description TEXT NULL,
+  features TEXT NULL,
+  warranty VARCHAR(500) NULL,
+  colors VARCHAR(500) NULL,
+  sizes VARCHAR(500) NULL,
+  `condition` VARCHAR(50) NULL DEFAULT 'New',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_products_category (category_id),
   CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS sub_categories (
+  id BIGINT NOT NULL PRIMARY KEY,
+  category_id BIGINT NOT NULL,
+  name VARCHAR(191) NOT NULL,
+  name_ar VARCHAR(191) NULL,
+  slug VARCHAR(191) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_sub_categories_category (category_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS coupons (
+  id BIGINT NOT NULL PRIMARY KEY,
+  code VARCHAR(100) NOT NULL UNIQUE,
+  discount_type VARCHAR(20) NOT NULL DEFAULT 'flat',
+  discount_value DECIMAL(12,3) NOT NULL DEFAULT 0,
+  min_spend DECIMAL(12,3) NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  expiry_date DATE NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS banners (
