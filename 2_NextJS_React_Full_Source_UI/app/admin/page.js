@@ -81,68 +81,6 @@ export default function AdminDashboardPage() {
 
   return (
     <div>
-      {/* Pending Payment Alert Banner if any bKash/Nagad pending verification */}
-      {stats?.pendingPayments > 0 && (
-        <div
-          style={{
-            background: 'linear-gradient(90deg, #FEF2F2 0%, #FFF1F2 100%)',
-            border: '1px solid #FECDD3',
-            borderRadius: '14px',
-            padding: '16px 20px',
-            marginBottom: '25px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '15px',
-            boxShadow: '0 4px 15px rgba(239, 68, 68, 0.08)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <div
-              style={{
-                width: '42px',
-                height: '42px',
-                borderRadius: '50%',
-                background: '#EF4444',
-                color: '#fff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '18px',
-                flexShrink: 0,
-              }}
-            >
-              <i className="fa-solid fa-bell"></i>
-            </div>
-            <div>
-              <h4 style={{ margin: '0 0 4px 0', fontSize: '15px', fontWeight: '800', color: '#991B1B' }}>
-                Payment Verification Required!
-              </h4>
-              <p style={{ margin: 0, fontSize: '13px', color: '#7F1D1D' }}>
-                There are <b>{stats.pendingPayments}</b> customer bKash/Nagad Transaction IDs awaiting audit.
-              </p>
-            </div>
-          </div>
-
-          <Link
-            href="/admin/payments"
-            style={{
-              padding: '10px 18px',
-              borderRadius: '8px',
-              background: '#DC2626',
-              color: '#fff',
-              fontSize: '13px',
-              fontWeight: '700',
-              textDecoration: 'none',
-              whiteSpace: 'nowrap',
-              boxShadow: '0 4px 12px rgba(220, 38, 38, 0.3)',
-            }}
-          >
-            Review Payments <i className="fa-solid fa-arrow-right"></i>
-          </Link>
-        </div>
-      )}
-
       {/* KPI Cards Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '35px' }}>
         {kpis.map((kpi, idx) => (
