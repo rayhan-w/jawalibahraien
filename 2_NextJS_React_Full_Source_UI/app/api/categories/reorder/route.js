@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/auth';
 import db from '@/lib/db';
 
 export async function POST(req) {
+  const denied = requireAdmin(req);
+  if (denied) return denied;
   try {
     const { items } = await req.json();
     const mock = db.getMockDb();

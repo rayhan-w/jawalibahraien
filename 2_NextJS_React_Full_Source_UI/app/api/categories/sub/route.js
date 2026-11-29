@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/auth';
 
 const mockSubCategories = [
   { id: 1, category_id: 1, name: 'iPhone & iOS', name_ar: 'آيفون و آي أو إس', slug: 'iphone' },
@@ -15,6 +16,8 @@ export async function GET() {
 }
 
 export async function POST(req) {
+  const denied = requireAdmin(req);
+  if (denied) return denied;
   try {
     const body = await req.json();
     const newSub = {

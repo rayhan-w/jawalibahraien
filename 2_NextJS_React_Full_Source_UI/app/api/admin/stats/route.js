@@ -1,18 +1,10 @@
 import { NextResponse } from 'next/server';
+import { computeStats } from '@/lib/store';
 
 export async function GET() {
-  return NextResponse.json({
-    success: true,
-    data: {
-      total_sales: 14850.500,
-      currency: 'BHD',
-      total_orders: 142,
-      pending_orders: 6,
-      in_transit_orders: 12,
-      delivered_orders: 124,
-      total_products: 48,
-      stock_out_count: 2,
-      total_customers: 310,
-    }
-  });
+  try {
+    return NextResponse.json({ success: true, data: computeStats() });
+  } catch (err) {
+    return NextResponse.json({ success: false, message: err.message }, { status: 500 });
+  }
 }

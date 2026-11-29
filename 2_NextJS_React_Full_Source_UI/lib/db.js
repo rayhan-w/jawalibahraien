@@ -257,7 +257,7 @@ const mockDb = {
       logo: '/benefitpay.png',
       is_active: true,
       account_number: '+973 33989339',
-      iban: 'BH00BMAG00000000000000',
+      iban: '',
       instructions: 'Open your BenefitPay app, send payment to the official mobile number or scan QR, and enter the reference number.',
       instructions_ar: 'افتح تطبيق بنفت بي وأرسل المبلغ إلى رقم جوالي تليكوم الرسمي أو امسح الباركود وأدخل رقم العملية.',
       fee_type: 'none',
@@ -287,10 +287,10 @@ const mockDb = {
       type: 'gateway',
       icon: 'fa-credit-card',
       logo: '/online card.jpg',
-      is_active: true,
+      is_active: false,
       account_number: 'Online Secure 3D Payment',
       iban: '',
-      instructions: 'Pay securely using your Visa, Mastercard, or local debit card with encrypted protection.',
+      instructions: 'Online card payment is not yet activated. Please use BenefitPay, STC Pay, or Cash on Delivery.',
       instructions_ar: 'ادفع بأمان تام عبر بطاقتك الائتمانية أو بطاقة الخصم المباشر بحماية وتشفير عالي.',
       fee_type: 'none',
       fee_amount: 0,
@@ -366,5 +366,8 @@ const db = {
     return mockDb;
   }
 };
+
+export const hasDb = pool !== null;
+db.hasDb = hasDb;
 
 export default db;

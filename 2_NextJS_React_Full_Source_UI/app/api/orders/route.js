@@ -1,103 +1,14 @@
 import { NextResponse } from 'next/server';
+import db, { hasDb } from '@/lib/db';
+import { getOrders, addOrder } from '@/lib/store';
 
-let mockOrders = [
-  {
-    id: 1001,
-    order_number: 'JAW-1001',
-    customer_name: 'Ahmed Al-Khalifa',
-    customer_phone: '+973 3988 1234',
-    address: 'Villa 12, Road 402, Block 324',
-    city: 'Adliya, Manama',
-    district: 'Capital Governorate',
-    country: 'Bahrain',
-    total_price: 496.500,
-    subtotal: 495.000,
-    delivery_charge: 1.500,
-    currency: 'BHD',
-    payment_method: 'benefitpay',
-    payment_status: 'verified',
-    trx_id: 'BNF-99382103',
-    status: 'confirmed',
-    courier_tracking_code: 'BHR-EXP-7721',
-    notes: 'Please call before arrival.',
-    items: [
-      {
-        id: 990001,
-        title: 'Apple iPhone 16 Pro Max 256GB - Desert Titanium',
-        price: 495.000,
-        quantity: 1,
-        image: 'https://pisces.bbystatic.com/image2/BestBuy_US/images/products/eeae4c8e-025e-49cc-8e56-5e0633fc0c58.jpg'
-      }
-    ],
-    created_at: new Date(Date.now() - 3600000 * 4).toISOString(),
-  },
-  {
-    id: 1002,
-    order_number: 'JAW-1002',
-    customer_name: 'Salman Rashid',
-    customer_phone: '+973 3456 7890',
-    address: 'Building 88, Road 1205, Block 212',
-    city: 'Muharraq',
-    district: 'Muharraq Governorate',
-    country: 'Bahrain',
-    total_price: 20.000,
-    subtotal: 18.500,
-    delivery_charge: 1.500,
-    currency: 'BHD',
-    payment_method: 'benefitpay',
-    payment_status: 'pending',
-    trx_id: 'BNF-77401924',
-    status: 'pending',
-    courier_tracking_code: '',
-    notes: '',
-    items: [
-      {
-        id: 900023,
-        title: 'Coolshark Cooling Game Controller for Mobile (JK02)',
-        price: 18.500,
-        quantity: 1,
-        image: 'https://jawalitelecombd.com/api/products/900023/image'
-      }
-    ],
-    created_at: new Date(Date.now() - 3600000 * 2).toISOString(),
-  },
-  {
-    id: 1003,
-    order_number: 'JAW-1003',
-    customer_name: 'Rashid Khan',
-    customer_phone: '01339893391',
-    address: 'House 45, Bypass Road',
-    city: 'Ramganj',
-    district: 'Lakshmipur',
-    country: 'Bangladesh',
-    total_price: 5218,
-    subtotal: 5158,
-    delivery_charge: 60,
-    currency: 'BDT',
-    payment_method: 'bdt_wallet',
-    payment_status: 'pending',
-    trx_id: 'BK99X8771A',
-    status: 'pending',
-    courier_tracking_code: 'STF-882910',
-    notes: 'Please pack carefully.',
-    items: [
-      {
-        id: 900023,
-        title: 'Coolshark Cooling Game Controller for Mobile (JK02)',
-        price: 5158,
-        quantity: 1,
-        image: 'https://jawalitelecombd.com/api/products/900023/image'
-      }
-    ],
-    created_at: new Date(Date.now() - 3600000).toISOString(),
-  }
-];
+const round3 = (n) => Math.round((Number(n) || 0) * 1000) / 1000;
 
 export async function GET(req) {
   try {
     const { searchParams } = new URL(req.url);
     const status = searchParams.get('status');
-    let list = [...mockOrders];
+    let list = [...getOrders()];
     if (status && status !== 'all') {
       list = list.filter((o) => o.status === status);
     }
@@ -110,6 +21,18 @@ export async function GET(req) {
 export async function POST(req) {
   try {
     const body = await req.json();
+    const items = Array.isArray(body.items) ? body.items : [];
+    // Server-side totals: never trust client-supplied totals.
+    const subtotal = round3(
+      items.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty ?? it.quantity) || 1), 0)
+    );
+    const delivery_charge =
+      body.delivery_charge != null
+        ? round3(body.delivery_charge)
+        : body.deliveryCharge != null
+          ? round3(body.deliveryCharge)
+          : 1.5;
+    const total_price = round3(subtotal + delivery_charge);
     const orderNum = `JAW-${Math.floor(1000 + Math.random() * 9000)}`;
     const newOrder = {
       id: Date.now(),
@@ -120,9 +43,9 @@ export async function POST(req) {
       city: body.city || '',
       district: body.district || 'Capital Governorate',
       country: body.country || 'Bahrain',
-      total_price: Number(body.total_price || body.total || 0),
-      subtotal: Number(body.subtotal || 0),
-      delivery_charge: Number(body.delivery_charge || 0),
+      total_price,
+      subtotal,
+      delivery_charge,
       currency: body.currency || 'BHD',
       payment_method: body.payment_method || body.paymentMethod || 'cod',
       payment_status: body.payment_status || (body.payment_method === 'cod' ? 'unpaid' : 'pending'),
@@ -130,11 +53,38 @@ export async function POST(req) {
       status: 'pending',
       courier_tracking_code: `BHR-TRK-${Math.floor(100000 + Math.random() * 900000)}`,
       notes: body.notes || '',
-      items: body.items || [],
+      items,
       created_at: new Date().toISOString(),
     };
 
-    mockOrders.unshift(newOrder);
+    addOrder(newOrder);
+
+    if (hasDb) {
+      try {
+        const [result] = await db.query(
+          `INSERT INTO orders (order_number, customer_name, customer_phone, address, city, district, country, subtotal, delivery_charge, total_price, currency, payment_method, payment_status, trx_id, status, courier_tracking_code, notes, items, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            newOrder.order_number, newOrder.customer_name, newOrder.customer_phone, newOrder.address,
+            newOrder.city, newOrder.district, newOrder.country, newOrder.subtotal, newOrder.delivery_charge,
+            newOrder.total_price, newOrder.currency, newOrder.payment_method, newOrder.payment_status,
+            newOrder.trx_id, newOrder.status, newOrder.courier_tracking_code, newOrder.notes,
+            JSON.stringify(newOrder.items), new Date(newOrder.created_at),
+          ]
+        );
+        const orderDbId = result?.insertId;
+        if (orderDbId) {
+          for (const it of newOrder.items) {
+            await db.query(
+              `INSERT INTO order_items (order_id, product_id, title, price, quantity, image) VALUES (?, ?, ?, ?, ?, ?)`,
+              [orderDbId, it.id || null, it.title || '', Number(it.price) || 0, Number(it.qty ?? it.quantity) || 1, it.image || null]
+            );
+          }
+        }
+      } catch (e) {
+        console.warn('Order DB insert failed (in-memory order kept):', e.message);
+      }
+    }
 
     return NextResponse.json({
       success: true,

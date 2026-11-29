@@ -1,6 +1,6 @@
 import pool from '@/lib/db';
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://jawalitelecombd.com';
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://jawalibahrain.com';
 
 export const dynamic = 'force-dynamic';
 

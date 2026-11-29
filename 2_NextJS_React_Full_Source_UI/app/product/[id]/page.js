@@ -5,7 +5,7 @@ import ProductDetailClientView from '@/components/ProductDetailClientView';
 
 export const revalidate = 60;
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://jawalitelecombd.com';
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://jawalibahrain.com';
 
 async function getProduct(id) {
   try {

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/auth';
 import db from '@/lib/db';
 
 export async function GET(req, { params }) {
@@ -16,6 +17,8 @@ export async function GET(req, { params }) {
 }
 
 export async function PUT(req, { params }) {
+  const denied = requireAdmin(req);
+  if (denied) return denied;
   try {
     const { id } = await params;
     const body = await req.json();
@@ -32,6 +35,8 @@ export async function PUT(req, { params }) {
 }
 
 export async function DELETE(req, { params }) {
+  const denied = requireAdmin(req);
+  if (denied) return denied;
   try {
     const { id } = await params;
     const mock = db.getMockDb();

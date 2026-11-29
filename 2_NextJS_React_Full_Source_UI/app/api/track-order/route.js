@@ -1,45 +1,81 @@
 import { NextResponse } from 'next/server';
+import { findOrder, getOrders } from '@/lib/store';
+
+const STEPS = [
+  { key: 'pending', title: 'Order Placed', title_ar: 'تم تقديم الطلب' },
+  { key: 'confirmed', title: 'Order Confirmed', title_ar: 'تم تأكيد الطلب' },
+  { key: 'in_courier', title: 'Handed Over to Courier', title_ar: 'تم التسليم لشركة الشحن' },
+  { key: 'delivered', title: 'Delivered', title_ar: 'تم الاستلام بنجاح' },
+];
+
+function stepIndexForStatus(status) {
+  switch (status) {
+    case 'pending': return 0;
+    case 'confirmed': return 1;
+    case 'in_courier':
+    case 'in_transit':
+    case 'shipped':
+    case 'out_for_delivery': return 2;
+    case 'delivered': return 3;
+    case 'cancelled': return 0;
+    default: return 0;
+  }
+}
 
 export async function GET(req) {
   try {
     const { searchParams } = new URL(req.url);
-    const query = (searchParams.get('query') || '').trim().toLowerCase();
-
+    const query = (searchParams.get('query') || searchParams.get('order_number') || searchParams.get('phone') || '').trim();
     if (!query) {
       return NextResponse.json({ success: false, message: 'Please enter an order number or phone number' });
     }
 
-    // Dynamic mock response for order tracking
-    const isMatched = query.includes('jaw') || query.includes('973') || query.includes('013') || query.length >= 4;
-
-    if (!isMatched) {
-      return NextResponse.json({ success: false, message: 'No matching order found for this number' });
+    let order = findOrder(query);
+    if (!order) {
+      // Phone search: find the most recent order for that phone.
+      const q = query.replace(/\s+/g, '');
+      order = getOrders().find((o) => (o.customer_phone || '').replace(/\s+/g, '') === q) || null;
+    }
+    if (!order) {
+      return NextResponse.json({ success: false, message: 'No matching order found' });
     }
 
-    const orderNumber = query.toUpperCase().startsWith('JAW') ? query.toUpperCase() : 'JAW-1001';
+    const idx = stepIndexForStatus(order.status);
+    const timeline = STEPS.map((s, i) => ({
+      title: s.title,
+      title_ar: s.title_ar,
+      time: i <= idx ? order.created_at : 'Pending',
+      completed: order.status !== 'cancelled' && i <= idx,
+    }));
 
     return NextResponse.json({
       success: true,
       data: {
-        order_number: orderNumber,
-        customer_name: 'Ahmed Al-Khalifa',
-        customer_phone: '+973 3988 1234',
-        status: 'in_courier', // 'pending', 'confirmed', 'in_courier', 'delivered'
-        courier_name: 'Bahrain Express / Steadfast',
-        tracking_code: 'BHR-EXP-7721',
-        total_price: '496.500 BHD',
-        delivery_address: 'Villa 12, Road 402, Block 324, Adliya, Manama, Bahrain',
-        payment_method: 'BenefitPay',
-        payment_status: 'Paid / Verified',
-        created_at: new Date(Date.now() - 3600000 * 5).toISOString(),
-        timeline: [
-          { title: 'Order Placed', title_ar: 'تم تقديم الطلب', time: '10:00 AM', completed: true },
-          { title: 'Order Confirmed', title_ar: 'تم تأكيد الطلب', time: '10:30 AM', completed: true },
-          { title: 'Handed Over to Courier', title_ar: 'تم التسليم لشركة الشحن', time: '01:15 PM', completed: true },
-          { title: 'Out for Delivery', title_ar: 'جاري التوصيل الآن', time: 'Pending', completed: false },
-          { title: 'Delivered', title_ar: 'تم الاستلام بنجاح', time: 'Pending', completed: false },
-        ]
-      }
+        id: order.id,
+        order_number: order.order_number,
+        customer_name: order.customer_name,
+        customer_phone: order.customer_phone,
+        status: order.status,
+        courier_name: order.courier_name || '',
+        courier_tracking_code: order.courier_tracking_code || '',
+        tracking_code: order.courier_tracking_code || '',
+        total_price: order.total_price,
+        subtotal: order.subtotal,
+        delivery_charge: order.delivery_charge,
+        currency: order.currency,
+        delivery_address: [order.address, order.city, order.district, order.country].filter(Boolean).join(', '),
+        address: order.address,
+        city: order.city,
+        district: order.district,
+        country: order.country,
+        payment_method: order.payment_method,
+        payment_status: order.payment_status,
+        trx_id: order.trx_id || '',
+        items: order.items || [],
+        notes: order.notes || '',
+        created_at: order.created_at,
+        timeline,
+      },
     });
   } catch (err) {
     return NextResponse.json({ success: false, message: err.message }, { status: 500 });

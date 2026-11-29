@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/auth';
 
 const mockCoupons = [
   { id: 1, code: 'JAWALI10', discount_type: 'percentage', discount_value: 10, min_spend: 10, is_active: 1 },
@@ -45,6 +46,8 @@ export async function GET(req) {
 }
 
 export async function POST(req) {
+  const denied = requireAdmin(req);
+  if (denied) return denied;
   try {
     const body = await req.json();
     const newCoupon = {
