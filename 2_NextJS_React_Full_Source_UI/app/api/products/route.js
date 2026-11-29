@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/auth';
+import { requireAdmin, getAdminFromRequest } from '@/lib/auth';
+import { logActivity } from '@/lib/activity';
 import db from '@/lib/db';
 import { mapProductRow, pickProductFields, round3 } from '@/lib/rows';
 
@@ -107,6 +108,7 @@ export async function POST(req) {
       sku: body.sku || '',
       price: round3(body.price || 0),
       old_price: body.old_price ? round3(body.old_price) : null,
+      cost_price: body.cost_price ? round3(body.cost_price) : null,
       stock: Number(body.stock || 10),
       badge: body.badge || '',
       image: body.image || '/logo.PNG',
@@ -145,10 +147,12 @@ export async function POST(req) {
       } catch (err) {
         return NextResponse.json({ success: false, message: err.message }, { status: 500 });
       }
+      await logActivity(getAdminFromRequest(req)?.username, 'product.create', newProduct.title);
       return NextResponse.json({ success: true, data: fullProduct });
     }
 
     mock.products.unshift(newProduct);
+    await logActivity(getAdminFromRequest(req)?.username, 'product.create', newProduct.title);
     return NextResponse.json({ success: true, data: newProduct });
   } catch (err) {
     return NextResponse.json({ success: false, message: err.message }, { status: 500 });

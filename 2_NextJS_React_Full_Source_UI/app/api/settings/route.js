@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/auth';
+import { getAdminFromRequest, requireAdmin, requireSuperadmin } from '@/lib/auth';
+import { logActivity } from '@/lib/activity';
 import db from '@/lib/db';
 
 export async function GET() {
@@ -23,6 +24,8 @@ export async function GET() {
 export async function POST(req) {
   const denied = requireAdmin(req);
   if (denied) return denied;
+  const denied2 = requireSuperadmin(req);
+  if (denied2) return denied2;
   try {
     const body = await req.json();
 
@@ -47,6 +50,8 @@ export async function POST(req) {
         rows.forEach((r) => {
           settingsObj[r.setting_key] = r.setting_value;
         });
+        const admin = getAdminFromRequest(req);
+        await logActivity(admin?.username, 'settings.update', 'Store settings updated');
         return NextResponse.json({ success: true, message: 'Settings saved successfully', data: settingsObj });
       } catch (err) {
         return NextResponse.json({ success: false, message: err.message }, { status: 500 });
@@ -57,6 +62,8 @@ export async function POST(req) {
     for (const [key, val] of Object.entries(body)) {
       mock[key] = val;
     }
+    const admin = getAdminFromRequest(req);
+    await logActivity(admin?.username, 'settings.update', 'Store settings updated');
     return NextResponse.json({ success: true, message: 'Settings saved successfully', data: mock });
   } catch (err) {
     return NextResponse.json({ success: false, message: err.message }, { status: 500 });

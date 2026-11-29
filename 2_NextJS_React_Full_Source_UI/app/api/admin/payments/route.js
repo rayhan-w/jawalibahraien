@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/auth';
+import { requireAdmin, requireSuperadmin } from '@/lib/auth';
 import db from '@/lib/db';
 import { mapPaymentMethodRow } from '@/lib/rows';
 
@@ -113,6 +113,8 @@ export async function GET(req) {
 export async function POST(req) {
   const denied = requireAdmin(req);
   if (denied) return denied;
+  const denied2 = requireSuperadmin(req);
+  if (denied2) return denied2;
   try {
     const body = await req.json();
 

@@ -1,14 +1,36 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
+import { trackEvent } from '@/lib/track';
 
 export default function CartPage() {
   const { cart, updateQuantity, removeFromCart, subtotal, clearCart, lang, t, formatPrice, formatNumber } = useCart();
 
   const estimatedDelivery = cart.length > 0 ? 1.500 : 0;
   const grandTotal = Math.max(0, subtotal + estimatedDelivery);
+
+  const viewCartFired = useRef(false);
+  useEffect(() => {
+    if (viewCartFired.current) return;
+    if (!cart || cart.length === 0) return;
+    viewCartFired.current = true;
+    trackEvent('view_cart', {
+      ecommerce: {
+        currency: 'BHD',
+        value: subtotal,
+        items: cart.map((item) => ({
+          item_id: String(item.id),
+          item_name: item.title,
+          price: Number(item.price) || 0,
+          quantity: item.quantity || item.qty || 1,
+        })),
+      },
+    });
+    // Fire once per mount when items are first present
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cart]);
 
   return (
     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '30px 15px 70px 15px' }}>

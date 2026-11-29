@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
 import LiveSearchModal from './LiveSearchModal';
+import AnnouncementBar from './AnnouncementBar';
 
 export default function Header({ storeName = 'Jawali Telecom' }) {
   const pathname = usePathname();
@@ -17,6 +18,7 @@ export default function Header({ storeName = 'Jawali Telecom' }) {
 
   return (
     <>
+      <AnnouncementBar />
       <header className="main-header">
         <div className="header-container">
           {/* Mobile Left: Menu Toggle Button */}

@@ -28,6 +28,18 @@ export default function AdminSettingsPage() {
     fb_test_mode_enabled: 'false',
     gtm_id: '',
     ga4_id: '',
+    delivery_zones: '[{"name":"Manama","name_ar":"المنامة","charge":1.5},{"name":"Muharraq","name_ar":"المحرق","charge":2},{"name":"Riffa","name_ar":"الرفاع","charge":2},{"name":"Other Areas","name_ar":"مناطق أخرى","charge":2.5}]',
+    announcement_enabled: 'false',
+    announcement_text: '',
+    announcement_text_ar: '',
+    tracking_gtm_id: '',
+    tracking_ga4_id: '',
+    tracking_ga4_api_secret: '',
+    tracking_pixel_id: '',
+    tracking_capi_token: '',
+    tracking_test_event_code: '',
+    tracking_browser_enabled: 'true',
+    tracking_server_enabled: 'false',
   });
 
   const [loading, setLoading] = useState(true);
@@ -36,6 +48,10 @@ export default function AdminSettingsPage() {
   const [testLoading, setTestLoading] = useState(false);
   const [testResult, setTestResult] = useState(null);
   const [trackingTestLoading, setTrackingTestLoading] = useState(false);
+  const [zones, setZones] = useState([{'name': 'Manama', 'name_ar': 'المنامة', 'charge': 1.5}, {'name': 'Muharraq', 'name_ar': 'المحرق', 'charge': 2}, {'name': 'Riffa', 'name_ar': 'الرفاع', 'charge': 2}, {'name': 'Other Areas', 'name_ar': 'مناطق أخرى', 'charge': 2.5}]);
+  const updateZone = (idx, field, value) => setZones((prev) => prev.map((z, i) => (i === idx ? { ...z, [field]: field === 'charge' ? (value === '' ? '' : Number(value)) : value } : z)));
+  const addZone = () => setZones((prev) => [...prev, { name: '', name_ar: '', charge: '' }]);
+  const removeZone = (idx) => setZones((prev) => prev.filter((_, i) => i !== idx));
   const [trackingTestResult, setTrackingTestResult] = useState(null);
 
   const handleTestTracking = async () => {
@@ -73,7 +89,16 @@ export default function AdminSettingsPage() {
             homepage_top_seller_title: json.data.homepage_top_seller_title || prev.homepage_top_seller_title,
             fb_test_event_code: json.data.fb_test_event_code || prev.fb_test_event_code,
             fb_test_mode_enabled: json.data.fb_test_mode_enabled !== undefined ? String(json.data.fb_test_mode_enabled) : prev.fb_test_mode_enabled,
+            announcement_enabled: json.data.announcement_enabled !== undefined ? String(json.data.announcement_enabled) : prev.announcement_enabled,
+            tracking_browser_enabled: json.data.tracking_browser_enabled !== undefined ? String(json.data.tracking_browser_enabled) : prev.tracking_browser_enabled,
+            tracking_server_enabled: json.data.tracking_server_enabled !== undefined ? String(json.data.tracking_server_enabled) : prev.tracking_server_enabled,
           }));
+          if (json.data.delivery_zones) {
+            try {
+              const parsed = typeof json.data.delivery_zones === 'string' ? JSON.parse(json.data.delivery_zones) : json.data.delivery_zones;
+              if (Array.isArray(parsed) && parsed.length) setZones(parsed);
+            } catch (e) { /* keep defaults on parse failure */ }
+          }
         }
       })
       .catch((err) => console.error(err))
@@ -96,7 +121,7 @@ export default function AdminSettingsPage() {
       const res = await fetch('/api/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, delivery_zones: JSON.stringify(zones) }),
       });
       const json = await res.json();
       if (json.success) {
@@ -147,13 +172,18 @@ export default function AdminSettingsPage() {
 
   return (
     <div style={{ maxWidth: '850px' }}>
-      <div style={{ marginBottom: '25px' }}>
-        <h2 style={{ fontSize: '20px', fontWeight: '800', margin: '0 0 4px 0', color: '#0F172A' }}>
-          Store Settings & Configuration
-        </h2>
-        <span style={{ fontSize: '13px', color: '#64748B' }}>
-          Update store details, delivery rates, payment phone numbers, and social channels
-        </span>
+      <div style={{ marginBottom: '25px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+        <div>
+          <h2 style={{ fontSize: '20px', fontWeight: '800', margin: '0 0 4px 0', color: '#0F172A' }}>
+            Store Settings & Configuration
+          </h2>
+          <span style={{ fontSize: '13px', color: '#64748B' }}>
+            Update store details, delivery rates, payment phone numbers, and social channels
+          </span>
+        </div>
+        <a href="/api/admin/backup" style={{ padding: '10px 18px', borderRadius: '8px', background: '#0F172A', color: '#fff', fontWeight: '700', fontSize: '13px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+          <i className="fa-solid fa-download"></i> Download Backup
+        </a>
       </div>
 
       {message && (
@@ -374,6 +404,49 @@ export default function AdminSettingsPage() {
                 onChange={handleChange}
                 style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px' }}
               />
+            </div>
+          </div>
+        </div>
+
+        {/* Section: Delivery Zones */}
+        <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px', boxShadow: '0 4px 15px rgba(0,0,0,0.02)' }}>
+          <h3 style={{ fontSize: '16px', fontWeight: '800', margin: '0 0 16px 0', color: '#0F172A', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <i className="fa-solid fa-map-location-dot" style={{ color: '#FF6600' }}></i> Delivery Zones (BHD)
+          </h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {zones.map((zone, idx) => (
+              <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 120px auto', gap: '10px', alignItems: 'center' }}>
+                <input type="text" value={zone.name || ''} onChange={(e) => updateZone(idx, 'name', e.target.value)} placeholder="Zone name (EN)" style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px' }} />
+                <input type="text" value={zone.name_ar || ''} onChange={(e) => updateZone(idx, 'name_ar', e.target.value)} placeholder="اسم المنطقة" style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px' }} />
+                <input type="number" step="0.1" min="0" value={zone.charge ?? ''} onChange={(e) => updateZone(idx, 'charge', e.target.value)} placeholder="Charge" style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px' }} />
+                <button type="button" onClick={() => removeZone(idx)} aria-label="Remove zone" style={{ padding: '10px 12px', borderRadius: '8px', background: '#FEE2E2', color: '#991B1B', border: '1px solid #FCA5A5', fontWeight: '700', fontSize: '13px', cursor: 'pointer' }}>
+                  <i className="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            ))}
+          </div>
+          <button type="button" onClick={addZone} style={{ marginTop: '14px', padding: '9px 18px', borderRadius: '8px', background: '#0F172A', color: '#fff', border: 'none', fontWeight: '700', fontSize: '13px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            <i className="fa-solid fa-plus"></i> Add Zone
+          </button>
+        </div>
+
+        {/* Section: Announcement Bar */}
+        <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px', boxShadow: '0 4px 15px rgba(0,0,0,0.02)' }}>
+          <h3 style={{ fontSize: '16px', fontWeight: '800', margin: '0 0 16px 0', color: '#0F172A', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <i className="fa-solid fa-bullhorn" style={{ color: '#FF6600' }}></i> Announcement Bar
+          </h3>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '15px' }}>
+            <input type="checkbox" id="announcement_enabled" name="announcement_enabled" checked={form.announcement_enabled === 'true' || form.announcement_enabled === '1' || form.announcement_enabled === true} onChange={handleChange} style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#FF6600' }} />
+            <label htmlFor="announcement_enabled" style={{ fontSize: '13px', fontWeight: '700', color: '#334155', cursor: 'pointer' }}>Show announcement bar at the top of the store</label>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+            <div>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>Announcement Text (English)</label>
+              <input type="text" name="announcement_text" value={form.announcement_text || ''} onChange={handleChange} placeholder="e.g. Free delivery in Manama on orders over BHD 10" style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px' }} />
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>Announcement Text (Arabic)</label>
+              <input type="text" name="announcement_text_ar" value={form.announcement_text_ar || ''} onChange={handleChange} placeholder="نص الإعلان بالعربية" style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px' }} />
             </div>
           </div>
         </div>
@@ -892,6 +965,53 @@ export default function AdminSettingsPage() {
                 {trackingTestResult.message}
               </span>
             )}
+          </div>
+        </div>
+
+        {/* Section: Tracking & Server-Side Events */}
+        <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px', boxShadow: '0 4px 15px rgba(0,0,0,0.02)' }}>
+          <h3 style={{ fontSize: '16px', fontWeight: '800', margin: '0 0 8px 0', color: '#0F172A', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <i className="fa-solid fa-chart-line" style={{ color: '#FF6600' }}></i> Tracking &amp; Server-Side Events
+          </h3>
+          <p style={{ fontSize: '12px', color: '#64748B', margin: '0 0 16px 0', lineHeight: '1.5' }}>
+            <i className="fa-solid fa-lock" style={{ marginRight: '4px' }}></i>
+            Secrets (GA4 API Secret and CAPI Token) are stored server-side only and are never exposed publicly.
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+            <div>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>Google Tag Manager ID</label>
+              <input type="text" name="tracking_gtm_id" value={form.tracking_gtm_id || ''} onChange={handleChange} placeholder="e.g. GTM-XXXXXXX" style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px' }} />
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>GA4 Measurement ID</label>
+              <input type="text" name="tracking_ga4_id" value={form.tracking_ga4_id || ''} onChange={handleChange} placeholder="e.g. G-XXXXXXXXXX" style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px' }} />
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>GA4 API Secret</label>
+              <input type="password" name="tracking_ga4_api_secret" value={form.tracking_ga4_api_secret || ''} onChange={handleChange} placeholder="GA4 Measurement Protocol API secret" style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px' }} />
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>Meta Pixel ID</label>
+              <input type="text" name="tracking_pixel_id" value={form.tracking_pixel_id || ''} onChange={handleChange} placeholder="e.g. 123456789012345" style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px' }} />
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>Meta CAPI Token</label>
+              <input type="password" name="tracking_capi_token" value={form.tracking_capi_token || ''} onChange={handleChange} placeholder="Conversions API access token" style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px' }} />
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>Test Event Code</label>
+              <input type="text" name="tracking_test_event_code" value={form.tracking_test_event_code || ''} onChange={handleChange} placeholder="e.g. TEST12345" style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px' }} />
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap', marginTop: '15px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <input type="checkbox" id="tracking_browser_enabled" name="tracking_browser_enabled" checked={form.tracking_browser_enabled === 'true' || form.tracking_browser_enabled === '1' || form.tracking_browser_enabled === true} onChange={handleChange} style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#FF6600' }} />
+              <label htmlFor="tracking_browser_enabled" style={{ fontSize: '13px', fontWeight: '700', color: '#334155', cursor: 'pointer' }}>Browser tracking enabled</label>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <input type="checkbox" id="tracking_server_enabled" name="tracking_server_enabled" checked={form.tracking_server_enabled === 'true' || form.tracking_server_enabled === '1' || form.tracking_server_enabled === true} onChange={handleChange} style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#FF6600' }} />
+              <label htmlFor="tracking_server_enabled" style={{ fontSize: '13px', fontWeight: '700', color: '#334155', cursor: 'pointer' }}>Server-side events enabled</label>
+            </div>
           </div>
         </div>
 

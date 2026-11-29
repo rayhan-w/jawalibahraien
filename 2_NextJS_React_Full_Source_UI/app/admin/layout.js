@@ -84,6 +84,7 @@ export default function AdminLayout({ children }) {
   const navLinks = [
     { href: '/admin', label: 'Dashboard', icon: 'fa-gauge-high' },
     { href: '/admin/orders', label: 'Orders & Invoices', icon: 'fa-cart-flatbed' },
+    { href: '/admin/profit', label: 'Profit Report', icon: 'fa-chart-line' },
     {
       href: '/admin/payments',
       label: 'Payment Verification',
@@ -105,8 +106,10 @@ export default function AdminLayout({ children }) {
     { href: '/admin/reviews', label: 'Customer Comments (মন্তব্য)', icon: 'fa-comments' },
     { href: '/admin/coupons', label: 'Coupons & Discounts', icon: 'fa-ticket' },
     { href: '/admin/customers', label: 'Customer Database', icon: 'fa-users' },
+    { href: '/admin/activity', label: 'Activity Log', icon: 'fa-clock-rotate-left' },
+    { href: '/admin/staff', label: 'Staff Accounts', icon: 'fa-user-shield', superadminOnly: true },
     { href: '/admin/settings', label: 'Store Settings', icon: 'fa-sliders' },
-  ];
+  ].filter((item) => !item.superadminOnly || adminUser?.role === 'superadmin');
 
   return (
     <div className="admin-layout" style={{ minHeight: '100vh', display: 'flex', background: '#F8FAFC' }}>

@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
+import { trackEvent } from '@/lib/track';
 import { useCart } from '@/context/CartContext';
 import ProductCard from '@/components/ProductCard';
 import ProductDetailActions from '@/components/ProductDetailActions';
@@ -12,6 +13,24 @@ import { brandSlug } from '@/lib/brand';
 
 export default function ProductDetailClientView({ product, related = [] }) {
   const { lang, t, formatPrice, formatNumber } = useCart();
+
+  useEffect(() => {
+    if (!product?.id) return;
+    trackEvent('view_item', {
+      ecommerce: {
+        currency: 'BHD',
+        value: Number(product.price) || 0,
+        items: [
+          {
+            item_id: String(product.id),
+            item_name: product.title,
+            price: Number(product.price) || 0,
+            quantity: 1,
+          },
+        ],
+      },
+    });
+  }, [product?.id]);
 
   const isStockOut = Number(product.stock ?? 0) <= 0;
   const discountPercent =

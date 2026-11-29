@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/auth';
+import { requireAdmin, requireSuperadmin, getAdminFromRequest } from '@/lib/auth';
+import { logActivity } from '@/lib/activity';
 import db from '@/lib/db';
 import { mapProductRow, pickProductFields, round3 } from '@/lib/rows';
 
@@ -64,6 +65,7 @@ export async function PUT(req, { params }) {
         }
       }
       const updated = await findDbProduct(id);
+      await logActivity(getAdminFromRequest(req)?.username, 'product.update', updated?.title || id);
       return NextResponse.json({ success: true, data: updated });
     }
 
@@ -81,10 +83,14 @@ export async function PUT(req, { params }) {
     if (updates.old_price !== undefined && updates.old_price !== null && updates.old_price !== '') {
       updates.old_price = round3(updates.old_price);
     }
+    if (updates.cost_price !== undefined && updates.cost_price !== null && updates.cost_price !== '') {
+      updates.cost_price = round3(updates.cost_price);
+    }
     if (updates.category_id !== undefined && updates.category_id !== null && updates.category_id !== '') {
       updates.category_id = Number(updates.category_id);
     }
     mock.products[idx] = { ...mock.products[idx], ...updates };
+    await logActivity(getAdminFromRequest(req)?.username, 'product.update', mock.products[idx]?.title || id);
     return NextResponse.json({ success: true, data: mock.products[idx] });
   } catch (err) {
     return NextResponse.json({ success: false, message: err.message }, { status: 500 });
@@ -92,7 +98,7 @@ export async function PUT(req, { params }) {
 }
 
 export async function DELETE(req, { params }) {
-  const denied = requireAdmin(req);
+  const denied = requireSuperadmin(req);
   if (denied) return denied;
   try {
     const { id } = await params;
@@ -102,10 +108,12 @@ export async function DELETE(req, { params }) {
       } catch (err) {
         return NextResponse.json({ success: false, message: err.message }, { status: 500 });
       }
+      await logActivity(getAdminFromRequest(req)?.username, 'product.delete', id);
       return NextResponse.json({ success: true, message: 'Product deleted' });
     }
     const mock = db.getMockDb();
     mock.products = mock.products.filter((p) => p.id?.toString() !== id?.toString());
+    await logActivity(getAdminFromRequest(req)?.username, 'product.delete', id);
     return NextResponse.json({ success: true, message: 'Product deleted' });
   } catch (err) {
     return NextResponse.json({ success: false, message: err.message }, { status: 500 });

@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
 import ProductCard from '@/components/ProductCard';
+import { trackEvent } from '@/lib/track';
 
 export default function ProductsClient({
   initialProducts = [],
@@ -197,6 +198,24 @@ export default function ProductsClient({
     if (selectedPriceRange === '30+') return price > 30;
     return true;
   });
+
+  const lastListSignature = useRef('');
+  useEffect(() => {
+    if (!filteredProducts || filteredProducts.length === 0) return;
+    const items = filteredProducts;
+    const signature = items.map((p) => String(p.id)).join(',');
+    if (lastListSignature.current === signature) return;
+    lastListSignature.current = signature;
+    trackEvent('view_item_list', {
+      ecommerce: {
+        items: items.slice(0, 20).map((p) => ({
+          item_id: String(p.id),
+          item_name: p.title,
+          price: Number(p.price) || 0,
+        })),
+      },
+    });
+  }, [filteredProducts]);
 
   const [itemsPerPage, setItemsPerPage] = useState(12);
   const effectivePerPage = itemsPerPage === 'all' ? Math.max(filteredProducts.length, 1) : Number(itemsPerPage);

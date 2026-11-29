@@ -4,6 +4,7 @@ export const dynamic = 'force-dynamic';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { translateText } from '@/lib/translate';
+import { toCsv } from '@/lib/csv';
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState([]);
@@ -28,6 +29,7 @@ export default function AdminProductsPage() {
     brand: 'Jawali',
     price: '',
     old_price: '',
+    cost_price: '',
     stock: '10',
     badge: '',
     badge_ar: '',
@@ -191,6 +193,7 @@ export default function AdminProductsPage() {
       brand: 'Jawali',
       price: '',
       old_price: '',
+      cost_price: '',
       stock: '10',
       badge: '',
       badge_ar: '',
@@ -229,6 +232,7 @@ export default function AdminProductsPage() {
       brand: p.brand || 'Jawali',
       price: p.price || '',
       old_price: p.old_price || '',
+      cost_price: p.cost_price ?? '',
       stock: String(p.stock !== undefined ? p.stock : 10),
       badge: p.badge || '',
       badge_ar: p.badge_ar || '',
@@ -262,6 +266,7 @@ export default function AdminProductsPage() {
           const full = json.data;
           setForm((prev) => ({
             ...prev,
+            cost_price: full.cost_price ?? prev.cost_price,
             description: full.description || prev.description,
             short_description: full.short_description || prev.short_description,
             features: full.features || prev.features,
@@ -424,6 +429,66 @@ export default function AdminProductsPage() {
       console.error(e);
       alert('সার্ভার সমস্যা হয়েছে।');
     }
+  };
+
+  const [quickEdit, setQuickEdit] = useState({});
+  const [quickState, setQuickState] = useState({});
+  const importFileRef = useRef(null);
+  const lowStockCount = products.filter((p) => Number(p.stock) <= 5).length;
+
+  const handleExportCsv = async () => {
+    try {
+      let rows = products;
+      try {
+        const res = await fetch('/api/products?limit=1000');
+        const json = await res.json();
+        if (json.success && Array.isArray(json.data) && json.data.length) rows = json.data;
+      } catch {}
+      const columns = ['id', 'title', 'title_ar', 'brand', 'sku', 'price', 'old_price', 'cost_price', 'stock', 'category_id', 'badge', 'is_active'];
+      const blob = new Blob([toCsv(rows, columns)], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'products.csv'; a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) { alert('Export failed: ' + e.message); }
+  };
+
+  const handleImportFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const res = await fetch('/api/admin/products/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ csv: text }) });
+      const json = await res.json();
+      if (!res.ok || !json.success) { alert(json.message || `Import failed (HTTP ${res.status})`); return; }
+      const errText = json.errors && json.errors.length ? `\nErrors: ${json.errors.join('; ')}` : '';
+      alert(`Import done — Inserted: ${json.inserted}, Updated: ${json.updated}, Skipped: ${json.skipped}${errText}`);
+      loadData();
+    } catch (err) { alert('Import failed: ' + err.message); }
+    finally { if (importFileRef.current) importFileRef.current.value = ''; }
+  };
+
+  const handleDuplicate = async (p) => {
+    try {
+      const res = await fetch(`/api/products/${p.id}/duplicate`, { method: 'POST' });
+      const json = await res.json();
+      if (!res.ok || !json.success) { alert(json.message || 'Duplicate failed'); return; }
+      loadData();
+    } catch (err) { alert('Duplicate failed: ' + err.message); }
+  };
+
+  const handleQuickSave = async (p) => {
+    const q = quickEdit[p.id] || {};
+    const payload = { price: q.price !== undefined ? Number(q.price) : p.price, stock: q.stock !== undefined ? Number(q.stock) : p.stock };
+    setQuickState((s) => ({ ...s, [p.id]: 'saving' }));
+    try {
+      const res = await fetch(`/api/products/${p.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const json = await res.json();
+      if (!res.ok || !json.success) { setQuickState((s) => ({ ...s, [p.id]: 'error' })); alert(json.message || 'Quick save failed'); return; }
+      setQuickState((s) => ({ ...s, [p.id]: 'saved' }));
+      setTimeout(() => setQuickState((s) => ({ ...s, [p.id]: '' })), 2000);
+      loadData();
+    } catch (err) { setQuickState((s) => ({ ...s, [p.id]: 'error' })); alert('Quick save failed: ' + err.message); }
   };
 
   const toggleStatus = async (p, field) => {
@@ -644,6 +709,18 @@ export default function AdminProductsPage() {
             <option value="price_asc">Price: Low to High</option>
           </select>
 
+          {lowStockCount > 0 && (
+            <span style={{ padding: '6px 12px', borderRadius: '20px', background: '#FEF3C7', color: '#B45309', border: '1px solid #FDE68A', fontSize: '12px', fontWeight: '800' }}>
+              <i className="fa-solid fa-triangle-exclamation"></i> Low stock: {lowStockCount}
+            </span>
+          )}
+          <button type="button" onClick={handleExportCsv} style={{ padding: '10px 14px', borderRadius: '10px', background: '#fff', color: '#334155', border: '1px solid #CBD5E1', fontWeight: '700', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <i className="fa-solid fa-file-export"></i> Export CSV
+          </button>
+          <input type="file" accept=".csv" ref={importFileRef} onChange={handleImportFile} style={{ display: 'none' }} />
+          <button type="button" onClick={() => importFileRef.current?.click()} style={{ padding: '10px 14px', borderRadius: '10px', background: '#fff', color: '#334155', border: '1px solid #CBD5E1', fontWeight: '700', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <i className="fa-solid fa-file-import"></i> Import CSV
+          </button>
           <button
             onClick={openAddModal}
             style={{
@@ -951,13 +1028,17 @@ export default function AdminProductsPage() {
                     <div style={{ fontWeight: '600', fontSize: '13px' }}>{p.category_name || '-'}</div>
                   </td>
                   <td>
-                    <div style={{ fontWeight: '800', color: '#FF6600', fontSize: '14px' }}>
-                      {Number(p.price).toLocaleString('en-US')} BHD
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <input type="number" step="0.001" value={quickEdit[p.id]?.price ?? p.price ?? ''} onChange={(e) => setQuickEdit((q) => ({ ...q, [p.id]: { ...q[p.id], price: e.target.value } }))} style={{ width: '80px', padding: '5px 7px', borderRadius: '6px', border: '1px solid #CBD5E1', fontSize: '13px', fontWeight: '700', color: '#FF6600' }} />
+                      <span style={{ fontSize: '11px', color: '#64748B' }}>BHD</span>
                     </div>
                     {p.old_price && Number(p.old_price) > 0 && (
                       <div style={{ fontSize: '11px', color: '#94A3B8', textDecoration: 'line-through' }}>
                         {Number(p.old_price).toLocaleString('en-US')} BHD
                       </div>
+                    )}
+                    {p.cost_price !== undefined && p.cost_price !== null && p.cost_price !== '' && (
+                      <div style={{ fontSize: '11px', color: '#64748B' }}>Cost: {Number(p.cost_price).toLocaleString('en-US')} BHD</div>
                     )}
                   </td>
                   <td>
@@ -1017,9 +1098,14 @@ export default function AdminProductsPage() {
                     </div>
                   </td>
                   <td>
-                    <span style={{ fontWeight: '700', color: p.stock <= 0 ? '#EF4444' : '#10B981' }}>
-                      {p.stock} units
-                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
+                      <input type="number" value={quickEdit[p.id]?.stock ?? p.stock ?? ''} onChange={(e) => setQuickEdit((q) => ({ ...q, [p.id]: { ...q[p.id], stock: e.target.value } }))} style={{ width: '64px', padding: '5px 7px', borderRadius: '6px', border: Number(p.stock) <= 5 ? '2px solid #F59E0B' : '1px solid #CBD5E1', background: Number(p.stock) <= 5 ? '#FFFBEB' : '#fff', fontSize: '13px', fontWeight: '700', color: Number(p.stock) <= 5 ? '#DC2626' : '#10B981' }} />
+                      <span style={{ fontSize: '11px', color: '#64748B' }}>units</span>
+                      <button type="button" onClick={() => handleQuickSave(p)} disabled={quickState[p.id] === 'saving'} style={{ padding: '4px 8px', borderRadius: '6px', border: 'none', background: '#E2E8F0', fontSize: '11px', fontWeight: '700', cursor: 'pointer' }}>
+                        {quickState[p.id] === 'saving' ? '…' : quickState[p.id] === 'saved' ? '✓ Saved' : quickState[p.id] === 'error' ? '✗ Retry' : 'Save'}
+                      </button>
+                    </div>
+                    {Number(p.stock) <= 5 && <div style={{ fontSize: '11px', fontWeight: '700', color: '#DC2626', marginTop: '3px' }}>Low stock</div>}
                   </td>
                   <td>
                     <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginBottom: '4px' }}>
@@ -1096,6 +1182,14 @@ export default function AdminProductsPage() {
                         style={{ background: '#E2E8F0', border: 'none', padding: '6px 10px', borderRadius: '6px', cursor: 'pointer', fontSize: '12px', fontWeight: '600' }}
                       >
                         <i className="fa-solid fa-pen-to-square"></i>
+                      </button>
+                      <button
+                        onClick={() => handleDuplicate(p)}
+                        title="Duplicate Product"
+                        aria-label="Duplicate Product"
+                        style={{ background: '#DBEAFE', color: '#1D4ED8', border: 'none', padding: '6px 10px', borderRadius: '6px', cursor: 'pointer', fontSize: '12px' }}
+                      >
+                        <i className="fa-solid fa-copy"></i>
                       </button>
                       <button
                         onClick={() => handleDelete(p.id)}
@@ -1392,7 +1486,7 @@ export default function AdminProductsPage() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>Selling Price (BHD) *</label>
                   <input
@@ -1413,6 +1507,17 @@ export default function AdminProductsPage() {
                     placeholder="e.g. 18.50"
                     value={form.old_price}
                     onChange={(e) => setForm({ ...form, old_price: e.target.value })}
+                    style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>Cost Price (BHD)</label>
+                  <input
+                    type="number"
+                    step="0.001"
+                    placeholder="e.g. 12.00"
+                    value={form.cost_price}
+                    onChange={(e) => setForm({ ...form, cost_price: e.target.value })}
                     style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
                   />
                 </div>

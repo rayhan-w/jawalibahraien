@@ -7,6 +7,7 @@ import {
   formatNumber as libFormatNumber,
   toArabicNumerals,
 } from '@/lib/translations';
+import { trackEvent } from '@/lib/track';
 
 const CartContext = createContext(null);
 
@@ -100,6 +101,20 @@ export function CartProvider({ children }) {
         );
       }
       return [...prev, { ...product, quantity }];
+    });
+    trackEvent('add_to_cart', {
+      ecommerce: {
+        currency: 'BHD',
+        value: (Number(product.price) || 0) * quantity,
+        items: [
+          {
+            item_id: String(product.id),
+            item_name: product.title,
+            price: Number(product.price) || 0,
+            quantity,
+          },
+        ],
+      },
     });
     showToast(lang === 'ar' ? `✓ تمت إضافة "${product.title_ar || product.title}" إلى السلة` : `✓ Added "${product.title}" to cart`);
   };

@@ -13,7 +13,7 @@ export const round3 = (n) => Math.round((Number(n) || 0) * 1000) / 1000;
 // ---------------------------------------------------------------- products
 // Every column of the products table that the API reads/writes.
 export const PRODUCT_COLUMNS = [
-  'title', 'title_ar', 'brand', 'sku', 'price', 'old_price', 'stock',
+  'title', 'title_ar', 'brand', 'sku', 'price', 'old_price', 'cost_price', 'stock',
   'badge', 'badge_ar', 'image', 'gallery_images', 'rating', 'reviews_count',
   'category_id', 'sub_category', 'is_featured', 'is_bestseller', 'is_new',
   'is_active', 'sort_order', 'views', 'description', 'description_ar',
@@ -21,7 +21,7 @@ export const PRODUCT_COLUMNS = [
 ];
 
 const PRODUCT_NUMERIC = [
-  'price', 'old_price', 'stock', 'rating', 'reviews_count', 'category_id',
+  'price', 'old_price', 'cost_price', 'stock', 'rating', 'reviews_count', 'category_id',
   'is_featured', 'is_bestseller', 'is_new', 'is_active', 'sort_order', 'views',
 ];
 
@@ -44,6 +44,7 @@ export function normalizeProductField(key, value) {
     case 'price':
       return round3(value || 0);
     case 'old_price':
+    case 'cost_price':
       return value === null || value === undefined || value === '' ? null : round3(value);
     case 'stock':
     case 'reviews_count':
@@ -156,7 +157,7 @@ export function mapOrderRow(row) {
 
 // Columns of the orders table that an admin update may write.
 export const ORDER_UPDATE_COLUMNS = [
-  'customer_name', 'customer_phone', 'address', 'city', 'district', 'country',
+  'customer_name', 'customer_phone', 'address', 'city', 'district', 'delivery_zone', 'country',
   'subtotal', 'delivery_charge', 'discount_amount', 'total_price', 'currency',
   'payment_method', 'payment_status', 'trx_id', 'status', 'courier_name',
   'courier_tracking_code', 'notes',

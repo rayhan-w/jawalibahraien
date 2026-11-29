@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
 import { trackClientAndServer } from '@/lib/trackClient';
+import { trackEvent } from '@/lib/track';
 import { BAHRAIN_GOVERNORATES, BAHRAIN_CITIES, BANGLADESH_DISTRICTS } from '@/lib/districts';
 
 export default function CheckoutPage() {
@@ -27,6 +28,7 @@ export default function CheckoutPage() {
     district: 'Capital Governorate (Manama)',
     city: 'Manama',
     deliveryZone: 'inside', // 'inside' or 'outside'
+    deliveryZoneName: '',
     paymentMethod: 'benefitpay',
     trxId: '',
     notes: '',
@@ -81,12 +83,52 @@ export default function CheckoutPage() {
         currency: selectedCountry === 'Bahrain' ? 'BHD' : 'BDT',
         content_ids: cart.map((i) => String(i.id || '')),
       });
+      // dataLayer (GTM/GA4/Pixel via lib/track)
+      trackEvent('begin_checkout', {
+        ecommerce: {
+          currency: selectedCountry === 'Bahrain' ? 'BHD' : 'BDT',
+          value: subtotal,
+          items: cart.map((i) => ({
+            item_id: String(i.id || ''),
+            item_name: i.title || '',
+            price: Number(i.price) || 0,
+            quantity: Number(i.quantity ?? i.qty) || 1,
+          })),
+        },
+      });
     }
   }, []);
 
+  const zones = useMemo(() => {
+    const raw = settings.delivery_zones;
+    if (!raw) return [];
+    if (Array.isArray(raw)) return raw;
+    if (typeof raw === 'string') {
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  }, [settings.delivery_zones]);
+
+  useEffect(() => {
+    if (zones.length > 0 && selectedCountry === 'Bahrain' && !formData.deliveryZoneName) {
+      setFormData((prev) => (prev.deliveryZoneName ? prev : { ...prev, deliveryZoneName: zones[0].name }));
+    }
+  }, [zones, selectedCountry]);
+
   const insideFee = selectedCountry === 'Bahrain' ? parseFloat(settings.delivery_inside || '1.500') : 60;
   const outsideFee = selectedCountry === 'Bahrain' ? parseFloat(settings.delivery_outside || '2.500') : 120;
-  const deliveryCharge = formData.deliveryZone === 'inside' ? insideFee : outsideFee;
+  const selectedZone = zones.find((z) => z && z.name === formData.deliveryZoneName);
+  const deliveryCharge =
+    selectedCountry === 'Bahrain' && zones.length > 0
+      ? parseFloat(selectedZone?.charge ?? zones[0]?.charge ?? insideFee) || 0
+      : formData.deliveryZone === 'inside'
+        ? insideFee
+        : outsideFee;
 
   const currentCurrency = lang === 'ar' ? 'د.ب' : 'BHD';
   const grandTotal = Math.max(0, subtotal + deliveryCharge - couponDiscount);
@@ -153,6 +195,7 @@ export default function CheckoutPage() {
         district: formData.district,
         country: selectedCountry,
         deliveryZone: formData.deliveryZone,
+        delivery_zone: selectedCountry === 'Bahrain' ? formData.deliveryZoneName : '',
         delivery_charge: deliveryCharge,
         payment_method: formData.paymentMethod,
         trx_id: formData.trxId,
@@ -190,6 +233,28 @@ export default function CheckoutPage() {
           num_items: cart.length,
           order_id: json.orderNumber,
         });
+
+        // dataLayer purchase — fire once per order (sessionStorage guard);
+        // event_id/transaction_id = order number, deduped with server CAPI.
+        try {
+          const guardKey = `jawali_dl_purchase_${json.orderNumber}`;
+          if (!sessionStorage.getItem(guardKey)) {
+            sessionStorage.setItem(guardKey, '1');
+            trackEvent('purchase', {
+              ecommerce: {
+                transaction_id: json.orderNumber,
+                currency: selectedCountry === 'Bahrain' ? 'BHD' : 'BDT',
+                value: grandTotal,
+                items: cart.map((i) => ({
+                  item_id: String(i.id || ''),
+                  item_name: i.title || '',
+                  price: Number(i.price) || 0,
+                  quantity: Number(i.quantity ?? i.qty) || 1,
+                })),
+              },
+            });
+          }
+        } catch {}
 
         clearCart();
         showToast(lang === 'ar' ? 'تم تسجيل طلبك بنجاح!' : 'Order placed successfully!');
@@ -655,6 +720,34 @@ export default function CheckoutPage() {
                   )}
                 </div>
               </div>
+
+              {selectedCountry === 'Bahrain' && zones.length > 0 && (
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '6px' }}>
+                    {lang === 'ar' ? 'منطقة التوصيل' : 'Delivery Area'} *
+                  </label>
+                  <select
+                    name="deliveryZoneName"
+                    value={formData.deliveryZoneName || zones[0]?.name || ''}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, deliveryZoneName: e.target.value }))}
+                    style={{
+                      width: '100%',
+                      padding: '12px 14px',
+                      borderRadius: '8px',
+                      border: '1px solid var(--border-color)',
+                      background: 'var(--search-bg)',
+                      color: 'var(--text-color)',
+                      fontSize: '13px',
+                    }}
+                  >
+                    {zones.map((z) => (
+                      <option key={z.name} value={z.name}>
+                        {lang === 'ar' ? (z.name_ar || z.name) : z.name} — {z.charge} BHD
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '6px' }}>

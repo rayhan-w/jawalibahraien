@@ -36,6 +36,26 @@ export async function GET() {
       await db.queryStrict(stmt);
       seeded++;
     }
+    // Idempotent migrations for databases created before these columns
+    // existed: check information_schema and ADD COLUMN only when missing,
+    // so re-running setup on an up-to-date database is a no-op.
+    const migrations = [
+      { table: 'products', column: 'cost_price', ddl: 'ALTER TABLE products ADD COLUMN cost_price DECIMAL(12,3) NULL' },
+      { table: 'orders', column: 'delivery_zone', ddl: 'ALTER TABLE orders ADD COLUMN delivery_zone VARCHAR(191) NULL' },
+      { table: 'admins', column: 'role', ddl: "ALTER TABLE admins ADD COLUMN role VARCHAR(50) NOT NULL DEFAULT 'staff'" },
+    ];
+    const migrationsApplied = [];
+    for (const m of migrations) {
+      const [rows] = await db.queryStrict(
+        `SELECT COUNT(*) AS c FROM information_schema.COLUMNS
+          WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?`,
+        [m.table, m.column]
+      );
+      if (Number(rows[0].c) === 0) {
+        await db.queryStrict(m.ddl);
+        migrationsApplied.push(`${m.table}.${m.column}`);
+      }
+    }
     const [prod] = await db.queryStrict('SELECT COUNT(*) AS c FROM products');
     const [cats] = await db.queryStrict('SELECT COUNT(*) AS c FROM categories');
     const [pays] = await db.queryStrict('SELECT COUNT(*) AS c FROM payment_methods');
@@ -44,6 +64,7 @@ export async function GET() {
       message: 'Database is ready.',
       schema_statements: created,
       seed_statements: seeded,
+      migrations_applied: migrationsApplied,
       counts: { products: prod[0].c, categories: cats[0].c, payment_methods: pays[0].c },
     });
   } catch (err) {

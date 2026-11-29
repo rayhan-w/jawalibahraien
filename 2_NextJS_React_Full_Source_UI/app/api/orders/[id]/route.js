@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import db from '@/lib/db';
 import { getOrders } from '@/lib/store';
-import { requireAdmin } from '@/lib/auth';
+import { requireAdmin, getAdminFromRequest } from '@/lib/auth';
+import { logActivity } from '@/lib/activity';
 import { mapOrderRow, ORDER_UPDATE_COLUMNS } from '@/lib/rows';
 
 function findById(id) {
@@ -88,6 +89,9 @@ async function updateOrder(req, { params }) {
         if (updates.tracking_code && !updates.courier_tracking_code) data.courier_tracking_code = updates.tracking_code;
         if (updates.consignment_id && !updates.courier_tracking_code) data.courier_tracking_code = updates.consignment_id;
         data.id = dbOrder.id;
+        if (body.status !== undefined) {
+          await logActivity(getAdminFromRequest(req)?.username, 'order.status', `${dbOrder.order_number || dbOrder.id} → ${body.status}`);
+        }
         return NextResponse.json({
           success: true,
           message: `Order #${dbOrder.order_number} updated successfully`,
@@ -105,6 +109,9 @@ async function updateOrder(req, { params }) {
     Object.assign(order, updates);
     if (updates.tracking_code && !updates.courier_tracking_code) order.courier_tracking_code = updates.tracking_code;
     if (updates.consignment_id && !updates.courier_tracking_code) order.courier_tracking_code = updates.consignment_id;
+    if (body.status !== undefined) {
+      await logActivity(getAdminFromRequest(req)?.username, 'order.status', `${order.order_number || order.id} → ${body.status}`);
+    }
     return NextResponse.json({
       success: true,
       message: `Order #${order.order_number} updated successfully`,

@@ -6,6 +6,7 @@ import Link from 'next/link';
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [chartRange, setChartRange] = useState(30);
 
   const loadStats = () => {
     fetch('/api/admin/stats')
@@ -94,6 +95,83 @@ export default function AdminDashboardPage() {
             </div>
           </div>
         ))}
+      </div>
+
+      {/* Sales Chart — Last 30 Days */}
+      {(() => {
+        const series = Array.isArray(stats?.salesSeries) ? stats.salesSeries : [];
+        const sliced = chartRange === 7 ? series.slice(-7) : series;
+        const maxRevenue = Math.max(0, ...sliced.map((d) => Number(d.revenue) || 0));
+        return (
+          <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px', marginBottom: '35px', boxShadow: '0 4px 15px rgba(0,0,0,0.02)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: '800', margin: 0, color: '#0F172A' }}>Sales — Last 30 Days</h3>
+              <div style={{ display: 'flex', gap: '6px' }}>
+                {[7, 30].map((r) => (
+                  <button key={r} onClick={() => setChartRange(r)} style={{ padding: '6px 14px', borderRadius: '20px', border: chartRange === r ? '1px solid #FF6600' : '1px solid #E2E8F0', background: chartRange === r ? '#FF6600' : '#fff', color: chartRange === r ? '#fff' : '#475569', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}>{r}D</button>
+                ))}
+              </div>
+            </div>
+            {sliced.length === 0 || maxRevenue === 0 ? (
+              <div style={{ textAlign: 'center', padding: '30px', color: '#64748B', fontSize: '13px' }}>No sales data for this period yet.</div>
+            ) : (
+              <div>
+                <div style={{ display: 'flex', alignItems: 'flex-end', gap: chartRange === 7 ? '10px' : '4px', height: '180px', borderBottom: '1px solid #E2E8F0', paddingBottom: '0' }}>
+                  {sliced.map((d) => {
+                    const rev = Number(d.revenue) || 0;
+                    const h = maxRevenue > 0 ? Math.max(2, Math.round((rev / maxRevenue) * 160)) : 2;
+                    return (
+                      <div key={d.date} title={`${d.date}: ${rev.toLocaleString('en-US')} BHD (${d.orders} orders)`} style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }}>
+                        <div style={{ height: `${h}px`, background: rev > 0 ? '#FF6600' : '#E2E8F0', borderRadius: '4px 4px 0 0', minHeight: '2px' }}></div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div style={{ display: 'flex', gap: chartRange === 7 ? '10px' : '4px', marginTop: '6px' }}>
+                  {sliced.map((d, idx) => {
+                    const showLabel = chartRange === 7 || idx % 5 === 0 || idx === sliced.length - 1;
+                    return (
+                      <div key={d.date} style={{ flex: 1, textAlign: 'center', minWidth: 0 }}>
+                        {showLabel ? (
+                          <>
+                            <div style={{ fontSize: '10px', color: '#64748B', whiteSpace: 'nowrap' }}>{String(d.date).slice(5)}</div>
+                            <div style={{ fontSize: '10px', color: '#94A3B8' }}>{d.orders} ord</div>
+                          </>
+                        ) : (
+                          <div style={{ fontSize: '10px', color: 'transparent' }}>-</div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* Low Stock Alert */}
+      <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px', marginBottom: '35px', boxShadow: '0 4px 15px rgba(0,0,0,0.02)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+          <h3 style={{ fontSize: '18px', fontWeight: '800', margin: 0, color: '#0F172A' }}>
+            <i className="fa-solid fa-triangle-exclamation" style={{ color: '#F59E0B', marginRight: '8px' }}></i>
+            Low Stock Alert
+          </h3>
+          <Link href="/admin/products" style={{ fontSize: '13px', color: '#FF6600', fontWeight: '700', textDecoration: 'none' }}>All Products <i className="fa-solid fa-arrow-right"></i></Link>
+        </div>
+        {!stats?.lowStock || stats.lowStock.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '20px', color: '#64748B', fontSize: '13px' }}>All products sufficiently stocked</div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {stats.lowStock.map((p) => (
+              <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', border: '1px solid #F1F5F9', borderRadius: '10px', gap: '12px', flexWrap: 'wrap' }}>
+                <span style={{ fontWeight: '600', fontSize: '13px', color: '#0F172A', flex: 1, minWidth: '180px' }}>{p.title}</span>
+                <span style={{ padding: '4px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '800', background: Number(p.stock) === 0 ? '#FEE2E2' : '#FEF3C7', color: Number(p.stock) === 0 ? '#991B1B' : '#92400E' }}>{Number(p.stock) === 0 ? 'Out of stock' : `${p.stock} left`}</span>
+                <Link href="/admin/products" style={{ fontSize: '12px', fontWeight: '700', color: '#FF6600', textDecoration: 'none' }}>Edit</Link>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Quick Action Shortcuts */}

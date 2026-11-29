@@ -2,8 +2,37 @@ import { NextResponse } from 'next/server';
 import db, { hasDb } from '@/lib/db';
 import { getOrders, addOrder } from '@/lib/store';
 import { mapOrderRow } from '@/lib/rows';
+import { sendServerPurchase } from '@/lib/serverTrack';
 
 const round3 = (n) => Math.round((Number(n) || 0) * 1000) / 1000;
+
+async function loadSettings() {
+  try {
+    const [rows] = await db.query('SELECT setting_key, setting_value FROM settings');
+    const obj = {};
+    if (rows && rows.length > 0) {
+      rows.forEach((r) => {
+        obj[r.setting_key] = r.setting_value;
+      });
+      return obj;
+    }
+  } catch {}
+  return db.getMockDb().settings || {};
+}
+
+function parseZones(raw) {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw;
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
 
 export async function GET(req) {
   try {
@@ -44,12 +73,29 @@ export async function POST(req) {
     const subtotal = round3(
       items.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty ?? it.quantity) || 1), 0)
     );
-    const delivery_charge =
+    let delivery_charge =
       body.delivery_charge != null
         ? round3(body.delivery_charge)
         : body.deliveryCharge != null
           ? round3(body.deliveryCharge)
           : 1.5;
+    let delivery_zone = body.delivery_zone || '';
+    // Server-side zone pricing: if a delivery zone matches, its charge wins
+    // over any client-sent charge.
+    try {
+      const settings = await loadSettings();
+      const zones = parseZones(settings.delivery_zones);
+      const requestedZone = body.delivery_zone || body.deliveryZoneName || '';
+      if (requestedZone && zones.length > 0) {
+        const match = zones.find(
+          (z) => z && z.name && String(z.name).toLowerCase() === String(requestedZone).toLowerCase()
+        );
+        if (match) {
+          delivery_charge = round3(match.charge);
+          delivery_zone = match.name;
+        }
+      }
+    } catch {}
     const total_price = round3(subtotal + delivery_charge);
     const orderNum = `JAW-${Math.floor(1000 + Math.random() * 9000)}`;
     const newOrder = {
@@ -64,6 +110,7 @@ export async function POST(req) {
       total_price,
       subtotal,
       delivery_charge,
+      delivery_zone,
       currency: body.currency || 'BHD',
       payment_method: body.payment_method || body.paymentMethod || 'cod',
       payment_status: body.payment_status || (body.payment_method === 'cod' ? 'unpaid' : 'pending'),
@@ -80,11 +127,11 @@ export async function POST(req) {
     if (hasDb) {
       try {
         const [result] = await db.queryStrict(
-          `INSERT INTO orders (order_number, customer_name, customer_phone, address, city, district, country, subtotal, delivery_charge, total_price, currency, payment_method, payment_status, trx_id, status, courier_tracking_code, notes, items, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO orders (order_number, customer_name, customer_phone, address, city, district, delivery_zone, country, subtotal, delivery_charge, total_price, currency, payment_method, payment_status, trx_id, status, courier_tracking_code, notes, items, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             newOrder.order_number, newOrder.customer_name, newOrder.customer_phone, newOrder.address,
-            newOrder.city, newOrder.district, newOrder.country, newOrder.subtotal, newOrder.delivery_charge,
+            newOrder.city, newOrder.district, newOrder.delivery_zone, newOrder.country, newOrder.subtotal, newOrder.delivery_charge,
             newOrder.total_price, newOrder.currency, newOrder.payment_method, newOrder.payment_status,
             newOrder.trx_id, newOrder.status, newOrder.courier_tracking_code, newOrder.notes,
             JSON.stringify(newOrder.items), new Date(newOrder.created_at),
@@ -103,6 +150,8 @@ export async function POST(req) {
         console.warn('Order DB insert failed (in-memory order kept):', e.message);
       }
     }
+
+    sendServerPurchase(newOrder).catch(() => {});
 
     return NextResponse.json({
       success: true,

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { toCsv } from '@/lib/csv';
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState([]);
@@ -155,6 +156,50 @@ export default function AdminOrdersPage() {
     window.print();
   };
 
+  const getWhatsAppUrl = (ord) => {
+    if (!ord) return '#';
+    const phone = ord.customer_phone || '';
+    let digits = String(phone).replace(/\D/g, '');
+    if (digits.length === 8) digits = '973' + digits;
+    else if (digits.startsWith('00')) digits = digits.slice(2);
+    const items = Array.isArray(ord.items) ? ord.items : [];
+    const customer_name = ord.customer_name || '';
+    const order_number = ord.order_number || '';
+    const total_price = ord.total_price ?? ord.total_amount ?? 0;
+    const status = ord.status || '';
+    const message = `Hello ${customer_name}, this is Jawali Telecom Bahrain about your order ${order_number}.\n\nItems:\n${items.map((i) => `• ${i.title || i.product_title || ''} x${i.quantity ?? i.qty ?? 1} — ${i.price} BHD`).join('\n')}\n\nTotal: ${total_price} BHD\nStatus: ${status}\n\nThank you for shopping with us!`;
+    return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+  };
+
+  const handleExportCsv = async () => {
+    try {
+      const res = await fetch('/api/orders');
+      const json = await res.json();
+      if (!json.success) throw new Error(json.message || 'Failed to fetch orders');
+      const rows = (json.data || []).map((o) => ({
+        order_number: o.order_number || '',
+        date: o.created_at || '',
+        customer: o.customer_name || '',
+        phone: o.customer_phone || '',
+        total: o.total_price ?? o.total_amount ?? '',
+        payment_method: o.payment_method || '',
+        status: o.status || '',
+      }));
+      const csv = toCsv(rows, ['order_number', 'date', 'customer', 'phone', 'total', 'payment_method', 'status']);
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'orders.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      alert('Failed to export orders CSV.');
+    }
+  };
+
   const handleDeleteOrder = async (orderId, orderNumber) => {
     if (!confirm(`আপনি কি নিশ্চিত যে অর্ডার #${orderNumber} স্থায়ীভাবে মুছে ফেলতে চান? এটি অর্ডারটির সমস্ত আইটেম ও ডাটা মুছে ফেলবে।`)) {
       return;
@@ -199,6 +244,10 @@ export default function AdminOrdersPage() {
           </span>
         </div>
 
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <button onClick={handleExportCsv} style={{ padding: '10px 16px', borderRadius: '8px', background: '#0F172A', color: '#fff', border: 'none', fontSize: '13px', fontWeight: '700', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <i className="fa-solid fa-file-csv"></i> Export CSV
+          </button>
         {/* Search Input */}
         <div style={{ position: 'relative', width: '280px' }}>
           <i className="fa-solid fa-magnifying-glass" style={{ position: 'absolute', left: '12px', top: '12px', color: '#94A3B8', fontSize: '13px' }}></i>
@@ -217,6 +266,7 @@ export default function AdminOrdersPage() {
               background: '#fff',
             }}
           />
+        </div>
         </div>
       </div>
 
@@ -459,7 +509,29 @@ export default function AdminOrdersPage() {
                     )}
                   </td>
                   <td>
-                    <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
+                      <a
+                        href={getWhatsAppUrl(ord)}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="WhatsApp customer"
+                        style={{
+                          padding: '6px 10px',
+                          borderRadius: '6px',
+                          background: '#25D366',
+                          color: '#fff',
+                          border: 'none',
+                          fontSize: '12px',
+                          fontWeight: '700',
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '5px',
+                          textDecoration: 'none',
+                        }}
+                      >
+                        <i className="fa-brands fa-whatsapp"></i> WhatsApp
+                      </a>
                       <button
                         onClick={() => setSelectedInvoice(ord)}
                         style={{
@@ -573,6 +645,27 @@ export default function AdminOrdersPage() {
                 >
                   <i className="fa-solid fa-trash"></i> Delete Order
                 </button>
+                <a
+                  href={getWhatsAppUrl(selectedInvoice)}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{
+                    padding: '8px 14px',
+                    borderRadius: '8px',
+                    background: '#25D366',
+                    color: '#fff',
+                    border: 'none',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    textDecoration: 'none',
+                    fontSize: '13px',
+                  }}
+                >
+                  <i className="fa-brands fa-whatsapp"></i> WhatsApp
+                </a>
               </div>
               <button
                 onClick={() => setSelectedInvoice(null)}

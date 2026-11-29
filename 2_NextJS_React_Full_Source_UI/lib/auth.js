@@ -34,11 +34,16 @@ export function safeEqual(a, b) {
   return crypto.timingSafeEqual(ba, bb);
 }
 
-export function signAdminToken(username) {
+export function signAdminToken(username, role = 'superadmin', name) {
   const { secret } = getAdminConfig();
   if (!secret) return null;
   return jwt.sign(
-    { sub: username, username, role: 'superadmin', name: 'Jawali Telecom Administrator' },
+    {
+      sub: username,
+      username,
+      role: role || 'superadmin',
+      name: name || (role && role !== 'superadmin' ? username : 'Jawali Telecom Administrator'),
+    },
     secret,
     { algorithm: 'HS256', expiresIn: '7d' }
   );
@@ -94,6 +99,22 @@ export function requireAdmin(req) {
     return NextResponse.json(
       { success: false, message: 'Unauthorized. Admin login required.' },
       { status: 401 }
+    );
+  }
+  return null;
+}
+
+// Returns null when the request is authenticated as superadmin; otherwise a
+// NextResponse the route handler should return directly (401 when
+// unauthenticated, via requireAdmin; 403 when authenticated with another role).
+export function requireSuperadmin(req) {
+  const denied = requireAdmin(req);
+  if (denied) return denied;
+  const admin = getAdminFromRequest(req);
+  if (!admin || admin.role !== 'superadmin') {
+    return NextResponse.json(
+      { success: false, message: 'Forbidden. Superadmin access required.' },
+      { status: 403 }
     );
   }
   return null;

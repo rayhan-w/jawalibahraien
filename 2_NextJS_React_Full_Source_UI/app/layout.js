@@ -93,21 +93,8 @@ async function getDomainVerification() {
   return 'gyszsdxnwydqp47omymsfwg0k06r5g';
 }
 
-async function getPixelId() {
-  try {
-    const [rows] = await db.query(
-      "SELECT setting_value FROM settings WHERE setting_key = 'facebook_pixel_id'"
-    );
-    if (rows && rows.length > 0 && rows[0].setting_value?.trim()) {
-      return rows[0].setting_value.trim();
-    }
-  } catch (e) {}
-  return '2885374808528526';
-}
-
 export default async function RootLayout({ children }) {
   const fbDomainVerification = await getDomainVerification();
-  const fbPixelId = await getPixelId();
   const storeName = 'Jawali Telecom';
 
   return (
@@ -130,29 +117,10 @@ export default async function RootLayout({ children }) {
           href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
-        {fbPixelId && (
-          <>
-            <script
-              id="fb-pixel-init"
-              dangerouslySetInnerHTML={{
-                __html: `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window, document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init', '${fbPixelId}');fbq('track', 'PageView');`,
-              }}
-            />
-            <noscript>
-              <img
-                height="1"
-                width="1"
-                style={{ display: 'none' }}
-                src={`https://www.facebook.com/tr?id=${fbPixelId}&ev=PageView&noscript=1`}
-                alt=""
-              />
-            </noscript>
-          </>
-        )}
       </head>
       <body>
         <CartProvider>
-          <TrackingScripts initialPixelId={fbPixelId} />
+          <TrackingScripts />
           <Header storeName={storeName} />
           <SidebarDrawer storeName={storeName} />
           <WishlistDrawer />
