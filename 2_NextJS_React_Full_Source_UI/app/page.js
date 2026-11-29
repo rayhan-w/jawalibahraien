@@ -8,6 +8,7 @@ import HomeSectionHeader from '@/components/HomeSectionHeader';
 import FlashSaleBanner from '@/components/FlashSaleBanner';
 import HomeTrustBadges from '@/components/HomeTrustBadges';
 import HomeNewsletterSection from '@/components/HomeNewsletterSection';
+import { brandsFromProducts } from '@/lib/brand';
 
 export const revalidate = 60;
 
@@ -96,6 +97,16 @@ async function getCategories() {
     return categories || [];
   } catch (e) {
     console.error('Error fetching categories:', e);
+    return [];
+  }
+}
+
+async function getBrands() {
+  try {
+    const [rows] = await pool.query('SELECT brand, image FROM products');
+    const list = rows && rows.length > 0 ? rows : pool.getMockDb ? pool.getMockDb().products : [];
+    return brandsFromProducts(list);
+  } catch (e) {
     return [];
   }
 }
@@ -204,13 +215,14 @@ async function getFlashSaleData() {
 }
 
 export default async function HomePage() {
-  const [featured, bestSellers, categories, banners, flashSaleData, homeSettings] = await Promise.all([
+  const [featured, bestSellers, categories, banners, flashSaleData, homeSettings, brands] = await Promise.all([
     getFeaturedProducts(),
     getTopSellingProducts(),
     getCategories(),
     getBanners(),
     getFlashSaleData(),
     getHomepageSettings(),
+    getBrands(),
   ]);
 
   return (
@@ -224,6 +236,49 @@ export default async function HomePage() {
       <section className="home-category-section" style={{ marginBottom: '35px' }}>
         <HomeCategorySlider categories={categories} />
       </section>
+
+      {/* 2b. Shop By Brand */}
+      {brands.length > 0 && (
+        <section className="home-brand-section" style={{ marginBottom: '35px' }}>
+          <HomeSectionHeader
+            titleEn="Shop by Brand"
+            titleAr="تسوق حسب العلامة التجارية"
+            viewAllLink="/brands"
+          />
+          <div style={{ display: 'flex', gap: '12px', overflowX: 'auto', paddingBottom: '6px' }}>
+            {brands.map((b) => (
+              <Link
+                key={b.slug}
+                href={`/brand/${b.slug}`}
+                style={{
+                  flex: '0 0 auto',
+                  minWidth: '130px',
+                  textDecoration: 'none',
+                  background: 'var(--card-bg)',
+                  border: '1px solid var(--border-color)',
+                  borderRadius: '14px',
+                  padding: '14px 12px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '8px',
+                  textAlign: 'center',
+                }}
+              >
+                {b.image ? (
+                  <img src={b.image} alt={b.name} style={{ width: '56px', height: '56px', objectFit: 'cover', borderRadius: '10px' }} loading="lazy" />
+                ) : (
+                  <span style={{ width: '56px', height: '56px', borderRadius: '10px', background: '#FFF7ED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', fontWeight: '800', color: '#FF6600' }}>
+                    {b.name.charAt(0)}
+                  </span>
+                )}
+                <span style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-color)' }}>{b.name}</span>
+                <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>{b.count} products</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 3. Featured Products with Tabs */}
       <section className="home-featured-section" style={{ marginBottom: '45px' }}>

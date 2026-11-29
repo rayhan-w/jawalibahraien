@@ -2,7 +2,8 @@
 
 export const dynamic = 'force-dynamic';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { translateText } from '@/lib/translate';
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState([]);
@@ -51,6 +52,23 @@ export default function AdminProductsPage() {
 
   const [imageSourceType, setImageSourceType] = useState('device'); // 'device' | 'link'
   const [isUploading, setIsUploading] = useState(false);
+
+  // Bilingual form: type in one language, the other auto-translates.
+  const [formLang, setFormLang] = useState('en'); // 'en' | 'ar'
+  const [translating, setTranslating] = useState(false);
+  const [translateNote, setTranslateNote] = useState('');
+  // Remember which target fields WE auto-filled, so a later language
+  // switch may refresh them but never overwrites the user's own typing.
+  const autoAr = useRef({ title: false, description: false });
+  const autoEn = useRef({ title: false, description: false });
+
+  const resetLangState = () => {
+    setFormLang('en');
+    setTranslateNote('');
+    setTranslating(false);
+    autoAr.current = { title: false, description: false };
+    autoEn.current = { title: false, description: false };
+  };
 
   // Compress image on device (phone/PC) before storing
   const compressImage = (file, maxWidth = 900, quality = 0.82) => {
@@ -196,6 +214,7 @@ export default function AdminProductsPage() {
     });
     setIsModalOpen(true);
     setImageSourceType('device');
+    resetLangState();
   };
 
   const openEditModal = async (p) => {
@@ -232,6 +251,7 @@ export default function AdminProductsPage() {
       sort_order: p.sort_order ? String(p.sort_order) : '',
     });
     setIsModalOpen(true);
+    resetLangState();
 
     // If gallery_images or full description was not in the light list, fetch single product full payload
     if (!p.description || p.gallery_images === undefined) {
@@ -255,16 +275,123 @@ export default function AdminProductsPage() {
     }
   };
 
+  // Switch the form language: translate whatever was typed in the
+  // language being left into the newly selected language. A target
+  // field is only auto-filled when it is empty or was auto-filled by
+  // us before — text the user typed manually is never overwritten.
+  const handleLangSwitch = async (newLang) => {
+    if (newLang === formLang || translating) return;
+    const fromLang = formLang;
+    setFormLang(newLang);
+
+    const pairs =
+      newLang === 'ar'
+        ? [
+            ['title', 'title_ar', autoAr, 'title'],
+            ['description', 'description_ar', autoAr, 'description'],
+          ]
+        : [
+            ['title_ar', 'title', autoEn, 'title'],
+            ['description_ar', 'description', autoEn, 'description'],
+          ];
+
+    const jobs = pairs.filter(
+      ([srcKey, tgtKey, flagRef, flagKey]) =>
+        (form[srcKey] || '').trim() &&
+        (!(form[tgtKey] || '').trim() || flagRef.current[flagKey])
+    );
+    if (jobs.length === 0) {
+      setTranslateNote('');
+      return;
+    }
+
+    setTranslating(true);
+    setTranslateNote('Translating…');
+    let anyDone = false;
+    let anyFail = false;
+    const updates = {};
+    for (const [srcKey, tgtKey, flagRef, flagKey] of jobs) {
+      const translated = await translateText(form[srcKey], fromLang, newLang);
+      if (translated) {
+        updates[tgtKey] = translated;
+        flagRef.current[flagKey] = true;
+        anyDone = true;
+      } else {
+        anyFail = true;
+      }
+    }
+    if (Object.keys(updates).length > 0) {
+      setForm((prev) => ({ ...prev, ...updates }));
+    }
+    setTranslating(false);
+    if (anyFail) {
+      setTranslateNote('Auto-translation failed — please fill the other language manually');
+    } else if (anyDone) {
+      setTranslateNote(
+        newLang === 'ar' ? 'Arabic auto-filled from English ✓' : 'English auto-filled from Arabic ✓'
+      );
+    } else {
+      setTranslateNote('');
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      // Build the payload, auto-translating any language that was left
+      // empty (title and description pairs). A failed translation never
+      // blocks saving — the product is saved with what we have.
+      const payload = { ...form };
+      const needsArTitle = (payload.title || '').trim() && !(payload.title_ar || '').trim();
+      const needsEnTitle = (payload.title_ar || '').trim() && !(payload.title || '').trim();
+      const needsArDesc = (payload.description || '').trim() && !(payload.description_ar || '').trim();
+      const needsEnDesc = (payload.description_ar || '').trim() && !(payload.description || '').trim();
+      if (needsArTitle || needsEnTitle || needsArDesc || needsEnDesc) {
+        setTranslating(true);
+        setTranslateNote('Translating…');
+        try {
+          if (needsArTitle) {
+            const t = await translateText(payload.title, 'en', 'ar');
+            if (t) {
+              payload.title_ar = t;
+              autoAr.current.title = true;
+            }
+          }
+          if (needsEnTitle) {
+            const t = await translateText(payload.title_ar, 'ar', 'en');
+            if (t) {
+              payload.title = t;
+              autoEn.current.title = true;
+            }
+          }
+          if (needsArDesc) {
+            const t = await translateText(payload.description, 'en', 'ar');
+            if (t) {
+              payload.description_ar = t;
+              autoAr.current.description = true;
+            }
+          }
+          if (needsEnDesc) {
+            const t = await translateText(payload.description_ar, 'ar', 'en');
+            if (t) {
+              payload.description = t;
+              autoEn.current.description = true;
+            }
+          }
+        } catch (trErr) {
+          // ignore — save proceeds with the untranslated payload
+        }
+        setTranslating(false);
+        setForm((prev) => ({ ...prev, ...payload }));
+      }
+
       const url = editProduct ? `/api/products/${editProduct.id}` : '/api/products';
       const method = editProduct ? 'PUT' : 'POST';
 
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
       const json = await res.json();
       if (json.success) {
@@ -1110,29 +1237,87 @@ export default function AdminProductsPage() {
             </div>
 
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>Product Title (English) *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. iPhone 15 Pro Max"
-                    value={form.title}
-                    onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
-                  />
+              {/* Language Toggle: type in one language, the other auto-translates */}
+              <div style={{ background: '#FFF7ED', border: '1px solid #FED7AA', borderRadius: '10px', padding: '10px 12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                  <div style={{ display: 'inline-flex', background: '#E2E8F0', padding: '3px', borderRadius: '8px', gap: '3px' }}>
+                    <button
+                      type="button"
+                      onClick={() => handleLangSwitch('en')}
+                      disabled={translating}
+                      style={{
+                        padding: '7px 18px',
+                        borderRadius: '6px',
+                        fontSize: '13px',
+                        fontWeight: '700',
+                        border: 'none',
+                        cursor: translating ? 'wait' : 'pointer',
+                        background: formLang === 'en' ? '#FF6600' : 'transparent',
+                        color: formLang === 'en' ? '#FFFFFF' : '#475569',
+                        boxShadow: formLang === 'en' ? '0 2px 6px rgba(255, 102, 0, 0.3)' : 'none',
+                        transition: 'all 0.2s',
+                      }}
+                    >
+                      English
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleLangSwitch('ar')}
+                      disabled={translating}
+                      style={{
+                        padding: '7px 18px',
+                        borderRadius: '6px',
+                        fontSize: '13px',
+                        fontWeight: '700',
+                        border: 'none',
+                        cursor: translating ? 'wait' : 'pointer',
+                        background: formLang === 'ar' ? '#FF6600' : 'transparent',
+                        color: formLang === 'ar' ? '#FFFFFF' : '#475569',
+                        boxShadow: formLang === 'ar' ? '0 2px 6px rgba(255, 102, 0, 0.3)' : 'none',
+                        transition: 'all 0.2s',
+                      }}
+                    >
+                      العربية
+                    </button>
+                  </div>
+                  <span style={{ fontSize: '12px', color: '#64748B', fontWeight: '600' }}>
+                    Type the title &amp; description in one language — the other language fills in automatically.
+                  </span>
                 </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>اسم المنتج (بالعربية)</label>
-                  <input
-                    type="text"
-                    placeholder="مثال: آيفون ١٥ برو ماكس"
-                    dir="rtl"
-                    value={form.title_ar || ''}
-                    onChange={(e) => setForm({ ...form, title_ar: e.target.value })}
-                    style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
-                  />
-                </div>
+                {translateNote && (
+                  <div style={{ fontSize: '12px', fontWeight: '700', color: '#B45309', marginTop: '6px' }}>
+                    {translateNote}
+                  </div>
+                )}
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px' }}>
+                {formLang === 'en' && (
+                  <div>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>Product Title (English) *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. iPhone 15 Pro Max"
+                      value={form.title}
+                      onChange={(e) => { autoEn.current.title = false; setForm({ ...form, title: e.target.value }); }}
+                      style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
+                    />
+                  </div>
+                )}
+                {formLang === 'ar' && (
+                  <div>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>اسم المنتج (بالعربية)</label>
+                    <input
+                      type="text"
+                      placeholder="مثال: آيفون ١٥ برو ماكس"
+                      dir="rtl"
+                      value={form.title_ar || ''}
+                      onChange={(e) => { autoAr.current.title = false; setForm({ ...form, title_ar: e.target.value }); }}
+                      style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
+                    />
+                  </div>
+                )}
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
@@ -1591,41 +1776,47 @@ export default function AdminProductsPage() {
                 </div>
               </div>
 
-              {/* Short Description */}
-              <div>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '4px', color: '#0F172A' }}>Short Description (সংক্ষিপ্ত এক লাইনের বিবরণ)</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Flagship performance with official warranty & fast delivery."
-                  value={form.short_description}
-                  onChange={(e) => setForm({ ...form, short_description: e.target.value })}
-                  style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px' }}
-                />
-              </div>
+              {/* Short Description (English field — shown in English mode) */}
+              {formLang === 'en' && (
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '4px', color: '#0F172A' }}>Short Description (সংক্ষিপ্ত এক লাইনের বিবরণ)</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Flagship performance with official warranty & fast delivery."
+                    value={form.short_description}
+                    onChange={(e) => setForm({ ...form, short_description: e.target.value })}
+                    style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px' }}
+                  />
+                </div>
+              )}
 
-              {/* Detailed Description */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '4px', color: '#0F172A' }}>Full Description (English)</label>
-                  <textarea
-                    rows="3"
-                    placeholder="Enter detailed English product description..."
-                    value={form.description}
-                    onChange={(e) => setForm({ ...form, description: e.target.value })}
-                    style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '4px', color: '#0F172A' }}>الوصف الكامل والمواصفات (بالعربية)</label>
-                  <textarea
-                    rows="3"
-                    dir="rtl"
-                    placeholder="أدخل الوصف الكامل للمنتج باللغة العربية..."
-                    value={form.description_ar || ''}
-                    onChange={(e) => setForm({ ...form, description_ar: e.target.value })}
-                    style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px' }}
-                  />
-                </div>
+              {/* Detailed Description — only the active language is shown; the other is kept in state and auto-translated */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px' }}>
+                {formLang === 'en' && (
+                  <div>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '4px', color: '#0F172A' }}>Full Description (English)</label>
+                    <textarea
+                      rows="3"
+                      placeholder="Enter detailed English product description..."
+                      value={form.description}
+                      onChange={(e) => { autoEn.current.description = false; setForm({ ...form, description: e.target.value }); }}
+                      style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px' }}
+                    />
+                  </div>
+                )}
+                {formLang === 'ar' && (
+                  <div>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '4px', color: '#0F172A' }}>الوصف الكامل والمواصفات (بالعربية)</label>
+                    <textarea
+                      rows="3"
+                      dir="rtl"
+                      placeholder="أدخل الوصف الكامل للمنتج باللغة العربية..."
+                      value={form.description_ar || ''}
+                      onChange={(e) => { autoAr.current.description = false; setForm({ ...form, description_ar: e.target.value }); }}
+                      style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px' }}
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Toggles */}

@@ -58,6 +58,9 @@ export default function Header({ storeName = 'Jawali Telecom' }) {
             <Link href="/new-arrivals" className={pathname === '/new-arrivals' ? 'active' : ''}>
               {t('new_arrivals')}
             </Link>
+            <Link href="/brands" className={pathname === '/brands' || pathname.startsWith('/brand/') ? 'active' : ''}>
+              {t('brands')}
+            </Link>
             <Link href="/track-order" className={pathname === '/track-order' ? 'active' : ''}>
               {t('track_order')}
             </Link>

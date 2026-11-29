@@ -104,6 +104,12 @@ export default function SidebarDrawer({ storeName = 'Jawali Telecom' }) {
             </Link>
           </li>
           <li>
+            <Link href="/brands" onClick={() => setIsSidebarOpen(false)}>
+              <span><i className="fa-solid fa-tags"></i> {t('brands')}</span>
+              <i className="fa-solid fa-chevron-right"></i>
+            </Link>
+          </li>
+          <li>
             <Link href="/track-order" onClick={() => setIsSidebarOpen(false)}>
               <span><i className="fa-solid fa-truck-fast"></i> {t('track_order')}</span>
               <i className="fa-solid fa-chevron-right"></i>

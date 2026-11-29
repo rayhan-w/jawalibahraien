@@ -8,6 +8,7 @@ import ProductDetailActions from '@/components/ProductDetailActions';
 import ProductGallery from '@/components/ProductGallery';
 import ProductViewCounter from '@/components/ProductViewCounter';
 import ProductCommentsSection from '@/components/ProductCommentsSection';
+import { brandSlug } from '@/lib/brand';
 
 export default function ProductDetailClientView({ product, related = [] }) {
   const { lang, t, formatPrice, formatNumber } = useCart();
@@ -291,7 +292,15 @@ export default function ProductDetailClientView({ product, related = [] }) {
             <tbody>
               <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
                 <td style={{ padding: '8px 0', fontWeight: '600', color: 'var(--text-muted)' }}>{t('brand')}</td>
-                <td style={{ padding: '8px 0', fontWeight: '700', color: 'var(--text-color)' }}>{product.brand || 'Jawali Telecom'}</td>
+                <td style={{ padding: '8px 0', fontWeight: '700', color: 'var(--text-color)' }}>
+                  {product.brand ? (
+                    <Link href={`/brand/${brandSlug(product.brand)}`} style={{ color: '#FF6600', textDecoration: 'none' }}>
+                      {product.brand}
+                    </Link>
+                  ) : (
+                    'Jawali Telecom'
+                  )}
+                </td>
               </tr>
               <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
                 <td style={{ padding: '8px 0', fontWeight: '600', color: 'var(--text-muted)' }}>{t('category')}</td>

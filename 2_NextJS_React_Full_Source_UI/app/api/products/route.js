@@ -37,6 +37,18 @@ export async function GET(req) {
       );
     }
 
+    // Brand filter (e.g. ?brand=porodo — matches brand name or its URL slug)
+    const brandParam = searchParams.get('brand');
+    if (brandParam) {
+      const wanted = brandParam.trim().toLowerCase();
+      const wantedSlug = wanted.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      items = items.filter((p) => {
+        const b = (p.brand || '').trim().toLowerCase();
+        const bSlug = b.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        return b === wanted || bSlug === wantedSlug;
+      });
+    }
+
     // Tab Filters
     if (filter === 'new_arrivals') {
       items = items.filter((p) => p.is_new === 1);
