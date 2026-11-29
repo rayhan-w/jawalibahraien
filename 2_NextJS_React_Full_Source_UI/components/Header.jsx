@@ -8,7 +8,7 @@ import LiveSearchModal from './LiveSearchModal';
 
 export default function Header({ storeName = 'Jawali Telecom' }) {
   const pathname = usePathname();
-  const { totalItems, toggleTheme, theme, setIsSidebarOpen, wishlist = [], setIsWishlistOpen, lang, toggleLanguage, t } = useCart();
+  const { totalItems, toggleTheme, theme, setIsSidebarOpen, wishlist = [], setIsWishlistOpen, lang, toggleLanguage, t, formatNumber } = useCart();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   if (pathname?.startsWith('/admin')) {
@@ -124,13 +124,13 @@ export default function Header({ storeName = 'Jawali Telecom' }) {
               }}
             >
               <i className="fa-regular fa-heart"></i>
-              {wishlist.length > 0 && <span className="cart-badge">{wishlist.length}</span>}
+              {wishlist.length > 0 && <span className="cart-badge">{formatNumber(wishlist.length)}</span>}
             </button>
 
             {/* PC Cart */}
             <Link href="/cart" className="cart-btn" style={{ cursor: 'pointer', textDecoration: 'none' }} title="Shopping Cart">
               <i className="fa-solid fa-cart-shopping"></i>
-              {totalItems > 0 && <span className="cart-badge">{totalItems}</span>}
+              {totalItems > 0 && <span className="cart-badge">{formatNumber(totalItems)}</span>}
             </Link>
 
             {/* Dark Mode Toggle */}
@@ -188,12 +188,12 @@ export default function Header({ storeName = 'Jawali Telecom' }) {
               aria-label="Wishlist"
             >
               <i className="fa-regular fa-heart"></i>
-              {wishlist.length > 0 && <span className="cart-badge">{wishlist.length}</span>}
+              {wishlist.length > 0 && <span className="cart-badge">{formatNumber(wishlist.length)}</span>}
             </button>
 
             <Link href="/cart" className="cart-btn" title="Cart" aria-label="Cart">
               <i className="fa-solid fa-cart-shopping"></i>
-              {totalItems > 0 && <span className="cart-badge">{totalItems}</span>}
+              {totalItems > 0 && <span className="cart-badge">{formatNumber(totalItems)}</span>}
             </Link>
           </div>
         </div>

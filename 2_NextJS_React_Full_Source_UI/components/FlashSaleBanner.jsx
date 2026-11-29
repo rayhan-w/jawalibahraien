@@ -2,13 +2,15 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useCart } from '@/context/CartContext';
 import ProductCard from '@/components/ProductCard';
 
 export default function FlashSaleBanner({ settings = {}, products = [] }) {
+  const { lang, t, formatNumber } = useCart();
   const isEnabled = settings.flash_sale_enabled !== 'false' && settings.flash_sale_enabled !== '0';
-  const title = settings.flash_sale_title || 'Flash Sale';
-  const subtitle = settings.flash_sale_subtitle || 'Up to 50% OFF On Selected Gadgets';
-  const btnText = settings.flash_sale_btn_text || 'Shop Now';
+  const title = lang === 'ar' ? (settings.flash_sale_title_ar || 'عروض الفلاش الحصرية') : (settings.flash_sale_title || 'Flash Sale');
+  const subtitle = lang === 'ar' ? (settings.flash_sale_subtitle_ar || 'خصومات حصرية تصل إلى ٥٠٪ على الأجهزة المختارة') : (settings.flash_sale_subtitle || 'Up to 50% OFF On Selected Gadgets');
+  const btnText = lang === 'ar' ? (settings.flash_sale_btn_text_ar || 'تسوق العروض الآن') : (settings.flash_sale_btn_text || 'Shop Now');
   const btnLink = settings.flash_sale_btn_link || '/offers';
   const targetDateStr = settings.flash_sale_end_date;
 
@@ -117,7 +119,9 @@ export default function FlashSaleBanner({ settings = {}, products = [] }) {
         {/* Center Countdown Box with Real Live Timer */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <span style={{ fontSize: '13px', fontWeight: '600', opacity: 0.85, marginRight: '4px' }}>
-            {timeLeft.isExpired ? 'Offer Status:' : 'Ends in:'}
+            {timeLeft.isExpired
+              ? (lang === 'ar' ? 'حالة العرض:' : 'Offer Status:')
+              : (lang === 'ar' ? 'ينتهي خلال:' : 'Ends in:')}
           </span>
           {timeLeft.isExpired ? (
             <div
@@ -130,15 +134,15 @@ export default function FlashSaleBanner({ settings = {}, products = [] }) {
                 letterSpacing: '0.5px',
               }}
             >
-              SALE EXPIRED
+              {lang === 'ar' ? 'انتهى العرض' : 'SALE EXPIRED'}
             </div>
           ) : (
             [
-              { val: timeLeft.days, label: 'Days' },
-              { val: timeLeft.hours, label: 'Hours' },
-              { val: timeLeft.mins, label: 'Mins' },
-              { val: timeLeft.secs, label: 'Secs' },
-            ].map((t, idx) => (
+              { val: formatNumber(timeLeft.days), label: t('days') },
+              { val: formatNumber(timeLeft.hours), label: t('hours') },
+              { val: formatNumber(timeLeft.mins), label: t('minutes') },
+              { val: formatNumber(timeLeft.secs), label: t('seconds') },
+            ].map((timerItem, idx) => (
               <div
                 key={idx}
                 style={{
@@ -150,11 +154,11 @@ export default function FlashSaleBanner({ settings = {}, products = [] }) {
                   minWidth: '50px',
                 }}
               >
-                <div style={{ fontSize: '18px', fontWeight: '800', fontFamily: 'monospace' }}>
-                  {t.val}
+                <div style={{ fontSize: '18px', fontWeight: '800' }}>
+                  {timerItem.val}
                 </div>
                 <div style={{ fontSize: '9px', textTransform: 'uppercase', opacity: 0.75 }}>
-                  {t.label}
+                  {timerItem.label}
                 </div>
               </div>
             ))

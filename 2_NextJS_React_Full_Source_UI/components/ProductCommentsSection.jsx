@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useCart } from '@/context/CartContext';
 
 export default function ProductCommentsSection({ productId }) {
+  const { lang, t, formatNumber } = useCart();
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -44,7 +46,10 @@ export default function ProductCommentsSection({ productId }) {
     setFeedback({ type: '', message: '' });
 
     if (!form.name.trim() || !form.comment.trim()) {
-      setFeedback({ type: 'error', message: 'অনুগ্রহ করে আপনার নাম এবং মন্তব্য লিখুন।' });
+      setFeedback({
+        type: 'error',
+        message: lang === 'ar' ? 'يرجى إدخال اسمك الكريم والتعليق.' : 'Please enter your name and comment.',
+      });
       return;
     }
 
@@ -65,19 +70,22 @@ export default function ProductCommentsSection({ productId }) {
       if (data.success) {
         setFeedback({
           type: 'success',
-          message: 'ধন্যবাদ! আপনার মন্তব্যটি সফলভাবে জমা হয়েছে। অ্যাডমিন পর্যালোচনার পর এটি প্রদর্শিত হবে।',
+          message:
+            lang === 'ar'
+              ? 'شكراً لك! تم استلام تعليقك بنجاح، وسيظهر في الصفحة فور اعتماده من الإدارة.'
+              : 'Thank you! Your feedback has been received and will appear after moderation.',
         });
         setForm({ name: '', phone: '', comment: '' });
       } else {
         setFeedback({
           type: 'error',
-          message: data.message || 'মন্তব্য জমা দিতে ব্যর্থ হয়েছে। পরে আবার চেষ্টা করুন।',
+          message: data.message || (lang === 'ar' ? 'تعذر إرسال التعليق حالياً.' : 'Failed to submit review.'),
         });
       }
     } catch (err) {
       setFeedback({
         type: 'error',
-        message: 'সার্ভারের সাথে সংযোগ স্থাপন করা সম্ভব হয়নি। আবার চেষ্টা করুন।',
+        message: lang === 'ar' ? 'حدث خطأ في الاتصال بالسيرفر.' : 'Server connection error.',
       });
     } finally {
       setSubmitting(false);
@@ -125,10 +133,14 @@ export default function ProductCommentsSection({ productId }) {
           </div>
           <div>
             <h3 style={{ fontSize: '18px', fontWeight: '800', margin: 0, color: 'var(--text-color)' }}>
-              Customer Comments & Feedback ({comments.length})
+              {lang === 'ar'
+                ? `آراء وتقييمات العملاء (${formatNumber(comments.length)})`
+                : `Customer Comments & Feedback (${comments.length})`}
             </h3>
             <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-              পণ্য সম্পর্কে আপনার প্রশ্ন বা মতামত জানান
+              {lang === 'ar'
+                ? 'شاركنا استفسارك أو رأيك الصادق حول هذا الجهاز'
+                : 'Share your feedback or questions about this product'}
             </span>
           </div>
         </div>
@@ -161,7 +173,7 @@ export default function ProductCommentsSection({ productId }) {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px', marginBottom: '14px' }}>
           <div>
             <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '6px', color: 'var(--text-color)' }}>
-              Your Name / আপনার নাম <span style={{ color: '#EF4444' }}>*</span>
+              {lang === 'ar' ? 'الاسم الكريم' : 'Your Name'} <span style={{ color: '#EF4444' }}>*</span>
             </label>
             <input
               type="text"
@@ -169,7 +181,7 @@ export default function ProductCommentsSection({ productId }) {
               required
               value={form.name}
               onChange={handleChange}
-              placeholder="e.g. Rahim Ahmed"
+              placeholder={lang === 'ar' ? 'مثال: علي محمد' : 'e.g. Ali Mohammed'}
               style={{
                 width: '100%',
                 padding: '10px 14px',
@@ -185,14 +197,17 @@ export default function ProductCommentsSection({ productId }) {
 
           <div>
             <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '6px', color: 'var(--text-color)' }}>
-              Phone Number / মোবাইল নম্বর <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '400' }}>(ঐচ্ছিক)</span>
+              {lang === 'ar' ? 'رقم الهاتف' : 'Phone Number'}{' '}
+              <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '400' }}>
+                ({lang === 'ar' ? 'اختياري' : 'Optional'})
+              </span>
             </label>
             <input
               type="tel"
               name="phone"
               value={form.phone}
               onChange={handleChange}
-              placeholder="e.g. 01700000000"
+              placeholder={lang === 'ar' ? '+973 3988 1234' : 'e.g. +973 3988 1234'}
               style={{
                 width: '100%',
                 padding: '10px 14px',
@@ -209,7 +224,8 @@ export default function ProductCommentsSection({ productId }) {
 
         <div style={{ marginBottom: '16px' }}>
           <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '6px', color: 'var(--text-color)' }}>
-            Your Comment / আপনার মন্তব্য <span style={{ color: '#EF4444' }}>*</span>
+            {lang === 'ar' ? 'رأيك أو سؤالك حول المنتج' : 'Your Comment / Question'}{' '}
+            <span style={{ color: '#EF4444' }}>*</span>
           </label>
           <textarea
             name="comment"
@@ -217,7 +233,7 @@ export default function ProductCommentsSection({ productId }) {
             rows="3"
             value={form.comment}
             onChange={handleChange}
-            placeholder="পণ্য সম্পর্কে বিস্তারিত মতামত লিখুন..."
+            placeholder={lang === 'ar' ? 'اكتب رأيك الصادق أو أي استفسار حول المنتج...' : 'Write your honest feedback or question here...'}
             style={{
               width: '100%',
               padding: '10px 14px',
@@ -253,12 +269,12 @@ export default function ProductCommentsSection({ productId }) {
           {submitting ? (
             <>
               <i className="fa-solid fa-spinner fa-spin"></i>
-              <span>জমা হচ্ছে...</span>
+              <span>{lang === 'ar' ? 'جاري الإرسال...' : 'Submitting...'}</span>
             </>
           ) : (
             <>
               <i className="fa-solid fa-paper-plane"></i>
-              <span>মন্তব্য পোস্ট করুন</span>
+              <span>{lang === 'ar' ? 'إرسال التعليق' : 'Submit Feedback'}</span>
             </>
           )}
         </button>
@@ -267,13 +283,13 @@ export default function ProductCommentsSection({ productId }) {
       {/* Approved Comments List */}
       <div>
         <h4 style={{ fontSize: '14px', fontWeight: '800', marginBottom: '16px', color: 'var(--text-color)' }}>
-          অনুমোদিত মন্তব্যসমূহ
+          {lang === 'ar' ? 'التعليقات المعتمدة' : 'Verified Customer Reviews'}
         </h4>
 
         {loading ? (
           <div style={{ textAlign: 'center', padding: '24px 0', color: 'var(--text-muted)', fontSize: '13px' }}>
-            <i className="fa-solid fa-spinner fa-spin" style={{ color: '#FF6600', marginRight: '6px' }}></i>
-            মন্তব্য লোড হচ্ছে...
+            <i className="fa-solid fa-spinner fa-spin" style={{ color: '#FF6600', marginInlineEnd: '6px' }}></i>
+            {lang === 'ar' ? 'جاري تحميل التعليقات...' : 'Loading reviews...'}
           </div>
         ) : comments.length === 0 ? (
           <div
@@ -288,7 +304,9 @@ export default function ProductCommentsSection({ productId }) {
           >
             <i className="fa-regular fa-comment-dots" style={{ fontSize: '24px', color: '#94A3B8', marginBottom: '8px', display: 'block' }}></i>
             <span style={{ fontSize: '13px' }}>
-              এখনও কোনো মন্তব্য জমা পড়েনি। আপনি প্রথম মন্তব্যকারী হতে পারেন!
+              {lang === 'ar'
+                ? 'لا توجد تعليقات حتى الآن، كن أول من يشاركنا رأيه!'
+                : 'No reviews yet. Be the first to share your experience!'}
             </span>
           </div>
         ) : (
@@ -328,7 +346,7 @@ export default function ProductCommentsSection({ productId }) {
                     </div>
                   </div>
                   <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                    {new Date(rev.created_at).toLocaleDateString('bn-BD', {
+                    {new Date(rev.created_at).toLocaleDateString(lang === 'ar' ? 'ar-BH' : 'en-GB', {
                       year: 'numeric',
                       month: 'short',
                       day: 'numeric',

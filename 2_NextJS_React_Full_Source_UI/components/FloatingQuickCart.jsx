@@ -7,7 +7,8 @@ import { usePathname } from 'next/navigation';
 
 export default function FloatingQuickCart() {
   const pathname = usePathname();
-  const { totalItems, subtotal } = useCart();
+  const { totalItems, subtotal, formatPrice, formatNumber, lang } = useCart();
+  const isAr = lang === 'ar';
 
   // Hide on admin and checkout pages
   if (pathname?.startsWith('/admin') || pathname === '/checkout' || pathname === '/cart') {
@@ -18,10 +19,10 @@ export default function FloatingQuickCart() {
     <Link href="/cart" className="floating-quick-cart" aria-label="View Shopping Cart">
       <div className="quick-cart-top">
         <i className="fa-solid fa-bag-shopping"></i>
-        <span>{totalItems} {totalItems === 1 ? 'Item' : 'Items'}</span>
+        <span>{formatNumber(totalItems)} {isAr ? 'منتج' : (totalItems === 1 ? 'Item' : 'Items')}</span>
       </div>
       <div className="quick-cart-bottom">
-        <span>৳{subtotal.toLocaleString('en-US')}</span>
+        <span>{formatPrice(subtotal)}</span>
       </div>
     </Link>
   );

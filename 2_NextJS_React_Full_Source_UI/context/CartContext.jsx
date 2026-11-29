@@ -1,7 +1,12 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { translations } from '@/lib/translations';
+import {
+  translations,
+  formatPrice as libFormatPrice,
+  formatNumber as libFormatNumber,
+  toArabicNumerals,
+} from '@/lib/translations';
 
 const CartContext = createContext(null);
 
@@ -144,6 +149,9 @@ export function CartProvider({ children }) {
     return dict[key] || translations.en[key] || key;
   };
 
+  const formatPrice = (amount) => libFormatPrice(amount, lang);
+  const formatNumber = (val) => libFormatNumber(val, lang);
+
   return (
     <CartContext.Provider
       value={{
@@ -163,6 +171,9 @@ export function CartProvider({ children }) {
         setLanguage,
         toggleLanguage,
         t,
+        formatPrice,
+        formatNumber,
+        toArabicNumerals,
         isSidebarOpen,
         setIsSidebarOpen,
         isWishlistOpen,

@@ -2,37 +2,53 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useCart } from '@/context/CartContext';
 
 const defaultSlides = [
   {
     badge: 'BIG SALE',
+    badge_ar: 'تخفيضات كبرى',
     title: 'Everything You Need, Delivered to Your Door.',
-    subtitle: 'Discover quality products at amazing prices with official warranty & nationwide delivery.',
+    title_ar: 'كل ما تحتاجه من الأجهزة الأصلية، تصلك لباب منزلك.',
+    subtitle: 'Discover quality products at amazing prices with official warranty & fast delivery across Bahrain.',
+    subtitle_ar: 'اكتشف أفضل الأجهزة والمنتجات الأصلية بأسعار مذهلة مع ضمان معتمد وتوصيل فوري لجميع مناطق البحرين.',
     cta_primary: 'Shop Now',
+    cta_primary_ar: 'تسوق الآن',
     cta_primary_link: '/products',
     cta_secondary: 'Explore Categories',
+    cta_secondary_ar: 'تصفح الأقسام',
     cta_secondary_link: '/products',
     image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=80',
     alt: 'Premium Audio & Tech Gadgets',
   },
   {
     badge: 'NEW ARRIVALS',
+    badge_ar: 'وصل حديثاً',
     title: 'Next-Gen Smartphones & Smartwatches.',
-    subtitle: 'Flagship performance, certified authentic warranty, and fast cash on delivery across Bangladesh.',
+    title_ar: 'أحدث الهواتف الذكية والساعات الأصلية.',
+    subtitle: 'Flagship performance, certified authentic warranty, and fast cash on delivery across Bahrain.',
+    subtitle_ar: 'أداء فائق، ضمان رسمي معتمد، ودفع عند الاستلام وبطاقات بنفت باي السريعة.',
     cta_primary: 'Order Now',
+    cta_primary_ar: 'اطلب الآن',
     cta_primary_link: '/new-arrivals',
     cta_secondary: 'View Gadgets',
+    cta_secondary_ar: 'عرض الأجهزة',
     cta_secondary_link: '/products',
     image: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=800&q=80',
     alt: 'Smartwatches & Flagship Phones',
   },
   {
     badge: 'EXCLUSIVE DEALS',
+    badge_ar: 'عروض حصرية',
     title: 'Premium Sunglasses & Protective Armor Cases.',
+    title_ar: 'نظارات شمسية فاخرة وكفرات حماية مضادة للصدمات.',
     subtitle: 'Elevate your daily lifestyle with 100% genuine polarized shades and impact-resistant gear.',
+    subtitle_ar: 'ارتقِ بأسلوب حياتك مع نظارات بولارايزد أصلية ١٠٠٪ وكفرات وحماية شاشة معتمدة.',
     cta_primary: 'Explore Deals',
+    cta_primary_ar: 'اكتشف العروض',
     cta_primary_link: '/offers',
     cta_secondary: 'Shop All',
+    cta_secondary_ar: 'تصفح الكل',
     cta_secondary_link: '/products',
     image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=800&q=80',
     alt: 'Premium Sunglasses & Accessories',
@@ -40,6 +56,7 @@ const defaultSlides = [
 ];
 
 export default function HomeHeroSlider({ initialSlides }) {
+  const { lang, t } = useCart();
   const [slides, setSlides] = useState(
     Array.isArray(initialSlides) && initialSlides.length > 0 ? initialSlides : defaultSlides
   );
@@ -142,7 +159,7 @@ export default function HomeHeroSlider({ initialSlides }) {
                 textTransform: 'uppercase',
               }}
             >
-              {slide.badge || 'PROMO'}
+              {lang === 'ar' ? (slide.badge_ar || slide.badge || 'عرض') : (slide.badge || 'PROMO')}
             </span>
           </div>
 
@@ -158,11 +175,11 @@ export default function HomeHeroSlider({ initialSlides }) {
               letterSpacing: '-0.5px',
             }}
           >
-            {slide.title}
+            {lang === 'ar' ? (slide.title_ar || slide.title) : slide.title}
           </h1>
 
           {/* Subtitle */}
-          {slide.subtitle && (
+          {(slide.subtitle || slide.subtitle_ar) && (
             <p
               className="hero-subtitle"
               style={{
@@ -173,7 +190,7 @@ export default function HomeHeroSlider({ initialSlides }) {
                 maxWidth: '480px',
               }}
             >
-              {slide.subtitle}
+              {lang === 'ar' ? (slide.subtitle_ar || slide.subtitle) : slide.subtitle}
             </p>
           )}
 
@@ -198,8 +215,8 @@ export default function HomeHeroSlider({ initialSlides }) {
                   transition: 'all 0.2s',
                 }}
               >
-                <span>{slide.cta_primary || slide.ctaPrimary || 'Shop Now'}</span>
-                <i className="fa-solid fa-arrow-right"></i>
+                <span>{lang === 'ar' ? (slide.cta_primary_ar || slide.cta_primary || 'تسوق الآن') : (slide.cta_primary || 'Shop Now')}</span>
+                <i className={`fa-solid ${lang === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right'}`}></i>
               </Link>
             )}
 
@@ -219,10 +236,9 @@ export default function HomeHeroSlider({ initialSlides }) {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '8px',
-                  transition: 'all 0.2s',
                 }}
               >
-                {slide.cta_secondary || slide.ctaSecondary || 'Explore'}
+                <span>{lang === 'ar' ? (slide.cta_secondary_ar || slide.cta_secondary || 'تصفح الأقسام') : (slide.cta_secondary || 'Explore Categories')}</span>
               </Link>
             )}
           </div>

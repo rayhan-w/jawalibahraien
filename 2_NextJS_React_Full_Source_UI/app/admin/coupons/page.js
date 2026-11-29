@@ -160,15 +160,15 @@ export default function AdminCouponsPage() {
                     </td>
                     <td>
                       <span style={{ fontSize: '12px', fontWeight: '700', textTransform: 'capitalize' }}>
-                        {c.discount_type === 'flat' ? 'Flat Amount (৳)' : 'Percentage (%)'}
+                        {c.discount_type === 'flat' ? 'Flat Amount (BHD)' : 'Percentage (%)'}
                       </span>
                     </td>
                     <td style={{ fontWeight: '800', color: '#0F172A', fontSize: '15px' }}>
-                      {c.discount_type === 'flat' ? `৳${c.discount_value}` : `${c.discount_value}%`}
+                      {c.discount_type === 'flat' ? `${c.discount_value} BHD` : `${c.discount_value}%`}
                     </td>
                     <td>
                       <span style={{ fontSize: '13px', color: '#475569' }}>
-                        {parseFloat(c.min_order) > 0 ? `৳${c.min_order}` : 'No Minimum'}
+                        {parseFloat(c.min_order) > 0 ? `${c.min_order} BHD` : 'No Minimum'}
                       </span>
                     </td>
                     <td>
@@ -252,7 +252,7 @@ export default function AdminCouponsPage() {
                     onChange={(e) => setForm({ ...form, discount_type: e.target.value })}
                     style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px' }}
                   >
-                    <option value="flat">Flat Amount (৳)</option>
+                    <option value="flat">Flat Amount (BHD)</option>
                     <option value="percentage">Percentage (%)</option>
                   </select>
                 </div>
@@ -261,8 +261,9 @@ export default function AdminCouponsPage() {
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>Discount Value *</label>
                   <input
                     type="number"
+                    step="0.1"
                     required
-                    placeholder="e.g. 100"
+                    placeholder="e.g. 5"
                     value={form.discount_value}
                     onChange={(e) => setForm({ ...form, discount_value: e.target.value })}
                     style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px' }}
@@ -272,7 +273,7 @@ export default function AdminCouponsPage() {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>Min. Order (৳)</label>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>Min. Order (BHD)</label>
                   <input
                     type="number"
                     placeholder="0 (No minimum)"

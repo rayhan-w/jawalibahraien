@@ -104,7 +104,7 @@ export default function AdminCustomersPage() {
           </div>
           <div>
             <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600' }}>Lifetime Revenue</div>
-            <div style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A' }}>৳{totalSpentAll.toLocaleString('en-US')}</div>
+            <div style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A' }}>{totalSpentAll.toLocaleString('en-US')} BHD</div>
           </div>
         </div>
       </div>
@@ -118,7 +118,7 @@ export default function AdminCustomersPage() {
               <th>Phone Number</th>
               <th>Shipping Address</th>
               <th>Total Orders</th>
-              <th>Lifetime Spend (৳)</th>
+              <th>Lifetime Spend (BHD)</th>
               <th>Last Order Date</th>
               <th>Action</th>
             </tr>
@@ -175,7 +175,7 @@ export default function AdminCustomersPage() {
                     </span>
                   </td>
                   <td style={{ fontWeight: '800', color: '#FF6600', fontSize: '15px' }}>
-                    ৳{Number(c.lifetime_spend).toLocaleString('en-US')}
+                    {Number(c.lifetime_spend).toLocaleString('en-US')} BHD
                   </td>
                   <td style={{ fontSize: '12px', color: '#64748B' }}>
                     {c.last_order_date ? new Date(c.last_order_date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '-'}

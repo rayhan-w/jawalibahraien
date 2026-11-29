@@ -459,10 +459,10 @@ export default function AdminFlashSalePage() {
                       {p.title}
                     </div>
                     <div style={{ fontSize: '12px', color: '#FF6600', fontWeight: '800' }}>
-                      ৳{Number(p.price).toLocaleString()}
+                      {Number(p.price).toLocaleString()} BHD
                       {p.old_price && (
                         <span style={{ color: '#94A3B8', textDecoration: 'line-through', marginLeft: '6px', fontSize: '11px' }}>
-                          ৳{Number(p.old_price).toLocaleString()}
+                          {Number(p.old_price).toLocaleString()} BHD
                         </span>
                       )}
                     </div>
@@ -541,7 +541,7 @@ export default function AdminFlashSalePage() {
                       <div style={{ fontSize: '13px', fontWeight: '600', color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {p.title}
                       </div>
-                      <span style={{ fontSize: '12px', color: '#FF6600', fontWeight: '700' }}>৳{Number(p.price).toLocaleString()}</span>
+                      <span style={{ fontSize: '12px', color: '#FF6600', fontWeight: '700' }}>{Number(p.price).toLocaleString()} BHD</span>
                     </div>
                   </div>
 

@@ -51,14 +51,14 @@ export default function AdminDashboardPage() {
   const kpis = [
     {
       title: 'Total Revenue',
-      value: `৳${(stats?.totalRevenue || 0).toLocaleString('en-US')}`,
-      icon: 'fa-bangladeshi-taka-sign',
+      value: `${(stats?.totalRevenue || 0).toLocaleString('en-US')} BHD`,
+      icon: 'fa-coins',
       color: '#10B981',
       bg: 'rgba(16, 185, 129, 0.1)',
     },
     {
       title: "Today's Sales",
-      value: `৳${(stats?.todaySales || 0).toLocaleString('en-US')}`,
+      value: `${(stats?.todaySales || 0).toLocaleString('en-US')} BHD`,
       icon: 'fa-chart-line',
       color: '#3B82F6',
       bg: 'rgba(59, 130, 246, 0.1)',
@@ -558,7 +558,7 @@ export default function AdminDashboardPage() {
                     </td>
                     <td>
                       <div style={{ fontWeight: '700', color: '#FF6600', fontSize: '13px' }}>
-                        ৳{Number(p.price).toLocaleString('en-US')}
+                        {Number(p.price).toLocaleString('en-US')} BHD
                       </div>
                       <div style={{ fontSize: '11px', color: p.stock <= 0 ? '#EF4444' : '#10B981' }}>
                         {p.stock > 0 ? `${p.stock} in stock` : 'Out of stock'}
@@ -723,7 +723,7 @@ export default function AdminDashboardPage() {
                         <i className="fa-solid fa-circle-check" style={{ color: '#10B981', marginLeft: '5px' }}></i>
                       )}
                     </td>
-                    <td style={{ fontWeight: '800' }}>৳{Number(ord.total_amount).toLocaleString('en-US')}</td>
+                    <td style={{ fontWeight: '800' }}>{Number(ord.total_amount).toLocaleString('en-US')} BHD</td>
                     <td>
                       <span
                         style={{

@@ -3,13 +3,18 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useCart } from '@/context/CartContext';
 
 export default function Footer({ storeName = 'Jawali Telecom' }) {
   const pathname = usePathname();
+  const { lang, t, formatNumber } = useCart();
 
   if (pathname?.startsWith('/admin')) {
     return null;
   }
+
+  const currentYear = formatNumber(new Date().getFullYear());
+  const displayName = lang === 'ar' ? 'جوالي تليكوم' : storeName;
 
   return (
     <footer
@@ -41,7 +46,7 @@ export default function Footer({ storeName = 'Jawali Telecom' }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
             <img
               src="/logo.PNG"
-              alt={storeName}
+              alt={displayName}
               style={{
                 height: '40px',
                 width: 'auto',
@@ -52,15 +57,17 @@ export default function Footer({ storeName = 'Jawali Telecom' }) {
               }}
             />
             <h3 style={{ color: '#FFFFFF', fontSize: '20px', fontWeight: '800', margin: 0, letterSpacing: '-0.3px' }}>
-              {storeName}
+              {displayName}
             </h3>
           </div>
 
           <p style={{ lineHeight: '1.6', margin: '0 0 18px 0', fontSize: '13px', color: '#94A3B8' }}>
-            Your trusted online shopping destination for authentic smartphones, smartwatches, and premium gadgets.
+            {lang === 'ar'
+              ? 'وجهتك الأولى المعتمدة للهواتف الذكية والساعات الذكية والإلكترونيات الأصلية مع ضمان رسمي وتوصيل فوري لجميع محافظات البحرين.'
+              : 'Your trusted online shopping destination for authentic smartphones, smartwatches, and premium gadgets in Bahrain.'}
           </p>
 
-          {/* Social Media Icons matching mockup */}
+          {/* Social Media Icons */}
           <div style={{ display: 'flex', gap: '10px' }}>
             <a
               href="https://facebook.com"
@@ -107,29 +114,7 @@ export default function Footer({ storeName = 'Jawali Telecom' }) {
               <i className="fa-brands fa-instagram"></i>
             </a>
             <a
-              href="https://youtube.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="YouTube"
-              className="footer-social-btn"
-              style={{
-                width: '34px',
-                height: '34px',
-                borderRadius: '50%',
-                background: '#1E293B',
-                color: '#FFFFFF',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                textDecoration: 'none',
-                fontSize: '14px',
-                transition: 'all 0.2s',
-              }}
-            >
-              <i className="fa-brands fa-youtube"></i>
-            </a>
-            <a
-              href="https://wa.me/8801339893391"
+              href="https://wa.me/97333989339"
               target="_blank"
               rel="noreferrer"
               aria-label="WhatsApp"
@@ -139,12 +124,12 @@ export default function Footer({ storeName = 'Jawali Telecom' }) {
                 height: '34px',
                 borderRadius: '50%',
                 background: '#1E293B',
-                color: '#FFFFFF',
+                color: '#25D366',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 textDecoration: 'none',
-                fontSize: '14px',
+                fontSize: '16px',
                 transition: 'all 0.2s',
               }}
             >
@@ -156,39 +141,38 @@ export default function Footer({ storeName = 'Jawali Telecom' }) {
         {/* Shop Column */}
         <div>
           <h4 style={{ color: '#FFFFFF', fontSize: '15px', fontWeight: '700', margin: '0 0 16px 0' }}>
-            Shop
+            {lang === 'ar' ? 'التسوق' : 'Shop'}
           </h4>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <li><Link href="/products" className="footer-link">Categories</Link></li>
-            <li><Link href="/new-arrivals" className="footer-link">New Arrivals</Link></li>
-            <li><Link href="/offers" className="footer-link">Offers & Discounts</Link></li>
-            <li><Link href="/offers" className="footer-link">Flash Sale</Link></li>
+            <li><Link href="/products" className="footer-link">{t('all_categories') || (lang === 'ar' ? 'الأقسام والتصنيفات' : 'Categories')}</Link></li>
+            <li><Link href="/new-arrivals" className="footer-link">{t('new_arrivals')}</Link></li>
+            <li><Link href="/offers" className="footer-link">{t('offers')}</Link></li>
+            <li><Link href="/offers" className="footer-link">{t('flash_sale')}</Link></li>
           </ul>
         </div>
 
         {/* Customer Care Column */}
         <div>
           <h4 style={{ color: '#FFFFFF', fontSize: '15px', fontWeight: '700', margin: '0 0 16px 0' }}>
-            Customer Care
+            {lang === 'ar' ? 'خدمة العملاء' : 'Customer Care'}
           </h4>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <li><Link href="/contact" className="footer-link">Contact Us</Link></li>
-            <li><Link href="/track-order" className="footer-link">Track Order</Link></li>
-            <li><Link href="/about" className="footer-link">Shipping & Delivery</Link></li>
-            <li><Link href="/about" className="footer-link">Returns & Refunds</Link></li>
-            <li><Link href="/contact" className="footer-link">FAQs</Link></li>
+            <li><Link href="/contact" className="footer-link">{t('contact_us')}</Link></li>
+            <li><Link href="/track-order" className="footer-link">{t('track_order')}</Link></li>
+            <li><Link href="/about" className="footer-link">{lang === 'ar' ? 'الشحن والتوصيل السريع' : 'Shipping & Express Delivery'}</Link></li>
+            <li><Link href="/about" className="footer-link">{lang === 'ar' ? 'الضمان والاستبدال' : 'Warranty & Returns'}</Link></li>
           </ul>
         </div>
 
         {/* Company Column */}
         <div>
           <h4 style={{ color: '#FFFFFF', fontSize: '15px', fontWeight: '700', margin: '0 0 16px 0' }}>
-            Company
+            {lang === 'ar' ? 'عن جوالي تليكوم' : 'Company'}
           </h4>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <li><Link href="/about" className="footer-link">About Us</Link></li>
-            <li><Link href="/about" className="footer-link">Privacy Policy</Link></li>
-            <li><Link href="/about" className="footer-link">Terms & Conditions</Link></li>
+            <li><Link href="/about" className="footer-link">{t('about_us')}</Link></li>
+            <li><Link href="/about" className="footer-link">{lang === 'ar' ? 'سياسة الخصوصية' : 'Privacy Policy'}</Link></li>
+            <li><Link href="/about" className="footer-link">{lang === 'ar' ? 'الشروط والأحكام' : 'Terms & Conditions'}</Link></li>
           </ul>
         </div>
       </div>
@@ -215,10 +199,7 @@ export default function Footer({ storeName = 'Jawali Telecom' }) {
           }}
         >
           <p style={{ margin: 0, fontSize: '13px', color: '#94A3B8', textAlign: 'center' }}>
-            © {new Date().getFullYear()} {storeName}. All rights reserved.
-          </p>
-          <p style={{ margin: 0, fontSize: '13px', color: '#CBD5E1', textAlign: 'center', fontWeight: '500' }}>
-            Developed by <span style={{ color: '#FF6600', fontWeight: '700' }}>Nayem Khondokar 2026</span>
+            © {currentYear} {displayName}. {lang === 'ar' ? 'جميع الحقوق محفوظة.' : 'All rights reserved.'}
           </p>
         </div>
       </div>

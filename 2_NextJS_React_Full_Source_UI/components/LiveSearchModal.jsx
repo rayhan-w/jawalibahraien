@@ -3,8 +3,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useCart } from '@/context/CartContext';
 
-const POPULAR_SUGGESTIONS = [
+const POPULAR_SUGGESTIONS_EN = [
   { label: '⚡ 45W Charger', query: '45w' },
   { label: '📱 iPhone', query: 'iphone' },
   { label: '🔌 Type-C Cable', query: 'type c' },
@@ -12,16 +13,31 @@ const POPULAR_SUGGESTIONS = [
   { label: '🔋 Power Bank', query: 'power bank' },
   { label: '⌚ Smart Watch', query: 'smart watch' },
   { label: 'Samsung', query: 'samsung' },
-  { label: 'Baseus', query: 'baseus' },
+  { label: 'Anker', query: 'anker' },
+];
+
+const POPULAR_SUGGESTIONS_AR = [
+  { label: '⚡ شاحن ٤٥ واط', query: '45w' },
+  { label: '📱 آيفون', query: 'iphone' },
+  { label: '🔌 كابل تايب سي', query: 'type c' },
+  { label: '🎧 سماعات بلوتوث', query: 'earbuds' },
+  { label: '🔋 باور بانك', query: 'power bank' },
+  { label: '⌚ ساعة ذكية', query: 'smart watch' },
+  { label: 'سامسونج', query: 'samsung' },
+  { label: 'أنكر', query: 'anker' },
 ];
 
 export default function LiveSearchModal({ isOpen, onClose }) {
   const router = useRouter();
+  const { lang, t, formatPrice, formatNumber } = useCart();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [recentSearches, setRecentSearches] = useState([]);
   const inputRef = useRef(null);
+
+  const isAr = lang === 'ar';
+  const popularSuggestions = isAr ? POPULAR_SUGGESTIONS_AR : POPULAR_SUGGESTIONS_EN;
 
   // Load recent searches on mount / open
   useEffect(() => {
@@ -126,7 +142,7 @@ export default function LiveSearchModal({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   return (
-    <div className="live-search-overlay" onClick={onClose}>
+    <div className="live-search-overlay" onClick={onClose} dir={isAr ? 'rtl' : 'ltr'}>
       <div className="live-search-card" onClick={(e) => e.stopPropagation()}>
         <form onSubmit={handleSubmit} className="live-search-header" style={{ position: 'relative' }}>
           <i className="fa-solid fa-magnifying-glass" style={{ color: '#FF6600', fontSize: '18px' }}></i>
@@ -134,7 +150,11 @@ export default function LiveSearchModal({ isOpen, onClose }) {
             ref={inputRef}
             type="text"
             className="live-search-input"
-            placeholder="যেকোনো ডিভাইসের নাম বা মডেল লিখুন (যেমন: 45w, iPhone, Type-C, Buds...)"
+            placeholder={
+              isAr
+                ? 'ابحث عن أي جهاز أو منتج (مثال: شاحن، آيفون، سماعات، أنكر...)'
+                : 'Search any device or product (e.g. 45w, iPhone, Type-C, Buds...)'
+            }
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             style={{ fontSize: '15px' }}
@@ -160,7 +180,7 @@ export default function LiveSearchModal({ isOpen, onClose }) {
                 fontSize: '11px',
                 cursor: 'pointer',
                 color: '#64748B',
-                marginRight: '6px',
+                margin: isAr ? '0 0 0 6px' : '0 6px 0 0',
               }}
             >
               <i className="fa-solid fa-xmark"></i>
@@ -191,7 +211,7 @@ export default function LiveSearchModal({ isOpen, onClose }) {
               <div style={{ marginBottom: '14px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748B', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    <i className="fa-solid fa-clock-rotate-left" style={{ fontSize: '11px' }}></i> সাম্প্রতিক সার্চ (Recent)
+                    <i className="fa-solid fa-clock-rotate-left" style={{ fontSize: '11px' }}></i> {isAr ? 'عمليات البحث الأخيرة' : 'Recent Searches'}
                   </span>
                   <button
                     type="button"
@@ -201,7 +221,7 @@ export default function LiveSearchModal({ isOpen, onClose }) {
                     }}
                     style={{ background: 'none', border: 'none', color: '#94A3B8', fontSize: '11px', cursor: 'pointer' }}
                   >
-                    মুছে ফেলুন
+                    {isAr ? 'مسح السجل' : 'Clear'}
                   </button>
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
@@ -232,10 +252,10 @@ export default function LiveSearchModal({ isOpen, onClose }) {
 
             <div>
               <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748B', display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '8px' }}>
-                <i className="fa-solid fa-fire" style={{ color: '#FF6600', fontSize: '11px' }}></i> জনপ্রিয় গ্যাজেট ও ডিভাইস (Popular)
+                <i className="fa-solid fa-fire" style={{ color: '#FF6600', fontSize: '11px' }}></i> {isAr ? 'الأكثر طلباً والمنتجات الشائعة' : 'Popular Gadgets & Devices'}
               </span>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                {POPULAR_SUGGESTIONS.map((s, idx) => (
+                {popularSuggestions.map((s, idx) => (
                   <button
                     key={idx}
                     type="button"
@@ -263,7 +283,7 @@ export default function LiveSearchModal({ isOpen, onClose }) {
         <div className="live-search-results">
           {loading && (
             <div style={{ textAlign: 'center', padding: '28px', color: '#64748B', fontSize: '14px' }}>
-              <i className="fa-solid fa-circle-notch fa-spin" style={{ marginRight: '8px', color: '#FF6600' }}></i> ডিভাইস ও প্রোডাক্ট খোঁজা হচ্ছে...
+              <i className="fa-solid fa-circle-notch fa-spin" style={{ marginRight: '8px', color: '#FF6600' }}></i> {isAr ? 'جاري البحث عن المنتجات...' : 'Searching products...'}
             </div>
           )}
 
@@ -271,62 +291,72 @@ export default function LiveSearchModal({ isOpen, onClose }) {
             <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
               <i className="fa-solid fa-box-open" style={{ fontSize: '36px', color: '#CBD5E1', marginBottom: '12px', display: 'block' }}></i>
               <p style={{ margin: '0 0 6px 0', fontSize: '15px', fontWeight: '700', color: '#334155' }}>
-                "{query}" দিয়ে কোনো প্রোডাক্ট পাওয়া যায়নি
+                {isAr ? `لم يتم العثور على نتائج لـ "${query}"` : `No products found for "${query}"`}
               </p>
               <p style={{ margin: 0, fontSize: '12px', color: '#94A3B8' }}>
-                বানানটি চেক করুন বা ডিভাইসের সংক্ষিপ্ত নাম লিখুন (যেমন: 45w, Type-C, Samsung, Earbuds)
+                {isAr
+                  ? 'يرجى التأكد من كتابة الكلمات بشكل صحيح أو تجربة كلمات بحث أخرى'
+                  : 'Check spelling or try searching with general keywords (e.g. 45w, Type-C, Samsung, Earbuds)'}
               </p>
             </div>
           )}
 
-          {results.map((p) => (
-            <Link
-              key={p.id}
-              href={`/product/${p.id}`}
-              className="search-result-row"
-              onClick={() => {
-                saveRecentSearch(query);
-                onClose();
-              }}
-              style={{ padding: '10px 18px', borderBottom: '1px solid #F1F5F9' }}
-            >
-              <img
-                src={p.image || '/logo.PNG'}
-                alt={p.title}
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = '/logo.PNG';
+          {results.map((p) => {
+            const displayTitle = (isAr && p.title_ar) ? p.title_ar : p.title;
+            const displayCategory = (isAr && p.category_name_ar) ? p.category_name_ar : p.category_name;
+            return (
+              <Link
+                key={p.id}
+                href={`/product/${p.id}`}
+                className="search-result-row"
+                onClick={() => {
+                  saveRecentSearch(query);
+                  onClose();
                 }}
-                style={{
-                  width: '48px',
-                  height: '48px',
-                  objectFit: 'contain',
-                  borderRadius: '8px',
-                  background: '#F8FAFC',
-                  border: '1px solid #E2E8F0',
-                  padding: '3px',
-                  flexShrink: 0,
-                }}
-              />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: '14px', fontWeight: '600', color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {renderHighlightedTitle(p.title, query)}
+                style={{ padding: '10px 18px', borderBottom: '1px solid #F1F5F9' }}
+              >
+                <img
+                  src={p.image || '/logo.PNG'}
+                  alt={displayTitle}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = '/logo.PNG';
+                  }}
+                  style={{
+                    width: '48px',
+                    height: '48px',
+                    objectFit: 'contain',
+                    borderRadius: '8px',
+                    background: '#F8FAFC',
+                    border: '1px solid #E2E8F0',
+                    padding: '3px',
+                    flexShrink: 0,
+                  }}
+                />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: '14px', fontWeight: '600', color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {renderHighlightedTitle(displayTitle, query)}
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
+                    <span style={{ fontWeight: '600', textTransform: 'capitalize' }}>{p.brand}</span>
+                    {displayCategory && <span>• {displayCategory}</span>}
+                    {p.stock > 0 ? (
+                      <span style={{ color: '#16A34A', fontSize: '11px', fontWeight: '700' }}>
+                        ● {isAr ? 'متوفر' : 'In Stock'}
+                      </span>
+                    ) : (
+                      <span style={{ color: '#DC2626', fontSize: '11px', fontWeight: '700' }}>
+                        ● {isAr ? 'نفد من المخزون' : 'Out of Stock'}
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <div style={{ fontSize: '12px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
-                  <span style={{ fontWeight: '600', textTransform: 'capitalize' }}>{p.brand}</span>
-                  {p.category_name && <span>• {p.category_name}</span>}
-                  {p.stock > 0 ? (
-                    <span style={{ color: '#16A34A', fontSize: '11px', fontWeight: '700' }}>● ইন-স্টক</span>
-                  ) : (
-                    <span style={{ color: '#DC2626', fontSize: '11px', fontWeight: '700' }}>● স্টক আউট</span>
-                  )}
+                <div style={{ fontSize: '15px', fontWeight: '800', color: '#FF6600', flexShrink: 0, textAlign: isAr ? 'left' : 'right' }}>
+                  {formatPrice(p.price)}
                 </div>
-              </div>
-              <div style={{ fontSize: '15px', fontWeight: '800', color: '#FF6600', flexShrink: 0, textAlign: 'right' }}>
-                ৳{Number(p.price).toLocaleString('en-US')}
-              </div>
-            </Link>
-          ))}
+              </Link>
+            );
+          })}
         </div>
 
         {/* View All Search Results Footer */}
@@ -342,7 +372,9 @@ export default function LiveSearchModal({ isOpen, onClose }) {
             }}
           >
             <span style={{ fontSize: '12px', color: '#64748B', fontWeight: '600' }}>
-              {results.length} টি প্রোডাক্ট পাওয়া গেছে
+              {isAr
+                ? `تم العثور على ${formatNumber(results.length)} منتج`
+                : `${formatNumber(results.length)} products found`}
             </span>
             <button
               type="button"
@@ -361,7 +393,8 @@ export default function LiveSearchModal({ isOpen, onClose }) {
                 gap: '5px',
               }}
             >
-              সকল ফলাফল দেখুন <i className="fa-solid fa-arrow-right" style={{ fontSize: '10px' }}></i>
+              <span>{isAr ? 'عرض جميع النتائج' : 'View all results'}</span>
+              <i className={`fa-solid ${isAr ? 'fa-arrow-left' : 'fa-arrow-right'}`} style={{ fontSize: '10px' }}></i>
             </button>
           </div>
         )}

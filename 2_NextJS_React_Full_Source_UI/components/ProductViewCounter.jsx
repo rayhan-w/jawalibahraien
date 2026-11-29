@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { useCart } from '@/context/CartContext';
 
 export default function ProductViewCounter({ productId, initialViews = 0 }) {
+  const { lang, t, formatNumber } = useCart();
   const [views, setViews] = useState(initialViews);
   const trackedRef = useRef(false);
 
@@ -44,7 +46,7 @@ export default function ProductViewCounter({ productId, initialViews = 0 }) {
       }}
     >
       <i className="fa-solid fa-eye" style={{ color: '#FF6600', fontSize: '13px' }}></i>
-      <span>{views} views</span>
+      <span>{formatNumber(views)} {t('views')}</span>
     </div>
   );
 }

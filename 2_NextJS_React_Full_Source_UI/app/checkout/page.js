@@ -9,7 +9,7 @@ import { BAHRAIN_GOVERNORATES, BAHRAIN_CITIES, BANGLADESH_DISTRICTS } from '@/li
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { cart, subtotal, clearCart, showToast, lang, t } = useCart();
+  const { cart, subtotal, clearCart, showToast, lang, t, formatPrice, formatNumber, toArabicNumerals } = useCart();
 
   const [settings, setSettings] = useState({
     delivery_inside: '1.500',
@@ -88,7 +88,7 @@ export default function CheckoutPage() {
   const outsideFee = selectedCountry === 'Bahrain' ? parseFloat(settings.delivery_outside || '2.500') : 120;
   const deliveryCharge = formData.deliveryZone === 'inside' ? insideFee : outsideFee;
 
-  const currentCurrency = selectedCountry === 'Bahrain' ? (lang === 'ar' ? 'د.ب' : 'BHD') : '৳';
+  const currentCurrency = lang === 'ar' ? 'د.ب' : 'BHD';
   const grandTotal = Math.max(0, subtotal + deliveryCharge - couponDiscount);
 
   const handleInputChange = (e) => {
@@ -281,16 +281,18 @@ export default function CheckoutPage() {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
               <span style={{ color: 'var(--text-muted)', fontSize: '14px' }}>{t('order_number')}:</span>
-              <span style={{ fontWeight: '800', color: '#FF6600', fontSize: '16px' }}>{orderSuccess.orderNumber}</span>
+              <span style={{ fontWeight: '800', color: '#FF6600', fontSize: '16px' }}>
+                {lang === 'ar' ? toArabicNumerals(orderSuccess.orderNumber) : orderSuccess.orderNumber}
+              </span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
               <span style={{ color: 'var(--text-muted)', fontSize: '14px' }}>{t('phone_number')}:</span>
-              <span style={{ fontWeight: '600' }}>{orderSuccess.phone}</span>
+              <span style={{ fontWeight: '600' }}>{formatNumber(orderSuccess.phone)}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ color: 'var(--text-muted)', fontSize: '14px' }}>{t('total')}:</span>
               <span style={{ fontWeight: '800', fontSize: '16px', color: '#FF6600' }}>
-                {orderSuccess.currency} {Number(orderSuccess.total).toFixed(3)}
+                {formatPrice(orderSuccess.total)}
               </span>
             </div>
           </div>
@@ -625,9 +627,13 @@ export default function CheckoutPage() {
                         fontSize: '13px',
                       }}
                     >
-                      {BAHRAIN_CITIES.map((c) => (
-                        <option key={c} value={c}>{c}</option>
-                      ))}
+                      {BAHRAIN_CITIES.map((c) => {
+                        const val = typeof c === 'string' ? c : c.en;
+                        const label = lang === 'ar' ? (typeof c === 'string' ? c : (c.ar || c.en)) : val;
+                        return (
+                          <option key={val} value={val}>{label}</option>
+                        );
+                      })}
                     </select>
                   ) : (
                     <input
@@ -854,7 +860,7 @@ export default function CheckoutPage() {
             }}
           >
             <h2 style={{ fontSize: '18px', fontWeight: '800', margin: '0 0 18px 0', color: 'var(--text-color)' }}>
-              {t('shopping_cart')} ({cart.length})
+              {t('shopping_cart')} ({formatNumber(cart.length)})
             </h2>
 
             {/* Cart Items List */}
@@ -871,11 +877,11 @@ export default function CheckoutPage() {
                       {lang === 'ar' && item.title_ar ? item.title_ar : item.title}
                     </h4>
                     <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                      {item.quantity} × {currentCurrency} {Number(item.price).toFixed(3)}
+                      {formatNumber(item.quantity)} × {formatPrice(item.price)}
                     </div>
                   </div>
                   <div style={{ fontWeight: '700', fontSize: '13px' }}>
-                    {currentCurrency} {(Number(item.price) * (item.quantity || 1)).toFixed(3)}
+                    {formatPrice(Number(item.price) * (item.quantity || 1))}
                   </div>
                 </div>
               ))}
@@ -921,7 +927,7 @@ export default function CheckoutPage() {
             )}
             {couponApplied && (
               <div style={{ color: '#059669', fontSize: '12px', marginBottom: '12px', fontWeight: '700' }}>
-                ✓ {couponApplied}: -{currentCurrency} {couponDiscount.toFixed(3)}
+                ✓ {couponApplied}: -{formatPrice(couponDiscount)}
               </div>
             )}
 
@@ -929,16 +935,16 @@ export default function CheckoutPage() {
             <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '14px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)' }}>
                 <span>{t('subtotal')}</span>
-                <span>{currentCurrency} {subtotal.toFixed(3)}</span>
+                <span>{formatPrice(subtotal)}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)' }}>
                 <span>{t('delivery_charge')}</span>
-                <span>{currentCurrency} {deliveryCharge.toFixed(3)}</span>
+                <span>{formatPrice(deliveryCharge)}</span>
               </div>
               {couponDiscount > 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', color: '#059669', fontWeight: '700' }}>
                   <span>{t('coupon_code')}</span>
-                  <span>-{currentCurrency} {couponDiscount.toFixed(3)}</span>
+                  <span>-{formatPrice(couponDiscount)}</span>
                 </div>
               )}
               <div
@@ -953,7 +959,7 @@ export default function CheckoutPage() {
                 }}
               >
                 <span>{t('total')}</span>
-                <span>{currentCurrency} {grandTotal.toFixed(3)}</span>
+                <span>{formatPrice(grandTotal)}</span>
               </div>
             </div>
           </div>

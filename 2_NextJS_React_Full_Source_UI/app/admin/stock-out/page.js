@@ -487,7 +487,7 @@ export default function StockOutProductsPage() {
 
                       {/* Price */}
                       <td style={{ padding: '14px', fontWeight: '700', color: '#FF6600', fontSize: '14px' }}>
-                        ৳{Number(p.price).toLocaleString('en-US')}
+                        {Number(p.price).toLocaleString('en-US')} BHD
                       </td>
 
                       {/* Stock Status */}
@@ -664,7 +664,7 @@ export default function StockOutProductsPage() {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>Regular Price (৳)</label>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>Regular Price (BHD)</label>
                   <input
                     type="number"
                     step="0.01"

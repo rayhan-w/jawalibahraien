@@ -348,14 +348,15 @@ export default function AdminSettingsPage() {
         {/* Section 2: Delivery Fees */}
         <div style={{ background: '#fff', borderRadius: '16px', border: '1px solid #E2E8F0', padding: '24px', boxShadow: '0 4px 15px rgba(0,0,0,0.02)' }}>
           <h3 style={{ fontSize: '16px', fontWeight: '800', margin: '0 0 16px 0', color: '#0F172A', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <i className="fa-solid fa-truck-fast" style={{ color: '#FF6600' }}></i> Delivery Charges (BDT)
+            <i className="fa-solid fa-truck-fast" style={{ color: '#FF6600' }}></i> Delivery Charges (BHD - Bahrain Dinars)
           </h3>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>Inside Dhaka Delivery Charge (৳)</label>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>Capital Governorate / Manama Delivery (BHD)</label>
               <input
                 type="number"
+                step="0.1"
                 name="delivery_inside_dhaka"
                 value={form.delivery_inside_dhaka}
                 onChange={handleChange}
@@ -364,9 +365,10 @@ export default function AdminSettingsPage() {
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>Outside Dhaka Delivery Charge (৳)</label>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '6px' }}>Other Bahrain Governorates Delivery (BHD)</label>
               <input
                 type="number"
+                step="0.1"
                 name="delivery_outside_dhaka"
                 value={form.delivery_outside_dhaka}
                 onChange={handleChange}

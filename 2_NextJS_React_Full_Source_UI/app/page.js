@@ -4,20 +4,23 @@ import pool from '@/lib/db';
 import ProductCard from '@/components/ProductCard';
 import HomeHeroSlider from '@/components/HomeHeroSlider';
 import HomeCategorySlider from '@/components/HomeCategorySlider';
+import HomeSectionHeader from '@/components/HomeSectionHeader';
 import FlashSaleBanner from '@/components/FlashSaleBanner';
-import NewsletterForm from '@/components/NewsletterForm';
+import HomeTrustBadges from '@/components/HomeTrustBadges';
+import HomeNewsletterSection from '@/components/HomeNewsletterSection';
 
 export const revalidate = 60;
 
 const PRODUCT_CARD_FIELDS = `
-  p.id, p.title, p.brand, p.price, p.old_price, p.stock, 
-  p.badge, 
+  p.id, p.title, p.title_ar, p.brand, p.price, p.old_price, p.stock, 
+  p.badge, p.badge_ar,
   CASE 
     WHEN p.image LIKE 'data:%' THEN CONCAT('/api/products/', p.id, '/image') 
     ELSE COALESCE(p.image, '/logo.PNG') 
   END AS image, 
   p.rating, p.reviews_count, p.condition, 
-  p.category_id, p.sub_category, p.is_featured, p.is_bestseller, p.is_new, p.sort_order
+  p.category_id, p.sub_category, p.is_featured, p.is_bestseller, p.is_new, p.sort_order,
+  COALESCE(p.views, 0) AS views
 `;
 
 function sanitizeProducts(products) {
@@ -222,88 +225,15 @@ export default async function HomePage() {
         <HomeCategorySlider categories={categories} />
       </section>
 
-      {/* 3. Featured Products with Tabs matching mockup */}
+      {/* 3. Featured Products with Tabs */}
       <section className="home-featured-section" style={{ marginBottom: '45px' }}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '15px',
-            marginBottom: '20px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '25px', flexWrap: 'wrap' }}>
-            <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-color)', margin: 0 }}>
-              Featured Products
-            </h2>
-
-            {/* Filter Tabs matching mockup */}
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <Link
-                href="/products"
-                style={{
-                  padding: '6px 14px',
-                  borderRadius: '20px',
-                  background: 'rgba(255,102,0,0.1)',
-                  color: '#FF6600',
-                  fontSize: '12px',
-                  fontWeight: '700',
-                  textDecoration: 'none',
-                }}
-              >
-                All Products
-              </Link>
-              <Link
-                href="/new-arrivals"
-                style={{
-                  padding: '6px 14px',
-                  borderRadius: '20px',
-                  background: 'transparent',
-                  color: 'var(--text-muted)',
-                  fontSize: '12px',
-                  fontWeight: '600',
-                  textDecoration: 'none',
-                  border: '1px solid var(--border-color)',
-                }}
-              >
-                New Arrivals
-              </Link>
-              <Link
-                href="/offers"
-                style={{
-                  padding: '6px 14px',
-                  borderRadius: '20px',
-                  background: 'transparent',
-                  color: 'var(--text-muted)',
-                  fontSize: '12px',
-                  fontWeight: '600',
-                  textDecoration: 'none',
-                  border: '1px solid var(--border-color)',
-                }}
-              >
-                Deals
-              </Link>
-            </div>
-          </div>
-
-          <Link
-            href="/products"
-            style={{
-              fontSize: '13px',
-              fontWeight: '700',
-              color: '#FF6600',
-              textDecoration: 'none',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <span>View All</span>
-            <i className="fa-solid fa-arrow-right"></i>
-          </Link>
-        </div>
+        <HomeSectionHeader
+          titleKey="featured_products"
+          titleEn="Featured Products"
+          titleAr="المنتجات المميزة"
+          viewAllLink="/products"
+          showTabs={true}
+        />
 
         {/* 4-Column Product Grid */}
         {featured.length === 0 ? (
@@ -325,39 +255,15 @@ export default async function HomePage() {
         <FlashSaleBanner settings={flashSaleData.settings} products={flashSaleData.products} />
       )}
 
-      {/* 5. Top Selling Products matching mockup */}
+      {/* 5. Top Selling Products */}
       {homeSettings?.homepage_top_seller_enabled !== 'false' && homeSettings?.homepage_top_seller_enabled !== '0' && bestSellers.length > 0 && (
         <section style={{ marginBottom: '45px' }}>
-          <div
-            className="top-selling-header-wrap"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: '20px',
-            }}
-          >
-            <h2 className="top-selling-title" style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-color)', margin: 0 }}>
-              {homeSettings?.homepage_top_seller_title || 'Top Seller'}
-            </h2>
-
-            <Link
-              href="/products"
-              className="top-selling-view-all"
-              style={{
-                fontSize: '13px',
-                fontWeight: '700',
-                color: '#FF6600',
-                textDecoration: 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-              }}
-            >
-              <span>View All</span>
-              <i className="fa-solid fa-arrow-right"></i>
-            </Link>
-          </div>
+          <HomeSectionHeader
+            titleKey="top_seller"
+            titleEn={homeSettings?.homepage_top_seller_title || 'Top Seller'}
+            titleAr="الأكثر مبيعاً"
+            viewAllLink="/products"
+          />
 
           <div className="product-grid">
             {bestSellers.map((p) => (
@@ -367,191 +273,11 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 6. Why Shop With Us? matching mockup */}
-      <section style={{ marginBottom: '45px' }}>
-        <div
-          style={{
-            background: 'var(--card-bg)',
-            border: '1px solid var(--border-color)',
-            borderRadius: '18px',
-            padding: '30px',
-          }}
-        >
-          <h3
-            style={{
-              fontSize: '18px',
-              fontWeight: '800',
-              color: 'var(--text-color)',
-              marginBottom: '22px',
-              textAlign: 'center',
-            }}
-          >
-            Why Shop With Us?
-          </h3>
+      {/* 6. Why Shop With Us? (Bilingual) */}
+      <HomeTrustBadges />
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-              gap: '20px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-              <div
-                style={{
-                  width: '46px',
-                  height: '46px',
-                  borderRadius: '50%',
-                  background: 'rgba(255,102,0,0.1)',
-                  color: '#FF6600',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '20px',
-                  flexShrink: 0,
-                }}
-              >
-                <i className="fa-solid fa-truck-fast"></i>
-              </div>
-              <div>
-                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-color)' }}>
-                  Free Shipping
-                </div>
-                <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                  On orders over ৳1,000
-                </div>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-              <div
-                style={{
-                  width: '46px',
-                  height: '46px',
-                  borderRadius: '50%',
-                  background: 'rgba(5,150,105,0.1)',
-                  color: '#059669',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '20px',
-                  flexShrink: 0,
-                }}
-              >
-                <i className="fa-solid fa-shield-halved"></i>
-              </div>
-              <div>
-                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-color)' }}>
-                  Secure Payment
-                </div>
-                <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                  100% secure checkout
-                </div>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-              <div
-                style={{
-                  width: '46px',
-                  height: '46px',
-                  borderRadius: '50%',
-                  background: 'rgba(217,119,6,0.1)',
-                  color: '#D97706',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '20px',
-                  flexShrink: 0,
-                }}
-              >
-                <i className="fa-solid fa-rotate-left"></i>
-              </div>
-              <div>
-                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-color)' }}>
-                  Easy Returns
-                </div>
-                <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                  Hassle-free within 7 days
-                </div>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-              <div
-                style={{
-                  width: '46px',
-                  height: '46px',
-                  borderRadius: '50%',
-                  background: 'rgba(79,70,229,0.1)',
-                  color: '#4F46E5',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '20px',
-                  flexShrink: 0,
-                }}
-              >
-                <i className="fa-solid fa-headset"></i>
-              </div>
-              <div>
-                <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-color)' }}>
-                  24/7 Dedicated Support
-                </div>
-                <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                  Direct telephone & WhatsApp
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 8. Newsletter Card matching mockup */}
-      <section style={{ marginBottom: '20px' }}>
-        <div
-          className="newsletter-card-wrapper"
-          style={{
-            background: 'var(--card-bg)',
-            border: '1px solid var(--border-color)',
-            borderRadius: '18px',
-            padding: '30px 40px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '20px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <div
-              style={{
-                width: '50px',
-                height: '50px',
-                borderRadius: '12px',
-                background: 'rgba(255,102,0,0.1)',
-                color: '#FF6600',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '22px',
-              }}
-            >
-              <i className="fa-solid fa-envelope"></i>
-            </div>
-            <div>
-              <h3 style={{ fontSize: '18px', fontWeight: '800', margin: '0 0 4px 0', color: 'var(--text-color)' }}>
-                Subscribe to Our Newsletter
-              </h3>
-              <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>
-                Get the latest deals, new arrivals, and exclusive seasonal promotions.
-              </p>
-            </div>
-          </div>
-
-          <NewsletterForm />
-        </div>
-      </section>
+      {/* 7. Newsletter Card (Bilingual) */}
+      <HomeNewsletterSection />
     </div>
   );
 }

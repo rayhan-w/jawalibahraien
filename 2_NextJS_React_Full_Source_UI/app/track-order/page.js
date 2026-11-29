@@ -7,7 +7,7 @@ import { useCart } from '@/context/CartContext';
 function TrackOrderContent() {
   const searchParams = useSearchParams();
   const queryParam = searchParams.get('query') || '';
-  const { lang, t } = useCart();
+  const { lang, t, formatNumber, toArabicNumerals } = useCart();
 
   const [query, setQuery] = useState(queryParam);
   const [loading, setLoading] = useState(false);
@@ -141,7 +141,7 @@ function TrackOrderContent() {
                 {t('order_number')}
               </span>
               <h2 style={{ fontSize: '22px', fontWeight: '800', color: '#FF6600', margin: '4px 0 0 0' }}>
-                {orderData.order_number}
+                {lang === 'ar' ? toArabicNumerals(orderData.order_number) : orderData.order_number}
               </h2>
             </div>
 
@@ -157,10 +157,10 @@ function TrackOrderContent() {
                   fontSize: '13px',
                 }}
               >
-                {t('status_in_courier')}
+                {lang === 'ar' ? 'مع المندوب / جاري التوصيل' : t('status_in_courier')}
               </span>
               <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
-                Tracking: <strong style={{ color: '#0F172A' }}>{orderData.tracking_code}</strong>
+                {lang === 'ar' ? 'كود التتبع:' : 'Tracking:'} <strong style={{ color: '#0F172A' }}>{lang === 'ar' ? toArabicNumerals(orderData.tracking_code) : orderData.tracking_code}</strong>
               </div>
             </div>
           </div>
@@ -189,7 +189,9 @@ function TrackOrderContent() {
                   <div style={{ fontWeight: '700', fontSize: '15px', color: step.completed ? 'var(--text-color)' : '#94A3B8' }}>
                     {lang === 'ar' && step.title_ar ? step.title_ar : step.title}
                   </div>
-                  <div style={{ fontSize: '12px', color: '#64748B' }}>{step.time}</div>
+                  <div style={{ fontSize: '12px', color: '#64748B' }}>
+                    {lang === 'ar' ? toArabicNumerals(step.time) : step.time}
+                  </div>
                 </div>
               </div>
             ))}
@@ -198,19 +200,29 @@ function TrackOrderContent() {
           {/* Details Grid */}
           <div style={{ background: 'var(--search-bg)', borderRadius: '14px', padding: '18px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', fontSize: '13px' }}>
             <div>
-              <strong style={{ color: '#64748B', display: 'block', marginBottom: '3px' }}>Recipient:</strong>
+              <strong style={{ color: '#64748B', display: 'block', marginBottom: '3px' }}>
+                {lang === 'ar' ? 'المستلم:' : 'Recipient:'}
+              </strong>
               <span style={{ fontWeight: '700', color: 'var(--text-color)' }}>{orderData.customer_name}</span>
             </div>
             <div>
-              <strong style={{ color: '#64748B', display: 'block', marginBottom: '3px' }}>Courier Partner:</strong>
+              <strong style={{ color: '#64748B', display: 'block', marginBottom: '3px' }}>
+                {lang === 'ar' ? 'شركة التوصيل:' : 'Courier Partner:'}
+              </strong>
               <span style={{ fontWeight: '700', color: 'var(--text-color)' }}>{orderData.courier_name}</span>
             </div>
             <div>
-              <strong style={{ color: '#64748B', display: 'block', marginBottom: '3px' }}>Payment Method:</strong>
-              <span style={{ fontWeight: '700', color: 'var(--text-color)' }}>{orderData.payment_method} ({orderData.payment_status})</span>
+              <strong style={{ color: '#64748B', display: 'block', marginBottom: '3px' }}>
+                {lang === 'ar' ? 'طريقة الدفع:' : 'Payment Method:'}
+              </strong>
+              <span style={{ fontWeight: '700', color: 'var(--text-color)' }}>
+                {orderData.payment_method} ({orderData.payment_status})
+              </span>
             </div>
             <div>
-              <strong style={{ color: '#64748B', display: 'block', marginBottom: '3px' }}>Delivery Destination:</strong>
+              <strong style={{ color: '#64748B', display: 'block', marginBottom: '3px' }}>
+                {lang === 'ar' ? 'عنوان التوصيل:' : 'Delivery Destination:'}
+              </strong>
               <span style={{ fontWeight: '700', color: 'var(--text-color)' }}>{orderData.delivery_address}</span>
             </div>
           </div>

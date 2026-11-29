@@ -6,7 +6,7 @@ import { useCart } from '@/context/CartContext';
 
 export default function ProductCard({ product }) {
   const router = useRouter();
-  const { addToCart, isInWishlist, toggleWishlist, lang, t } = useCart();
+  const { addToCart, isInWishlist, toggleWishlist, lang, t, formatPrice, formatNumber } = useCart();
   const wishlisted = isInWishlist(product.id);
 
   const isStockOut = Number(product.stock ?? 0) <= 0;
@@ -24,18 +24,18 @@ export default function ProductCard({ product }) {
   const displayBadge = isStockOut
     ? t('stock_out')
     : product.badge === 'Flash Sale'
-    ? '⚡ Flash Sale'
+    ? (lang === 'ar' ? '⚡ تخفيض فلاش' : '⚡ Flash Sale')
     : discountPercent
-    ? `-${discountPercent}%`
+    ? (lang === 'ar' ? `خصم ${formatNumber(discountPercent)}٪` : `-${discountPercent}%`)
     : hasCustomBadge
-    ? product.badge
+    ? (lang === 'ar' && product.badge_ar ? product.badge_ar : product.badge)
     : isMarkedNew
     ? t('new')
     : null;
 
   const badgeClass = isStockOut
     ? 'stock-out-badge'
-    : displayBadge === '⚡ Flash Sale'
+    : (product.badge === 'Flash Sale' || displayBadge?.includes('فلاش'))
     ? 'flash-badge'
     : 'sale-badge';
 
@@ -123,11 +123,11 @@ export default function ProductCard({ product }) {
         <div className="card-rating" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <i className="fa-solid fa-star" style={{ color: '#F59E0B' }}></i>
-            <span>{product.rating || '4.8'}</span>
-            <span className="rating-count">({product.reviews_count || 12})</span>
+            <span>{formatNumber(product.rating || '4.8')}</span>
+            <span className="rating-count">({formatNumber(product.reviews_count || 12)})</span>
           </div>
           <span style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>
-            {product.views || 24} {t('views')}
+            {formatNumber(product.views || 24)} {t('views')}
           </span>
         </div>
 
@@ -138,11 +138,11 @@ export default function ProductCard({ product }) {
         {/* Price Area */}
         <div className="price-box">
           <span className="current-price">
-            {currencySymbol} {Number(product.price).toFixed(3)}
+            {formatPrice(product.price)}
           </span>
           {product.old_price && Number(product.old_price) > Number(product.price) && (
             <span className="old-price">
-              {currencySymbol} {Number(product.old_price).toFixed(3)}
+              {formatPrice(product.old_price)}
             </span>
           )}
         </div>

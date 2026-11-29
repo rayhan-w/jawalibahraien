@@ -7,7 +7,8 @@ import { useCart } from '@/context/CartContext';
 
 export default function WishlistPage() {
   const router = useRouter();
-  const { wishlist, removeFromWishlist, clearWishlist, addToCart } = useCart();
+  const { wishlist, removeFromWishlist, clearWishlist, addToCart, formatPrice, formatNumber, lang } = useCart();
+  const isAr = lang === 'ar';
 
   const handleBuyNow = (product) => {
     addToCart(product, 1);
@@ -27,10 +28,10 @@ export default function WishlistPage() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' }}>
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: '800', color: 'var(--text-color, #0F172A)', margin: '0 0 4px 0' }}>
-            My Wishlist ({wishlist.length})
+            {isAr ? 'قائمة رغباتي' : 'My Wishlist'} ({formatNumber(wishlist.length)})
           </h1>
           <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted, #64748B)' }}>
-            All your saved favorite items in one place.
+            {isAr ? 'جميع المنتجات المفضلة المحفوظة في مكان واحد.' : 'All your saved favorite items in one place.'}
           </p>
         </div>
 
@@ -229,11 +230,11 @@ export default function WishlistPage() {
 
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '12px' }}>
                     <span style={{ fontSize: '16px', fontWeight: '800', color: '#FF6600' }}>
-                      ৳{Number(product.price).toLocaleString('en-US')}
+                      {formatPrice(product.price)}
                     </span>
                     {product.old_price && Number(product.old_price) > Number(product.price) && (
                       <span style={{ fontSize: '12px', color: '#94A3B8', textDecoration: 'line-through' }}>
-                        ৳{Number(product.old_price).toLocaleString('en-US')}
+                        {formatPrice(product.old_price)}
                       </span>
                     )}
                   </div>

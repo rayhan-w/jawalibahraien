@@ -20,6 +20,7 @@ export default function AdminProductsPage() {
 
   const [form, setForm] = useState({
     title: '',
+    title_ar: '',
     category_id: '',
     sub_category: '',
     sku: '',
@@ -28,10 +29,12 @@ export default function AdminProductsPage() {
     old_price: '',
     stock: '10',
     badge: '',
+    badge_ar: '',
     condition: 'New',
     image: '/logo.png',
     gallery_images: '',
     description: '',
+    description_ar: '',
     short_description: '',
     features: '',
     warranty: '',
@@ -163,6 +166,7 @@ export default function AdminProductsPage() {
     setEditProduct(null);
     setForm({
       title: '',
+      title_ar: '',
       category_id: categories[0]?.id || '',
       sub_category: '',
       sku: `JWL-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -171,10 +175,12 @@ export default function AdminProductsPage() {
       old_price: '',
       stock: '10',
       badge: '',
+      badge_ar: '',
       condition: 'New',
       image: '/logo.png',
       gallery_images: '',
       description: '',
+      description_ar: '',
       short_description: '',
       features: '',
       warranty: '1 Year Official Warranty',
@@ -197,6 +203,7 @@ export default function AdminProductsPage() {
     setImageSourceType(p.image && p.image.startsWith('data:') ? 'device' : 'link');
     setForm({
       title: p.title || '',
+      title_ar: p.title_ar || '',
       category_id: p.category_id || '',
       sub_category: p.sub_category || '',
       sku: p.sku || '',
@@ -205,10 +212,12 @@ export default function AdminProductsPage() {
       old_price: p.old_price || '',
       stock: String(p.stock !== undefined ? p.stock : 10),
       badge: p.badge || '',
+      badge_ar: p.badge_ar || '',
       condition: p.condition || 'New',
       image: p.image || '/logo.png',
       gallery_images: p.gallery_images ? (typeof p.gallery_images === 'string' ? p.gallery_images : JSON.stringify(p.gallery_images)) : '',
       description: p.description || '',
+      description_ar: p.description_ar || '',
       short_description: p.short_description || '',
       features: p.features || '',
       warranty: p.warranty || '',
@@ -801,11 +810,11 @@ export default function AdminProductsPage() {
                   </td>
                   <td>
                     <div style={{ fontWeight: '800', color: '#FF6600', fontSize: '14px' }}>
-                      ৳{Number(p.price).toLocaleString('en-US')}
+                      {Number(p.price).toLocaleString('en-US')} BHD
                     </div>
                     {p.old_price && Number(p.old_price) > 0 && (
                       <div style={{ fontSize: '11px', color: '#94A3B8', textDecoration: 'line-through' }}>
-                        ৳{Number(p.old_price).toLocaleString('en-US')}
+                        {Number(p.old_price).toLocaleString('en-US')} BHD
                       </div>
                     )}
                   </td>
@@ -1101,16 +1110,29 @@ export default function AdminProductsPage() {
             </div>
 
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>Product Title *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. iPhone 15 Pro Max"
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
-                />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>Product Title (English) *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. iPhone 15 Pro Max"
+                    value={form.title}
+                    onChange={(e) => setForm({ ...form, title: e.target.value })}
+                    style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>اسم المنتج (بالعربية)</label>
+                  <input
+                    type="text"
+                    placeholder="مثال: آيفون ١٥ برو ماكس"
+                    dir="rtl"
+                    value={form.title_ar || ''}
+                    onChange={(e) => setForm({ ...form, title_ar: e.target.value })}
+                    style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
+                  />
+                </div>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
@@ -1172,21 +1194,23 @@ export default function AdminProductsPage() {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>Selling Price (৳) *</label>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>Selling Price (BHD) *</label>
                   <input
                     type="number"
+                    step="0.01"
                     required
-                    placeholder="e.g. 1200"
+                    placeholder="e.g. 15.00"
                     value={form.price}
                     onChange={(e) => setForm({ ...form, price: e.target.value })}
                     style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>Regular Price (৳)</label>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>Regular Price (BHD)</label>
                   <input
                     type="number"
-                    placeholder="e.g. 1500"
+                    step="0.01"
+                    placeholder="e.g. 18.50"
                     value={form.old_price}
                     onChange={(e) => setForm({ ...form, old_price: e.target.value })}
                     style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
@@ -1203,9 +1227,9 @@ export default function AdminProductsPage() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '12px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>Badge Label</label>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>Badge (English)</label>
                   <select
                     value={form.badge}
                     onChange={(e) => setForm({ ...form, badge: e.target.value })}
@@ -1219,6 +1243,18 @@ export default function AdminProductsPage() {
                     <option value="Offer">Offer</option>
                     <option value="Stock Out">Stock Out</option>
                   </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>الشارة (بالعربية)</label>
+                  <input
+                    type="text"
+                    placeholder="مثال: خصم ٢٠٪، حصري، وصل حديثاً"
+                    dir="rtl"
+                    value={form.badge_ar || ''}
+                    onChange={(e) => setForm({ ...form, badge_ar: e.target.value })}
+                    style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
+                  />
                 </div>
 
                 <div>
@@ -1568,15 +1604,28 @@ export default function AdminProductsPage() {
               </div>
 
               {/* Detailed Description */}
-              <div>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '4px', color: '#0F172A' }}>Full Description & Details (বিস্তারিত বিবরণ)</label>
-                <textarea
-                  rows="3"
-                  placeholder="প্রোডাক্ট সম্পর্কে বিস্তারিত তথ্য লিখুন..."
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px' }}
-                />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '4px', color: '#0F172A' }}>Full Description (English)</label>
+                  <textarea
+                    rows="3"
+                    placeholder="Enter detailed English product description..."
+                    value={form.description}
+                    onChange={(e) => setForm({ ...form, description: e.target.value })}
+                    style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '4px', color: '#0F172A' }}>الوصف الكامل والمواصفات (بالعربية)</label>
+                  <textarea
+                    rows="3"
+                    dir="rtl"
+                    placeholder="أدخل الوصف الكامل للمنتج باللغة العربية..."
+                    value={form.description_ar || ''}
+                    onChange={(e) => setForm({ ...form, description_ar: e.target.value })}
+                    style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px' }}
+                  />
+                </div>
               </div>
 
               {/* Toggles */}

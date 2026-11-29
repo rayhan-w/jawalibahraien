@@ -323,7 +323,7 @@ export default function AdminOrdersPage() {
                   </td>
                   <td>
                     <div style={{ fontWeight: '800', fontSize: '15px' }}>
-                      ৳{Number(ord.total_amount).toLocaleString('en-US')}
+                      {Number(ord.total_amount).toLocaleString('en-US')} BHD
                     </div>
                     <div style={{ fontSize: '11px', color: ord.payment_method === 'cod' ? '#16A34A' : '#2563EB', fontWeight: '600' }}>
                       {ord.payment_method === 'cod' ? 'Cash on Delivery' : `Transfer (${ord.trx_id || 'N/A'})`}
@@ -750,8 +750,8 @@ export default function AdminOrdersPage() {
                     <tr key={idx} style={{ borderBottom: '1px dashed #E2E8F0' }}>
                       <td style={{ padding: '8px 6px' }}>{it.product_title}</td>
                       <td style={{ textAlign: 'center', padding: '8px 6px' }}>{it.quantity}</td>
-                      <td style={{ textAlign: 'right', padding: '8px 6px' }}>৳{Number(it.price).toLocaleString('en-US')}</td>
-                      <td style={{ textAlign: 'right', padding: '8px 6px', fontWeight: '600' }}>৳{Number(it.total).toLocaleString('en-US')}</td>
+                      <td style={{ textAlign: 'right', padding: '8px 6px' }}>{Number(it.price).toLocaleString('en-US')} BHD</td>
+                      <td style={{ textAlign: 'right', padding: '8px 6px', fontWeight: '600' }}>{Number(it.total).toLocaleString('en-US')} BHD</td>
                     </tr>
                   ))}
                 </tbody>
@@ -759,15 +759,15 @@ export default function AdminOrdersPage() {
 
               {/* Summary */}
               <div style={{ borderTop: '1px solid #000', paddingTop: '10px', fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '4px', textAlign: 'right' }}>
-                <div>Subtotal: ৳{Number(selectedInvoice.subtotal).toLocaleString('en-US')}</div>
-                <div>Shipping Fee: ৳{Number(selectedInvoice.delivery_charge || 60).toLocaleString('en-US')}</div>
+                <div>Subtotal: {Number(selectedInvoice.subtotal).toLocaleString('en-US')} BHD</div>
+                <div>Shipping Fee: {Number(selectedInvoice.delivery_charge || 1.5).toLocaleString('en-US')} BHD</div>
                 {selectedInvoice.coupon_discount > 0 && (
                   <div style={{ color: '#059669', fontWeight: '600' }}>
-                    Coupon Discount ({selectedInvoice.coupon_code || ''}): -৳{Number(selectedInvoice.coupon_discount).toLocaleString('en-US')}
+                    Coupon Discount ({selectedInvoice.coupon_code || ''}): -{Number(selectedInvoice.coupon_discount).toLocaleString('en-US')} BHD
                   </div>
                 )}
                 <div style={{ fontSize: '16px', fontWeight: '800', marginTop: '6px', borderTop: '1px dashed #000', paddingTop: '6px' }}>
-                  Total Payable: ৳{Number(selectedInvoice.total_amount).toLocaleString('en-US')}
+                  Total Payable: {Number(selectedInvoice.total_amount).toLocaleString('en-US')} BHD
                 </div>
                 <div style={{ fontSize: '12px', marginTop: '4px' }}>
                   Payment Method: <b>{selectedInvoice.payment_method === 'cod' ? 'Cash on Delivery' : `Transfer (TrxID: ${selectedInvoice.trx_id || 'N/A'})`}</b>
@@ -900,7 +900,7 @@ export default function AdminOrdersPage() {
                     marginBottom: '6px',
                   }}
                 >
-                  COD Amount (৳)
+                  COD Amount (BHD)
                 </label>
                 <input
                   type="number"
@@ -920,7 +920,7 @@ export default function AdminOrdersPage() {
                   }}
                 />
                 <span style={{ fontSize: '11px', color: '#64748B', marginTop: '4px', display: 'block' }}>
-                  Total order value is ৳{Number(courierModalOrder.total_amount).toLocaleString('en-US')}. If already paid online, set 0.
+                  Total order value is {Number(courierModalOrder.total_amount).toLocaleString('en-US')} BHD. If already paid online, set 0.
                 </span>
               </div>
 

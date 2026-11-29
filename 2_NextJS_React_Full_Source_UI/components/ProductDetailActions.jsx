@@ -7,7 +7,7 @@ import { trackClientAndServer } from '@/lib/trackClient';
 
 export default function ProductDetailActions({ product, isStockOut }) {
   const router = useRouter();
-  const { addToCart, isInWishlist, toggleWishlist, lang, t } = useCart();
+  const { addToCart, isInWishlist, toggleWishlist, lang, t, formatPrice, formatNumber } = useCart();
   const [qty, setQty] = useState(1);
   const wishlisted = isInWishlist(product.id);
 
@@ -41,8 +41,8 @@ export default function ProductDetailActions({ product, isStockOut }) {
     const title = lang === 'ar' && product.title_ar ? product.title_ar : product.title;
     const message = encodeURIComponent(
       lang === 'ar'
-        ? `مرحباً جوالي تليكوم! أرغب في طلب المنتج: "${title}" (السعر: ${product.price} د.ب). هل متوفر حالياً؟`
-        : `Hello Jawali Telecom! I would like to order "${title}" (Price: ${product.price} BHD). Is it currently available?`
+        ? `مرحباً جوالي تليكوم! أرغب في طلب المنتج: "${title}" (السعر: ${formatPrice(product.price)}). هل متوفر حالياً؟`
+        : `Hello Jawali Telecom! I would like to order "${title}" (Price: ${formatPrice(product.price)}). Is it currently available?`
     );
     window.open(`https://wa.me/97333989339?text=${message}`, '_blank');
   };
@@ -62,7 +62,7 @@ export default function ProductDetailActions({ product, isStockOut }) {
             <i className="fa-solid fa-minus"></i>
           </button>
           <span style={{ width: '45px', textAlign: 'center', fontWeight: '700', fontSize: '15px' }}>
-            {qty}
+            {formatNumber(qty)}
           </span>
           <button
             type="button"

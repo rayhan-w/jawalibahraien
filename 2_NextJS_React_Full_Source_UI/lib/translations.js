@@ -1,4 +1,31 @@
-// Bilingual Translation Dictionary (English & Arabic) with RTL support
+// Bilingual Translation Dictionary (English & Arabic) with RTL support and Eastern Arabic Numerals
+
+export const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+export function toArabicNumerals(numOrStr) {
+  if (numOrStr === null || numOrStr === undefined) return '';
+  const str = String(numOrStr);
+  return str
+    .replace(/[0-9]/g, (w) => ARABIC_DIGITS[+w])
+    .replace(/\./g, '٫')
+    .replace(/%/g, '٪');
+}
+
+export function formatPrice(amount, lang = 'en') {
+  const num = Number(amount) || 0;
+  const formattedNum = num.toFixed(3);
+  if (lang === 'ar') {
+    return `${toArabicNumerals(formattedNum)} د.ب`;
+  }
+  return `${formattedNum} BHD`;
+}
+
+export function formatNumber(numOrStr, lang = 'en') {
+  if (lang === 'ar') {
+    return toArabicNumerals(numOrStr);
+  }
+  return String(numOrStr ?? '');
+}
 
 export const translations = {
   en: {
@@ -111,6 +138,20 @@ export const translations = {
     bd_address: 'Bypass Road, In Front of Ramganj Tower, Ramganj, Lakshmipur, BD',
     hotline: 'Hotline / WhatsApp',
     email: 'Support Email',
+    reviews: 'reviews',
+    views_count: 'views',
+    days: 'Days',
+    hours: 'Hours',
+    minutes: 'Mins',
+    seconds: 'Secs',
+    filter_by: 'Filter By',
+    price_range: 'Price Range',
+    active_filters: 'Active Filters',
+    clear_all: 'Clear All',
+    no_products: 'No products found in this category',
+    items_count: 'items',
+    all_categories: 'All Categories',
+    total_payable: 'Total Amount',
   },
   ar: {
     // Header & Navigation
@@ -222,5 +263,19 @@ export const translations = {
     bd_address: 'طريق البايباس، أمام برج رامغانج، لاكشميبور، بنغلاديش',
     hotline: 'الخط الساخن / واتساب',
     email: 'البريد الإلكتروني للدعم',
+    reviews: 'تقييم',
+    views_count: 'مشاهدة',
+    days: 'يوم',
+    hours: 'ساعة',
+    minutes: 'دقيقة',
+    seconds: 'ثانية',
+    filter_by: 'تصفية المنتجات',
+    price_range: 'نطاق السعر',
+    active_filters: 'التصفيات الحالية',
+    clear_all: 'مسح الكل',
+    no_products: 'لا توجد منتجات متوفرة حالياً في هذا القسم',
+    items_count: 'منتجات',
+    all_categories: 'جميع الأقسام والتصنيفات',
+    total_payable: 'المبلغ الإجمالي المستحق',
   }
 };

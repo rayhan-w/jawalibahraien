@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 
 export default function SidebarDrawer({ storeName = 'Jawali Telecom' }) {
   const pathname = usePathname();
-  const { isSidebarOpen, setIsSidebarOpen, wishlist = [], theme, toggleTheme, lang, toggleLanguage, t } = useCart();
+  const { isSidebarOpen, setIsSidebarOpen, wishlist = [], theme, toggleTheme, lang, toggleLanguage, t, formatNumber } = useCart();
 
   if (pathname?.startsWith('/admin')) {
     return null;
@@ -111,7 +111,7 @@ export default function SidebarDrawer({ storeName = 'Jawali Telecom' }) {
           </li>
           <li>
             <Link href="/wishlist" onClick={() => setIsSidebarOpen(false)}>
-              <span><i className="fa-solid fa-heart" style={{ color: '#EF4444' }}></i> {t('wishlist')} ({wishlist?.length || 0})</span>
+              <span><i className="fa-solid fa-heart" style={{ color: '#EF4444' }}></i> {t('wishlist')} ({formatNumber(wishlist?.length || 0)})</span>
               <i className="fa-solid fa-chevron-right"></i>
             </Link>
           </li>

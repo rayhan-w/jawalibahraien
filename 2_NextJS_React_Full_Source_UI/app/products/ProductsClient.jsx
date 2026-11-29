@@ -11,8 +11,10 @@ export default function ProductsClient({
   initialSubCategories = [],
 }) {
   const searchParams = useSearchParams();
-  const { lang = 'en' } = useCart();
-  const getCatLabel = (c) => (lang === 'ar' ? (c?.name_ar || c?.name) : (c?.name || c?.name_ar));
+  const { lang = 'en', t, formatPrice, formatNumber } = useCart();
+  const isAr = lang === 'ar';
+
+  const getCatLabel = (c) => (isAr ? (c?.name_ar || c?.name) : (c?.name || c?.name_ar));
   const categoryParam = searchParams.get('category');
   const subcategoryParam = searchParams.get('subcategory') || searchParams.get('sub_category');
   const searchParam = searchParams.get('search');
@@ -145,21 +147,8 @@ export default function ProductsClient({
     ? subcategories.filter((s) => Number(s.category_id) === Number(activeCategoryObj.id))
     : [];
 
-  const getSubCategoryCount = (sub) => {
-    return catalogProducts.filter((p) => {
-      const matchCat =
-        (activeCategoryObj && p.category_id && Number(p.category_id) === Number(activeCategoryObj.id)) ||
-        (activeCategoryObj && p.category_slug && p.category_slug.toLowerCase() === activeCategoryObj.slug.toLowerCase()) ||
-        (activeCategoryObj && p.category_name && p.category_name.toLowerCase() === activeCategoryObj.name.toLowerCase());
-      if (!matchCat) return false;
-      const pSub = p.sub_category ? String(p.sub_category).toLowerCase() : '';
-      return pSub === sub.slug.toLowerCase() || pSub === sub.name.toLowerCase();
-    }).length;
-  };
-
   // Load products based on filters
   useEffect(() => {
-    // If it's the very first mount, and default state with initial server products, skip redundant client fetch
     if (
       isFirstMount.current &&
       initialProducts.length > 0 &&
@@ -199,27 +188,24 @@ export default function ProductsClient({
       .finally(() => setLoading(false));
   }, [selectedCategory, selectedSubCategory, searchTerm, sortBy, initialProducts.length]);
 
-  // Filter products by price range client-side
+  // Filter products by price range client-side in Bahrain Dinars (BHD)
   const filteredProducts = products.filter((p) => {
     const price = Number(p.price);
-    if (selectedPriceRange === '0-5000') return price <= 5000;
-    if (selectedPriceRange === '5000-10000') return price > 5000 && price <= 10000;
-    if (selectedPriceRange === '10000-20000') return price > 10000 && price <= 20000;
-    if (selectedPriceRange === '20000+') return price > 20000;
+    if (selectedPriceRange === '0-5') return price <= 5;
+    if (selectedPriceRange === '5-15') return price > 5 && price <= 15;
+    if (selectedPriceRange === '15-30') return price > 15 && price <= 30;
+    if (selectedPriceRange === '30+') return price > 30;
     return true;
   });
 
-  // Dynamic Real Pagination (12 items per page default - 3 full rows x 4 columns on desktop)
   const [itemsPerPage, setItemsPerPage] = useState(12);
   const effectivePerPage = itemsPerPage === 'all' ? Math.max(filteredProducts.length, 1) : Number(itemsPerPage);
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / effectivePerPage));
 
-  // Reset to page 1 whenever any filter or pagination limit changes
   useEffect(() => {
     setCurrentPage(1);
   }, [selectedCategory, selectedPriceRange, selectedRating, searchTerm, sortBy, itemsPerPage]);
 
-  // Sliced products for current page
   const startIndex = (currentPage - 1) * effectivePerPage;
   const paginatedProducts = itemsPerPage === 'all' ? filteredProducts : filteredProducts.slice(startIndex, startIndex + effectivePerPage);
 
@@ -270,24 +256,31 @@ export default function ProductsClient({
   const currentCategoryTitle =
     selectedCategory !== 'all'
       ? selectedSubCategory !== 'all'
-        ? `${getCatLabel(matchedCat) || (lang === 'ar' ? 'التصنيف' : 'Category')} > ${matchedSub?.name || selectedSubCategory}`
-        : getCatLabel(matchedCat) || (lang === 'ar' ? 'التصنيف' : 'Category')
+        ? `${getCatLabel(matchedCat) || (isAr ? 'التصنيف' : 'Category')} > ${matchedSub?.name || selectedSubCategory}`
+        : getCatLabel(matchedCat) || (isAr ? 'التصنيف' : 'Category')
       : searchTerm
-      ? `${lang === 'ar' ? 'بحث' : 'Search'}: "${searchTerm}"`
-      : lang === 'ar' ? 'جميع المنتجات' : 'All Products';
-
-  const isAnyFilterActive =
-    selectedCategory !== 'all' ||
-    selectedSubCategory !== 'all' ||
-    selectedPriceRange !== 'all' ||
-    selectedRating !== 'all' ||
-    searchTerm.trim() !== '';
+      ? `${isAr ? 'بحث' : 'Search'}: "${searchTerm}"`
+      : isAr ? 'جميع المنتجات' : 'All Products';
 
   const activeFilterCount =
     (selectedCategory !== 'all' ? 1 : 0) +
     (selectedSubCategory !== 'all' ? 1 : 0) +
     (selectedPriceRange !== 'all' ? 1 : 0) +
     (selectedRating !== 'all' ? 1 : 0);
+
+  const priceOptions = [
+    { val: 'all', label: isAr ? 'جميع الأسعار' : 'All Prices' },
+    { val: '0-5', label: isAr ? 'أقل من ٥ د.ب' : 'Under 5 BHD' },
+    { val: '5-15', label: isAr ? '٥ - ١٥ د.ب' : '5 - 15 BHD' },
+    { val: '15-30', label: isAr ? '١٥ - ٣٠ د.ب' : '15 - 30 BHD' },
+    { val: '30+', label: isAr ? 'أكثر من ٣٠ د.ب' : '30+ BHD' },
+  ];
+
+  const ratingOptions = [
+    { val: '4', label: isAr ? '٤ نجوم وأعلى' : '4★ & above' },
+    { val: '3', label: isAr ? '٣ نجوم وأعلى' : '3★ & above' },
+    { val: 'all', label: isAr ? 'جميع التقييمات' : 'All Ratings' },
+  ];
 
   const renderFilterContent = (isMobile = false) => (
     <div>
@@ -305,7 +298,7 @@ export default function ProductsClient({
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <i className="fa-solid fa-sliders" style={{ color: '#FF6600', fontSize: '15px' }}></i>
           <h3 style={{ fontSize: '16px', fontWeight: '800', margin: 0, color: 'var(--text-color)' }}>
-            Filter
+            {isAr ? 'تصفية المنتجات' : 'Filter Products'}
           </h3>
         </div>
         <button
@@ -321,14 +314,14 @@ export default function ProductsClient({
             padding: 0,
           }}
         >
-          Clear All
+          {isAr ? 'إعادة ضبط' : 'Clear All'}
         </button>
       </div>
 
       {/* Section: Category Selection */}
       <div style={{ marginBottom: '24px' }}>
         <h4 style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-color)', marginBottom: '12px' }}>
-          Category
+          {isAr ? 'الأقسام والتصنيفات' : 'Categories'}
         </h4>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <label
@@ -367,22 +360,15 @@ export default function ProductsClient({
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexShrink: 0,
-                boxShadow: '0 1px 2px rgba(0,0,0,0.06)',
-                transition: 'all 0.15s ease',
               }}
             >
               {selectedCategory === 'all' && (
-                <span
-                  style={{
-                    width: '8px',
-                    height: '8px',
-                    borderRadius: '50%',
-                    backgroundColor: '#FF6600',
-                  }}
-                />
+                <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#FF6600' }} />
               )}
             </span>
-            <span style={{ flex: 1 }}>{lang === 'ar' ? 'جميع التصنيفات' : 'All Categories'} ({getCategoryCount('all')})</span>
+            <span style={{ flex: 1 }}>
+              {isAr ? 'جميع التصنيفات' : 'All Categories'} ({formatNumber(getCategoryCount('all'))})
+            </span>
           </label>
           {categories.map((c) => (
             <label
@@ -422,19 +408,10 @@ export default function ProductsClient({
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
-                  boxShadow: '0 1px 2px rgba(0,0,0,0.06)',
-                  transition: 'all 0.15s ease',
                 }}
               >
                 {selectedCategory === c.slug && (
-                  <span
-                    style={{
-                      width: '8px',
-                      height: '8px',
-                      borderRadius: '50%',
-                      backgroundColor: '#FF6600',
-                    }}
-                  />
+                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#FF6600' }} />
                 )}
               </span>
               <span style={{ flex: 1 }}>{getCatLabel(c)}</span>
@@ -446,16 +423,10 @@ export default function ProductsClient({
       {/* Section: Price Range */}
       <div style={{ marginBottom: '24px' }}>
         <h4 style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-color)', marginBottom: '12px' }}>
-          Price Range
+          {isAr ? 'نطاق السعر' : 'Price Range'}
         </h4>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          {[
-            { val: 'all', label: 'All Prices' },
-            { val: '0-5000', label: '৳0 - ৳5,000' },
-            { val: '5000-10000', label: '৳5,000 - ৳10,000' },
-            { val: '10000-20000', label: '৳10,000 - ৳20,000' },
-            { val: '20000+', label: '৳20,000+' },
-          ].map((p) => (
+          {priceOptions.map((p) => (
             <label
               key={p.val}
               style={{
@@ -492,19 +463,10 @@ export default function ProductsClient({
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
-                  boxShadow: '0 1px 2px rgba(0,0,0,0.06)',
-                  transition: 'all 0.15s ease',
                 }}
               >
                 {selectedPriceRange === p.val && (
-                  <span
-                    style={{
-                      width: '8px',
-                      height: '8px',
-                      borderRadius: '50%',
-                      backgroundColor: '#FF6600',
-                    }}
-                  />
+                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#FF6600' }} />
                 )}
               </span>
               <span>{p.label}</span>
@@ -516,14 +478,10 @@ export default function ProductsClient({
       {/* Section: Rating */}
       <div style={{ marginBottom: '16px' }}>
         <h4 style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-color)', marginBottom: '12px' }}>
-          Customer Rating
+          {isAr ? 'تقييم العملاء' : 'Customer Rating'}
         </h4>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          {[
-            { val: '4', label: '4★ & above' },
-            { val: '3', label: '3★ & above' },
-            { val: 'all', label: 'All Ratings' },
-          ].map((r) => (
+          {ratingOptions.map((r) => (
             <label
               key={r.val}
               style={{
@@ -560,19 +518,10 @@ export default function ProductsClient({
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
-                  boxShadow: '0 1px 2px rgba(0,0,0,0.06)',
-                  transition: 'all 0.15s ease',
                 }}
               >
                 {selectedRating === r.val && (
-                  <span
-                    style={{
-                      width: '8px',
-                      height: '8px',
-                      borderRadius: '50%',
-                      backgroundColor: '#FF6600',
-                    }}
-                  />
+                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#FF6600' }} />
                 )}
               </span>
               <span style={{ color: '#F59E0B' }}>★</span>
@@ -585,7 +534,7 @@ export default function ProductsClient({
   );
 
   return (
-    <div style={{ maxWidth: '1250px', margin: '0 auto', padding: '20px 15px 70px 15px' }}>
+    <div style={{ maxWidth: '1250px', margin: '0 auto', padding: '20px 15px 70px 15px' }} dir={isAr ? 'rtl' : 'ltr'}>
       <div
         className="catalog-layout-grid"
         style={{
@@ -595,7 +544,7 @@ export default function ProductsClient({
           alignItems: 'start',
         }}
       >
-        {/* Left Filter Sidebar matching mockup (Desktop) */}
+        {/* Left Filter Sidebar (Desktop) */}
         <aside
           style={{
             background: '#FFF5EA',
@@ -611,8 +560,6 @@ export default function ProductsClient({
 
         {/* Right Product Listing Area */}
         <div>
-
-
           {/* Header Row: Category Name + Total Count, Mobile Filter Button, & Sort Dropdown */}
           <div
             className="catalog-header-bar"
@@ -630,7 +577,9 @@ export default function ProductsClient({
                 {currentCategoryTitle}
               </h1>
               <div style={{ fontSize: '13px', fontWeight: '700', color: '#FF6600' }}>
-                Total: {filteredProducts.length} products
+                {isAr
+                  ? `الإجمالي: ${formatNumber(filteredProducts.length)} منتج`
+                  : `Total: ${formatNumber(filteredProducts.length)} products`}
               </div>
             </div>
 
@@ -644,16 +593,16 @@ export default function ProductsClient({
                 aria-label="Open Filters"
               >
                 <i className="fa-solid fa-sliders"></i>
-                <span>Filter</span>
+                <span>{isAr ? 'تصفية' : 'Filter'}</span>
                 {activeFilterCount > 0 && (
-                  <span className="mobile-filter-badge-count">{activeFilterCount}</span>
+                  <span className="mobile-filter-badge-count">{formatNumber(activeFilterCount)}</span>
                 )}
               </button>
 
               {/* Sort by dropdown */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span className="pc-only" style={{ fontSize: '13px', color: 'var(--text-muted)', fontWeight: '600' }}>
-                  Sort by:
+                  {isAr ? 'الترتيب حسب:' : 'Sort by:'}
                 </span>
                 <select
                   value={sortBy}
@@ -670,17 +619,17 @@ export default function ProductsClient({
                     fontWeight: '600',
                   }}
                 >
-                  <option value="popular">Popular</option>
-                  <option value="newest">Newest</option>
-                  <option value="price_asc">Price: Low to High</option>
-                  <option value="price_desc">Price: High to Low</option>
+                  <option value="popular">{isAr ? 'الأكثر شعبية' : 'Popular'}</option>
+                  <option value="newest">{isAr ? 'الأحدث أولاً' : 'Newest'}</option>
+                  <option value="price_asc">{isAr ? 'السعر: من الأقل للأعلى' : 'Price: Low to High'}</option>
+                  <option value="price_desc">{isAr ? 'السعر: من الأعلى للأقل' : 'Price: High to Low'}</option>
                 </select>
               </div>
 
               {/* Show items per page */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span className="pc-only" style={{ fontSize: '13px', color: 'var(--text-muted)', fontWeight: '600' }}>
-                  Show:
+                  {isAr ? 'عرض:' : 'Show:'}
                 </span>
                 <select
                   value={itemsPerPage}
@@ -697,16 +646,16 @@ export default function ProductsClient({
                     fontWeight: '600',
                   }}
                 >
-                  <option value={12}>12</option>
-                  <option value={24}>24</option>
-                  <option value={48}>48</option>
-                  <option value="all">All</option>
+                  <option value={12}>{formatNumber(12)}</option>
+                  <option value={24}>{formatNumber(24)}</option>
+                  <option value={48}>{formatNumber(48)}</option>
+                  <option value="all">{isAr ? 'الكل' : 'All'}</option>
                 </select>
               </div>
             </div>
           </div>
 
-          {/* Active Filter Chips / Badges on Mobile */}
+          {/* Active Filter Chips */}
           {activeFilterCount > 0 && (
             <div
               style={{
@@ -718,7 +667,7 @@ export default function ProductsClient({
               }}
             >
               <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '600' }}>
-                Active Filters:
+                {isAr ? 'التصفيات الحالية:' : 'Active Filters:'}
               </span>
               {selectedCategory !== 'all' && (
                 <span className="filter-chip">
@@ -728,13 +677,13 @@ export default function ProductsClient({
               )}
               {selectedPriceRange !== 'all' && (
                 <span className="filter-chip">
-                  ৳{selectedPriceRange}
+                  {priceOptions.find(p => p.val === selectedPriceRange)?.label || selectedPriceRange}
                   <button type="button" onClick={() => setSelectedPriceRange('all')}>×</button>
                 </span>
               )}
               {selectedRating !== 'all' && (
                 <span className="filter-chip">
-                  {selectedRating}★ & above
+                  {ratingOptions.find(r => r.val === selectedRating)?.label || selectedRating}
                   <button type="button" onClick={() => setSelectedRating('all')}>×</button>
                 </span>
               )}
@@ -742,8 +691,8 @@ export default function ProductsClient({
               {/* Subcategories under the active category shown before Clear All */}
               {selectedCategory !== 'all' && activeCategorySubcategories.length > 0 && (
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '600', marginLeft: '4px' }}>
-                    Subcategories:
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '600', margin: isAr ? '0 0 0 4px' : '0 4px 0 0' }}>
+                    {isAr ? 'الأقسام الفرعية:' : 'Subcategories:'}
                   </span>
                   {activeCategorySubcategories.map((sub) => {
                     const isSelected =
@@ -789,10 +738,9 @@ export default function ProductsClient({
                   fontWeight: '700',
                   cursor: 'pointer',
                   padding: '2px 6px',
-                  marginLeft: '4px',
                 }}
               >
-                Clear All
+                {isAr ? 'إلغاء التصفية' : 'Clear All'}
               </button>
             </div>
           )}
@@ -801,7 +749,7 @@ export default function ProductsClient({
           {loading && products.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
               <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: '28px', color: '#FF6600', marginBottom: '10px' }}></i>
-              <p>Loading products...</p>
+              <p>{isAr ? 'جاري تحميل المنتجات...' : 'Loading products...'}</p>
             </div>
           ) : filteredProducts.length === 0 ? (
             <div
@@ -815,12 +763,10 @@ export default function ProductsClient({
             >
               <i className="fa-solid fa-box-open" style={{ fontSize: '36px', color: '#CBD5E1', marginBottom: '12px' }}></i>
               <h3 style={{ fontSize: '18px', fontWeight: '700', color: 'var(--text-color)' }}>
-                {selectedCategory !== 'all' ? 'No products in this category' : 'No products found'}
+                {isAr ? 'لم يتم العثور على أي منتج' : 'No products found'}
               </h3>
               <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-                {selectedCategory !== 'all'
-                  ? 'There are currently no products available in this category.'
-                  : 'Try adjusting your filters or search keywords.'}
+                {isAr ? 'يرجى تجربة كلمات بحث أخرى أو تغيير خيارات التصفية.' : 'Try adjusting your filters or search keywords.'}
               </p>
               <button
                 onClick={clearFilters}
@@ -836,7 +782,7 @@ export default function ProductsClient({
                   cursor: 'pointer',
                 }}
               >
-                Reset All Filters
+                {isAr ? 'إعادة ضبط كل الخيارات' : 'Reset All Filters'}
               </button>
             </div>
           ) : (
@@ -870,11 +816,10 @@ export default function ProductsClient({
                 >
                   <i className="fa-solid fa-box-open" style={{ fontSize: '36px', color: '#CBD5E1', marginBottom: '12px' }}></i>
                   <h3 style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-color)', marginBottom: '8px' }}>
-                    Page {currentPage}-এ কোনো প্রোডাক্ট পাওয়া যায়নি
+                    {isAr
+                      ? `الصفحة رقم ${formatNumber(currentPage)} لا تحتوي على منتجات`
+                      : `Page ${currentPage} has no products`}
                   </h3>
-                  <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-                    অ্যাডমিন প্যানেল থেকে আরও প্রোডাক্ট যোগ করলে স্বয়ংক্রিয়ভাবে এই পেজে চলে আসবে।
-                  </p>
                   <button
                     type="button"
                     onClick={() => setCurrentPage(1)}
@@ -889,7 +834,7 @@ export default function ProductsClient({
                       cursor: 'pointer',
                     }}
                   >
-                    ১ম পেজে ফিরে যান
+                    {isAr ? 'العودة للصفحة الأولى' : 'Back to Page 1'}
                   </button>
                 </div>
               )}
@@ -916,10 +861,7 @@ export default function ProductsClient({
                       }}
                       aria-label="Previous page"
                     >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <line x1="19" y1="12" x2="5" y2="12"></line>
-                        <polyline points="12 19 5 12 12 5"></polyline>
-                      </svg>
+                      <i className={`fa-solid ${isAr ? 'fa-chevron-right' : 'fa-chevron-left'}`} style={{ fontSize: '13px' }}></i>
                     </button>
                   )}
 
@@ -960,7 +902,7 @@ export default function ProductsClient({
                           transition: 'all 0.2s',
                         }}
                       >
-                        {page}
+                        {formatNumber(page)}
                       </button>
                     )
                   )}
@@ -984,10 +926,7 @@ export default function ProductsClient({
                       }}
                       aria-label="Next page"
                     >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                        <polyline points="12 5 19 12 12 19"></polyline>
-                      </svg>
+                      <i className={`fa-solid ${isAr ? 'fa-chevron-left' : 'fa-chevron-right'}`} style={{ fontSize: '13px' }}></i>
                     </button>
                   )}
                 </div>
@@ -1003,12 +942,13 @@ export default function ProductsClient({
           <div
             className="mobile-filter-drawer-content"
             onClick={(e) => e.stopPropagation()}
+            dir={isAr ? 'rtl' : 'ltr'}
           >
             <div className="mobile-filter-drawer-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <i className="fa-solid fa-sliders" style={{ color: '#FF6600', fontSize: '16px' }}></i>
                 <h3 style={{ fontSize: '17px', fontWeight: '800', margin: 0, color: 'var(--text-color)' }}>
-                  Filter
+                  {isAr ? 'تصفية المنتجات' : 'Filter Products'}
                 </h3>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
@@ -1025,7 +965,7 @@ export default function ProductsClient({
                     padding: 0,
                   }}
                 >
-                  Clear All
+                  {isAr ? 'إعادة ضبط' : 'Clear All'}
                 </button>
                 <button
                   type="button"
@@ -1048,7 +988,9 @@ export default function ProductsClient({
                 className="mobile-filter-apply-btn"
                 onClick={() => setIsMobileFilterOpen(false)}
               >
-                Apply Filters ({filteredProducts.length} Products)
+                {isAr
+                  ? `تطبيق التصفية (${formatNumber(filteredProducts.length)} منتج)`
+                  : `Apply Filters (${formatNumber(filteredProducts.length)} Products)`}
               </button>
             </div>
           </div>

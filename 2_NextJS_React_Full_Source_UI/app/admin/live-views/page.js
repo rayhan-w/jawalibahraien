@@ -614,7 +614,7 @@ export default function LiveProductViewsPage() {
                       </td>
                       <td>
                         <div style={{ fontWeight: '800', color: '#FF6600', fontSize: '13px' }}>
-                          ৳{Number(p.price).toLocaleString('en-US')}
+                          {Number(p.price).toLocaleString('en-US')} BHD
                         </div>
                         <div
                           style={{

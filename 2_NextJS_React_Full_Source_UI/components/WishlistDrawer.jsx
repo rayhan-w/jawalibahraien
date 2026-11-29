@@ -7,7 +7,7 @@ import { useCart } from '@/context/CartContext';
 
 export default function WishlistDrawer() {
   const router = useRouter();
-  const { wishlist, removeFromWishlist, addToCart, isWishlistOpen, setIsWishlistOpen } = useCart();
+  const { wishlist, removeFromWishlist, addToCart, isWishlistOpen, setIsWishlistOpen, formatPrice, formatNumber, lang } = useCart();
 
   if (!isWishlistOpen) return null;
 
@@ -272,11 +272,11 @@ export default function WishlistDrawer() {
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
                       <span style={{ fontSize: '14px', fontWeight: '800', color: '#FF6600' }}>
-                        ৳{Number(item.price).toLocaleString('en-US')}
+                        {formatPrice(item.price)}
                       </span>
                       {item.old_price && Number(item.old_price) > Number(item.price) && (
                         <span style={{ fontSize: '11px', color: '#94A3B8', textDecoration: 'line-through' }}>
-                          ৳{Number(item.old_price).toLocaleString('en-US')}
+                          {formatPrice(item.old_price)}
                         </span>
                       )}
                       {item.condition && (
