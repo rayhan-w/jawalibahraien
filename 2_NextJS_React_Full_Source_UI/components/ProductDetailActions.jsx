@@ -44,7 +44,7 @@ export default function ProductDetailActions({ product, isStockOut }) {
         ? `مرحباً جوالي تليكوم! أرغب في طلب المنتج: "${title}" (السعر: ${formatPrice(product.price)}). هل متوفر حالياً؟`
         : `Hello Jawali Telecom! I would like to order "${title}" (Price: ${formatPrice(product.price)}). Is it currently available?`
     );
-    window.open(`https://wa.me/97333989339?text=${message}`, '_blank');
+    window.open(`https://wa.me/97366309605?text=${message}`, '_blank');
   };
 
   return (
@@ -149,7 +149,7 @@ export default function ProductDetailActions({ product, isStockOut }) {
         </button>
 
         <a
-          href="tel:+97333989339"
+          href="tel:+97317670616"
           style={{
             padding: '12px',
             borderRadius: '10px',

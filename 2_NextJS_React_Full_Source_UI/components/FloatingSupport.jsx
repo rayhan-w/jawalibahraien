@@ -5,8 +5,8 @@ import React, { useState, useEffect } from 'react';
 export default function FloatingSupport() {
   const [open, setOpen] = useState(false);
   const [settings, setSettings] = useState({
-    store_phone: '01339893391',
-    whatsapp_number: '+8801339893391',
+    store_phone: '+973 1767 0616',
+    whatsapp_number: '+973 6630 9605',
     messenger_url: 'https://m.me/jawalitelecom'
   });
 
@@ -32,7 +32,7 @@ export default function FloatingSupport() {
       {open && (
         <div className="floating-support-menu">
           <a
-            href={`https://wa.me/${cleanWhatsapp || '8801339893391'}?text=${encodeURIComponent('Hello Jawali Telecom, I would like to get information regarding a product.')}`}
+            href={`https://wa.me/${cleanWhatsapp || '97366309605'}?text=${encodeURIComponent('Hello Jawaly, I would like to get information regarding a product.')}`}
             target="_blank"
             rel="noopener noreferrer"
             className="floating-item whatsapp"
@@ -44,7 +44,7 @@ export default function FloatingSupport() {
           </a>
 
           <a
-            href={`tel:${settings.store_phone || '01339893391'}`}
+            href={`tel:${settings.store_phone || '+97317670616'}`}
             className="floating-item call"
             title="Direct Phone Call"
             aria-label="Direct Phone Call"

@@ -47,8 +47,11 @@ export default function ContactPage() {
                 {lang === 'ar' ? 'فرع مملكة البحرين' : 'Bahrain Main Showroom'}
               </h4>
               <p style={{ fontSize: '14px', color: '#64748B', margin: 0 }}>
-                {lang === 'ar' ? 'محل ١٤، الحي التجاري، المنامة، مملكة البحرين' : 'Shop 14, Commercial District, Manama, Kingdom of Bahrain'}
+                {lang === 'ar' ? 'عراد، شارع 29، طريق المطاعم، مملكة البحرين' : 'Arad, Avenue 29, Restaurant Road, Bahrain'}
               </p>
+              <a href="https://maps.app.goo.gl/ELTRTtoPJ16hfU5G9" target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: '6px', fontSize: '13px', fontWeight: '700', color: '#FF6600', textDecoration: 'none' }}>
+                {lang === 'ar' ? 'عرض على خرائط جوجل ←' : 'View on Google Maps →'}
+              </a>
             </div>
           </div>
 
@@ -61,7 +64,7 @@ export default function ContactPage() {
                 {t('hotline')}
               </h4>
               <p style={{ fontSize: '14px', color: '#64748B', margin: 0 }}>
-                +973 3398 9339 / 01339893391 (10:00 AM - 10:00 PM Daily)
+                +973 1767 0616 (Daily, 9:00 AM – 2:00 AM)
               </p>
             </div>
           </div>
@@ -75,7 +78,7 @@ export default function ContactPage() {
                 {t('email')}
               </h4>
               <p style={{ fontSize: '14px', color: '#64748B', margin: 0 }}>
-                support@jawalibahrain.com
+                Jawaly.wll@gmail.com
               </p>
             </div>
           </div>
@@ -86,7 +89,7 @@ export default function ContactPage() {
             </h4>
             <div style={{ display: 'flex', gap: '10px' }}>
               <a
-                href="https://wa.me/97333989339"
+                href="https://wa.me/message/RBXVIV5G7WPCO1"
                 target="_blank"
                 rel="noreferrer"
                 style={{
@@ -108,7 +111,7 @@ export default function ContactPage() {
                 <i className="fa-brands fa-whatsapp" style={{ fontSize: '18px' }}></i> WhatsApp
               </a>
               <a
-                href="tel:+97333989339"
+                href="tel:+97317670616"
                 style={{
                   flex: 1,
                   padding: '12px',

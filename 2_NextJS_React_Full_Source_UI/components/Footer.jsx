@@ -70,7 +70,7 @@ export default function Footer({ storeName = 'Jawali Telecom' }) {
           {/* Social Media Icons */}
           <div style={{ display: 'flex', gap: '10px' }}>
             <a
-              href="https://facebook.com"
+              href="https://www.facebook.com/share/19oQUJNQmU/"
               target="_blank"
               rel="noreferrer"
               aria-label="Facebook"
@@ -92,7 +92,7 @@ export default function Footer({ storeName = 'Jawali Telecom' }) {
               <i className="fa-brands fa-facebook-f"></i>
             </a>
             <a
-              href="https://instagram.com"
+              href="https://www.instagram.com/jawaly_bh"
               target="_blank"
               rel="noreferrer"
               aria-label="Instagram"
@@ -114,7 +114,7 @@ export default function Footer({ storeName = 'Jawali Telecom' }) {
               <i className="fa-brands fa-instagram"></i>
             </a>
             <a
-              href="https://wa.me/97333989339"
+              href="https://wa.me/message/RBXVIV5G7WPCO1"
               target="_blank"
               rel="noreferrer"
               aria-label="WhatsApp"
