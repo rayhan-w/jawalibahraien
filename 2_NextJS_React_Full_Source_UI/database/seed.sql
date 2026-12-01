@@ -1,5 +1,4 @@
 -- Jawali Telecom Bahrain — seed data matching lib/db.js mock values
-USE jawalitelecom;
 
 INSERT INTO settings (setting_key, setting_value) VALUES
 ('store_name', 'Jawali Telecom Bahrain'),

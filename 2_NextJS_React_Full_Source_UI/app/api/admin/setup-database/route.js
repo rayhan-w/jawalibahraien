@@ -24,16 +24,17 @@ export async function GET() {
       { status: 400 }
     );
   }
+  const conn = await db.getConnection();
   try {
     let created = 0;
     for (const stmt of splitStatements(SCHEMA_SQL)) {
-      await db.queryStrict(stmt);
+      await conn.query(stmt);
       created++;
     }
     let seeded = 0;
     const seedSql = SEED_SQL.replace(/INSERT INTO/g, 'INSERT IGNORE INTO');
     for (const stmt of splitStatements(seedSql)) {
-      await db.queryStrict(stmt);
+      await conn.query(stmt);
       seeded++;
     }
     // Idempotent migrations for databases created before these columns
@@ -46,19 +47,19 @@ export async function GET() {
     ];
     const migrationsApplied = [];
     for (const m of migrations) {
-      const [rows] = await db.queryStrict(
+      const [rows] = await conn.query(
         `SELECT COUNT(*) AS c FROM information_schema.COLUMNS
           WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?`,
         [m.table, m.column]
       );
       if (Number(rows[0].c) === 0) {
-        await db.queryStrict(m.ddl);
+        await conn.query(m.ddl);
         migrationsApplied.push(`${m.table}.${m.column}`);
       }
     }
-    const [prod] = await db.queryStrict('SELECT COUNT(*) AS c FROM products');
-    const [cats] = await db.queryStrict('SELECT COUNT(*) AS c FROM categories');
-    const [pays] = await db.queryStrict('SELECT COUNT(*) AS c FROM payment_methods');
+    const [prod] = await conn.query('SELECT COUNT(*) AS c FROM products');
+    const [cats] = await conn.query('SELECT COUNT(*) AS c FROM categories');
+    const [pays] = await conn.query('SELECT COUNT(*) AS c FROM payment_methods');
     return NextResponse.json({
       success: true,
       message: 'Database is ready.',
@@ -69,5 +70,7 @@ export async function GET() {
     });
   } catch (err) {
     return NextResponse.json({ success: false, message: err.message }, { status: 500 });
+  } finally {
+    conn.release();
   }
 }

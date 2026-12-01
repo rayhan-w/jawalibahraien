@@ -400,6 +400,12 @@ const db = {
   // silently falling back to the in-memory mock. Used for writes (and reads
   // that must distinguish "DB empty" from "DB unreachable") whenever a real
   // DB is configured, so failures surface honestly instead of vanishing.
+  async getConnection() {
+    if (!pool) {
+      throw new Error('Database is not configured');
+    }
+    return pool.getConnection();
+  },
   async queryStrict(sql, params = []) {
     if (!pool) {
       throw new Error('Database is not configured');

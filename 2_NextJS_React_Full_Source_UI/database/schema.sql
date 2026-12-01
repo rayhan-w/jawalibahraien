@@ -1,6 +1,4 @@
 -- Jawali Telecom Bahrain — MySQL 8 schema
-CREATE DATABASE IF NOT EXISTS jawalitelecom CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE jawalitelecom;
 
 CREATE TABLE IF NOT EXISTS settings (
   setting_key VARCHAR(100) NOT NULL PRIMARY KEY,

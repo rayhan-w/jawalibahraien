@@ -1631,6 +1631,7 @@ body.dark-theme .product-card button:disabled {
 
 /* Admin Dashboard Specific Styles */
 .admin-layout {
+  direction: ltr;
   display: flex;
   min-height: 100vh;
   background: #F8FAFC;

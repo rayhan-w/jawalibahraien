@@ -112,7 +112,7 @@ export default function AdminLayout({ children }) {
   ].filter((item) => !item.superadminOnly || adminUser?.role === 'superadmin');
 
   return (
-    <div className="admin-layout" style={{ minHeight: '100vh', display: 'flex', background: '#F8FAFC' }}>
+    <div className="admin-layout" dir="ltr" style={{ minHeight: '100vh', display: 'flex', background: '#F8FAFC', direction: 'ltr', textAlign: 'left' }}>
       {/* Sidebar for PC */}
       <aside
         className={`admin-sidebar ${mobileMenuOpen ? 'mobile-open' : ''}`}

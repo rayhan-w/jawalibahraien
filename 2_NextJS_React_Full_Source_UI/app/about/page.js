@@ -1,83 +1,128 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 
+// Official About Us copy supplied by the store owner (Jawaly WLL) —
+// English and Arabic versions, shown per the active site language.
+const SECTIONS = [
+  {
+    en: {
+      title: 'Who we are',
+      body: 'Jawaly WLL is a Bahrain-based company specializing in mobile accessories, electronics, smart gadgets and modern technology, with professional mobile and tablet repair services. Our goal is to make everyday life easier and smarter.',
+    },
+    ar: {
+      title: 'من إحنا؟',
+      body: 'إحنا جوالي، شركة بحرينية متخصصة في إكسسوارات الموبايلات والإلكترونيات والأجهزة الذكية وأحدث التقنيات، ونقدم بعد خدمات صيانة الموبايلات والتابلت بكل احترافية. هدفنا نوفر لكم كل شي يخلي حياتكم اليومية أسهل وأذكى.',
+    },
+  },
+  {
+    en: {
+      title: 'Authenticity & quality',
+      body: 'Authenticity and quality are at the heart of our business. We are committed to offering genuine, original products from trusted brands and reliable suppliers, prioritizing quality, performance and safety.',
+    },
+    ar: {
+      title: 'الأصالة والجودة',
+      body: 'في جوالي، الأصالة والجودة أساس شغلنا. نلتزم بتوفير منتجات أصلية وأصيلة من علامات تجارية وموردين موثوقين، ونهتم بالجودة والأداء والأمان في اختيار كل منتج.',
+    },
+  },
+  {
+    en: {
+      title: 'Our products & services',
+      body: 'Mobile accessories, cases and screen protection, chargers, cables and power banks, audio devices and smartwatches, gaming and computer accessories, smart home gadgets and appliances, fitness and beauty devices, travel essentials, smart sunglasses, car accessories, and mobile and tablet repairs.',
+    },
+    ar: {
+      title: 'منتجاتنا وخدماتنا',
+      body: 'إكسسوارات الموبايلات، الكفرات وحماية الشاشة، الشواحن والكيابل والباور بانك، السماعات والساعات الذكية، إكسسوارات الألعاب والكمبيوتر، أجهزة المنزل الذكي والأجهزة المنزلية، منتجات اللياقة والجمال، مستلزمات السفر، النظارات الذكية وإكسسوارات السيارات، وصيانة الموبايلات والتابلت.',
+    },
+  },
+  {
+    en: {
+      title: 'Our mission & vision',
+      body: 'To provide genuine products at competitive prices and dependable service, and to become one of the most trusted technology retail brands in Bahrain and the GCC.',
+    },
+    ar: {
+      title: 'رسالتنا ورؤيتنا',
+      body: 'نوفر لكم منتجات أصلية بأسعار تنافسية وخدمة تعتمدون عليها. وطموحنا نكون من أكثر العلامات التجارية ثقة في البحرين ودول الخليج.',
+    },
+  },
+  {
+    en: {
+      title: 'Why choose Jawaly?',
+      body: 'Genuine products, transparent pricing, secure shopping, convenient delivery, professional technical support, and warranty and after-sales service subject to product policy. Your satisfaction and trust come first.',
+    },
+    ar: {
+      title: 'ليش تختارون جوالي؟',
+      body: 'منتجات أصلية، أسعار واضحة، تسوق آمن، توصيل مريح، دعم فني محترف، وضمان وخدمة ما بعد البيع حسب سياسة المنتج. رضاكم وثقتكم أهم شي عندنا.',
+    },
+  },
+  {
+    en: {
+      title: 'You are always welcome',
+      body: 'Visit our physical store in Arad or shop through our website. We strive to make every shopping experience easy, convenient and reliable.',
+    },
+    ar: {
+      title: 'حياكم الله في جوالي',
+      body: 'سواء تزورونا في محلنا في عراد أو تتسوقون من موقعنا الإلكتروني، نسعى نوفر لكم تجربة تسوق سهلة ومريحة بكل ثقة.',
+    },
+  },
+];
+
 export default function AboutPage() {
-  const { lang, t } = useCart();
+  const { lang } = useCart();
+  const isAr = lang === 'ar';
 
   return (
-    <div style={{ maxWidth: '1000px', margin: '40px auto', padding: '0 15px 70px 15px' }}>
+    <div dir={isAr ? 'rtl' : 'ltr'} style={{ maxWidth: '1000px', margin: '40px auto', padding: '0 15px 70px 15px' }}>
       <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-        <h1 style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-color)', margin: '0 0 10px 0' }}>
-          {lang === 'ar' ? 'من نحن • جوالي تليكوم' : 'About Jawali Telecom'}
+        <h1 style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-color)', margin: '0 0 8px 0' }}>
+          {isAr ? 'من نحن' : 'About Us'}
         </h1>
-        <p style={{ fontSize: '15px', color: '#64748B', maxWidth: '600px', margin: '0 auto' }}>
-          {lang === 'ar'
-            ? 'الجودة التي لا تقبل المساومة والأصالة المعتمدة ١٠٠٪ هي جوهر رسالتنا في مملكة البحرين والخليج العربي.'
-            : 'Uncompromising quality, authentic products, and customer satisfaction in Bahrain & GCC.'}
+        <p style={{ fontSize: '13px', fontWeight: '700', letterSpacing: '1.5px', color: '#FF6600', margin: '0 0 8px 0' }}>
+          JAWALY WLL · KINGDOM OF BAHRAIN
         </p>
+        <p style={{ fontSize: '15px', color: '#64748B', margin: 0 }}>
+          {isAr ? 'حياة ذكية • اختيار ذكي' : 'Smart Life • Smart Choice'}
+        </p>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
+        {SECTIONS.map((s, i) => {
+          const c = isAr ? s.ar : s.en;
+          return (
+            <div
+              key={i}
+              style={{
+                background: 'var(--card-bg)',
+                border: '1px solid var(--border-color)',
+                borderRadius: '18px',
+                padding: '30px 35px',
+                lineHeight: '1.8',
+                fontSize: '15px',
+                color: 'var(--text-color)',
+                boxShadow: '0 4px 20px rgba(0,0,0,0.02)',
+              }}
+            >
+              <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#FF6600', margin: '0 0 12px 0' }}>{c.title}</h3>
+              <p style={{ margin: 0 }}>{c.body}</p>
+            </div>
+          );
+        })}
       </div>
 
       <div
         style={{
-          background: 'var(--card-bg)',
-          border: '1px solid var(--border-color)',
-          borderRadius: '18px',
-          padding: '35px',
-          marginBottom: '30px',
-          lineHeight: '1.8',
-          fontSize: '15px',
-          color: 'var(--text-color)',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.02)',
+          marginTop: '30px',
+          background: '#FFF1E5',
+          borderRadius: '12px',
+          padding: '18px',
+          textAlign: 'center',
+          fontSize: '14px',
+          color: '#20242B',
         }}
       >
-        <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#FF6600', marginBottom: '12px' }}>
-          {lang === 'ar' ? 'قصتنا ورسالتنا' : 'Our Story & Commitment'}
-        </h3>
-        <p>
-          {lang === 'ar'
-            ? 'تعد شركة جوالي تليكوم (Jawali Telecom) وجهة رائدة وموثوقة لبيع وتوزيع أحدث الهواتف الذكية الأصلية (آبل، سامسونج، شاومي)، النظارات الذكية، أجهزة الصوت اللاسلكية، بنوك الطاقة وشواحن MagSafe المعتمدة في مملكة البحرين والمنطقة.'
-            : 'Jawali Telecom is a renowned, trusted premium mobile phones and tech gadgets retailer based in Bahrain and Bangladesh. We provide authentic, official smartphones, audio accessories, smartwatches, and high-performance charging gear from leading global brands like Apple, Samsung, Anker, Porodo, and Green Lion.'}
-        </p>
-        <p>
-          {lang === 'ar'
-            ? 'نحن نؤمن بالشفافية المطلقة مع عملائنا: نوفر خيارات الدفع عند الاستلام (COD) مع حق معاينة المنتج قبل الاستلام، بوابات الدفع الوطنية بنفت بي (BenefitPay)، البطاقات البنكية، وضمانات رسمية معتمدة مع خدمة توصيل فائقة السرعة.'
-            : 'We believe in customer-first transparency: offering multiple payment systems including BenefitPay, Cash on Delivery, Credit Cards, STC Pay, verified warranties, and rapid express delivery across Bahrain & GCC.'}
-        </p>
-
-        <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#FF6600', marginTop: '30px', marginBottom: '12px' }}>
-          {lang === 'ar' ? 'فروعنا ومعارضنا' : 'Our Showrooms & Branches'}
-        </h3>
-        <ul style={{ paddingRight: lang === 'ar' ? '20px' : 0, paddingLeft: lang === 'ar' ? 0 : '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <li>
-            <strong>🇧🇭 {lang === 'ar' ? 'الفرع الرئيسي - مملكة البحرين:' : 'Bahrain Main Branch:'}</strong>{' '}
-            {lang === 'ar' ? 'محل ١٤، الحي التجاري، المنامة، مملكة البحرين | هاتف / واتساب: 33989339 973+' : 'Shop 14, Commercial District, Manama, Kingdom of Bahrain | Phone / WhatsApp: +973 3398 9339'}
-          </li>
-          <li>
-            <strong>🇧🇩 {lang === 'ar' ? 'فرع بنغلاديش:' : 'Bangladesh Branch:'}</strong>{' '}
-            {lang === 'ar' ? 'طريق البايباس، أمام برج رامغانج، لاكشميبور، بنغلاديش | هاتف: 01339893391' : 'Bypass Road, In Front of Ramganj Tower, Ramganj, Lakshmipur, Bangladesh | Phone: 01339893391'}
-          </li>
-        </ul>
-
-        <div style={{ marginTop: '35px', textAlign: 'center' }}>
-          <Link
-            href="/products"
-            style={{
-              padding: '12px 28px',
-              borderRadius: '25px',
-              background: '#FF6600',
-              color: '#fff',
-              fontWeight: '700',
-              textDecoration: 'none',
-              display: 'inline-block',
-              boxShadow: '0 4px 15px rgba(255, 102, 0, 0.3)',
-            }}
-          >
-            {t('all_products')}
-          </Link>
-        </div>
+        <div style={{ fontWeight: '700' }}>{isAr ? 'حياة ذكية • اختيار ذكي' : 'Smart Life • Smart Choice'}</div>
+        <div>{isAr ? 'عراد، مملكة البحرين' : 'Arad, Kingdom of Bahrain'}</div>
       </div>
     </div>
   );
