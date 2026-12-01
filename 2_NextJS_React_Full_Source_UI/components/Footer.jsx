@@ -45,7 +45,7 @@ export default function Footer({ storeName = 'Jawali Telecom' }) {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
             <img
-              src="/logo.PNG"
+              src="/jawali-logo.svg"
               alt={displayName}
               style={{
                 height: '40px',

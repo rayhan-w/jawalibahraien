@@ -75,9 +75,9 @@ export const metadata = {
     type: 'website',
   },
   icons: {
-    icon: '/logo.PNG',
-    shortcut: '/logo.PNG',
-    apple: '/logo.PNG',
+    icon: '/jawali-logo.svg',
+    shortcut: '/jawali-logo.svg',
+    apple: '/jawali-logo.svg',
   },
 };
 

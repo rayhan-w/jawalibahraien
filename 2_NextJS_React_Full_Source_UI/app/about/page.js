@@ -74,6 +74,9 @@ export default function AboutPage() {
 
   return (
     <div dir={isAr ? 'rtl' : 'ltr'} style={{ maxWidth: '1000px', margin: '40px auto', padding: '0 15px 70px 15px' }}>
+      <div style={{ textAlign: 'center', marginBottom: '18px' }}>
+        <img src="/jawali-logo.svg" alt="Jawaly" style={{ width: '190px', maxWidth: '60vw', height: 'auto', display: 'inline-block' }} />
+      </div>
       <div style={{ textAlign: 'center', marginBottom: '40px' }}>
         <h1 style={{ fontSize: '28px', fontWeight: '800', color: 'var(--text-color)', margin: '0 0 8px 0' }}>
           {isAr ? 'من نحن' : 'About Us'}
@@ -85,6 +88,12 @@ export default function AboutPage() {
           {isAr ? 'حياة ذكية • اختيار ذكي' : 'Smart Life • Smart Choice'}
         </p>
       </div>
+
+      <img
+        src="/jawali-art.svg"
+        alt="Jawaly — Smart Life, Smart Choice"
+        style={{ width: '100%', height: 'auto', borderRadius: '18px', display: 'block', marginBottom: '30px', boxShadow: '0 4px 20px rgba(0,0,0,0.06)' }}
+      />
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
         {SECTIONS.map((s, i) => {

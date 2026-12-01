@@ -42,7 +42,7 @@ export default function Header({ storeName = 'Jawali Telecom' }) {
             </button>
 
             <Link href="/" className="logo-box">
-              <img src="/logo.PNG" alt={storeName} />
+              <img src="/jawali-logo.svg" alt={storeName} />
             </Link>
           </div>
 
