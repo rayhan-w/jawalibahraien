@@ -20,7 +20,7 @@ export default function AdminSettingsPage() {
     steadfast_secret_key: '',
     homepage_top_seller_enabled: 'true',
     homepage_top_seller_title: 'Top Seller',
-    facebook_domain_verification: 'gyszsdxnwydqp47omymsfwg0k06r5g',
+    facebook_domain_verification: 'geq73wy8k8tnl26k28agvpb8usr4x6',
     fb_pixel_id: '',
     fb_access_token: '',
     has_fb_access_token: false,
@@ -744,7 +744,7 @@ export default function AdminSettingsPage() {
               name="facebook_domain_verification"
               value={form.facebook_domain_verification || ''}
               onChange={handleChange}
-              placeholder="e.g. gyszsdxnwydqp47omymsfwg0k06r5g"
+              placeholder="e.g. geq73wy8k8tnl26k28agvpb8usr4x6"
               style={{
                 width: '100%',
                 padding: '11px 14px',

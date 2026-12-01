@@ -13,7 +13,7 @@ INSERT INTO settings (setting_key, setting_value) VALUES
 ('delivery_outside', '2.500'),
 ('currency', 'BHD'),
 ('currency_ar', 'د.ب'),
-('facebook_domain_verification', 'gyszsdxnwydqp47omymsfwg0k06r5g'),
+('facebook_domain_verification', 'geq73wy8k8tnl26k28agvpb8usr4x6'),
 ('delivery_zones', '[{"name":"Manama","name_ar":"المنامة","charge":1.5},{"name":"Muharraq","name_ar":"المحرق","charge":2},{"name":"Riffa","name_ar":"الرفاع","charge":2},{"name":"Other Areas","name_ar":"مناطق أخرى","charge":2.5}]'),
 ('announcement_enabled', 'false'),
 ('announcement_text', ''),

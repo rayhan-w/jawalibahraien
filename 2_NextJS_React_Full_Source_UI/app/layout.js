@@ -41,11 +41,6 @@ export const metadata = {
   alternates: {
     canonical: SITE_URL,
   },
-  verification: {
-    other: {
-      'facebook-domain-verification': ['gyszsdxnwydqp47omymsfwg0k06r5g'],
-    },
-  },
   robots: {
     index: true,
     follow: true,
@@ -90,7 +85,7 @@ async function getDomainVerification() {
       return rows[0].setting_value.trim();
     }
   } catch (e) {}
-  return 'gyszsdxnwydqp47omymsfwg0k06r5g';
+  return 'geq73wy8k8tnl26k28agvpb8usr4x6';
 }
 
 export default async function RootLayout({ children }) {
