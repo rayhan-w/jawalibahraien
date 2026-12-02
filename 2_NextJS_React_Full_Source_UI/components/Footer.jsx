@@ -159,8 +159,8 @@ export default function Footer({ storeName = 'Jawali Telecom' }) {
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <li><Link href="/contact" className="footer-link">{t('contact_us')}</Link></li>
             <li><Link href="/track-order" className="footer-link">{t('track_order')}</Link></li>
-            <li><Link href="/about" className="footer-link">{lang === 'ar' ? 'الشحن والتوصيل السريع' : 'Shipping & Express Delivery'}</Link></li>
-            <li><Link href="/about" className="footer-link">{lang === 'ar' ? 'الضمان والاستبدال' : 'Warranty & Returns'}</Link></li>
+            <li><Link href="/terms#delivery" className="footer-link">{lang === 'ar' ? 'الشحن والتوصيل السريع' : 'Shipping & Express Delivery'}</Link></li>
+            <li><Link href="/warranty" className="footer-link">{lang === 'ar' ? 'الضمان والاستبدال' : 'Warranty & Returns'}</Link></li>
           </ul>
         </div>
 
@@ -171,8 +171,9 @@ export default function Footer({ storeName = 'Jawali Telecom' }) {
           </h4>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <li><Link href="/about" className="footer-link">{t('about_us')}</Link></li>
-            <li><Link href="/about" className="footer-link">{lang === 'ar' ? 'سياسة الخصوصية' : 'Privacy Policy'}</Link></li>
-            <li><Link href="/about" className="footer-link">{lang === 'ar' ? 'الشروط والأحكام' : 'Terms & Conditions'}</Link></li>
+            <li><Link href="/privacy" className="footer-link">{lang === 'ar' ? 'سياسة الخصوصية' : 'Privacy Policy'}</Link></li>
+            <li><Link href="/terms" className="footer-link">{lang === 'ar' ? 'الشروط والأحكام' : 'Terms & Conditions'}</Link></li>
+            <li><Link href="/refund" className="footer-link">{lang === 'ar' ? 'سياسة الاسترجاع والاستبدال' : 'Refund & Return Policy'}</Link></li>
           </ul>
         </div>
       </div>
