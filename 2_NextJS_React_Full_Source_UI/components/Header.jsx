@@ -162,7 +162,7 @@ export default function Header({ storeName = 'Jawali Telecom' }) {
                 cursor: 'pointer',
               }}
             >
-              {lang === 'en' ? 'عربي' : 'EN'}
+              {lang === 'en' ? 'العربية' : 'EN'}
             </button>
 
             <button

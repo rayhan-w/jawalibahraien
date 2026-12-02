@@ -2856,3 +2856,10 @@ html[dir="rtl"] select {
     display: none !important;
   }
 }
+
+/* Language switcher: render the Arabic label in the site Arabic font so
+   the letters join correctly in both LTR and RTL modes */
+.lang-switcher-btn {
+  font-family: 'Tajawal', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  letter-spacing: 0;
+}
