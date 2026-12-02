@@ -94,6 +94,7 @@ export default function AdminLayout({ children }) {
     { href: '/admin/products', label: 'Product Management', icon: 'fa-box-archive' },
     { href: '/admin/live-views', label: 'Live Product Viewers (লাইভ ভিউ)', icon: 'fa-eye' },
     { href: '/admin/banners', label: 'Banners & Sliders', icon: 'fa-images' },
+    { href: '/admin/brands', label: 'Brands & Logos', icon: 'fa-tags' },
     { href: '/admin/flash-sale', label: 'Flash Sale Deals', icon: 'fa-bolt' },
     {
       href: '/admin/stock-out',

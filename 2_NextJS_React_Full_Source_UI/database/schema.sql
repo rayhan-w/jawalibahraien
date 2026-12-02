@@ -182,3 +182,18 @@ CREATE TABLE IF NOT EXISTS activity_logs (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_activity_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Brands with logos (Morslon-style brand browsing). Products link to a brand
+-- by NAME (products.brand); slug is derived from the name. logo may be an
+-- image URL or a data: URI (served via /api/brands/<id>/logo).
+CREATE TABLE IF NOT EXISTS brands (
+  id BIGINT NOT NULL PRIMARY KEY,
+  name VARCHAR(191) NOT NULL,
+  name_ar VARCHAR(191) NULL,
+  slug VARCHAR(191) NOT NULL UNIQUE,
+  logo LONGTEXT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -1,66 +1,23 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 
-const defaultSlides = [
-  {
-    badge: 'BIG SALE',
-    badge_ar: 'تخفيضات كبرى',
-    title: 'Everything You Need, Delivered to Your Door.',
-    title_ar: 'كل ما تحتاجه من الأجهزة الأصلية، تصلك لباب منزلك.',
-    subtitle: 'Discover quality products at amazing prices with official warranty & fast delivery across Bahrain.',
-    subtitle_ar: 'اكتشف أفضل الأجهزة والمنتجات الأصلية بأسعار مذهلة مع ضمان معتمد وتوصيل فوري لجميع مناطق البحرين.',
-    cta_primary: 'Shop Now',
-    cta_primary_ar: 'تسوق الآن',
-    cta_primary_link: '/products',
-    cta_secondary: 'Explore Categories',
-    cta_secondary_ar: 'تصفح الأقسام',
-    cta_secondary_link: '/products',
-    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=80',
-    alt: 'Premium Audio & Tech Gadgets',
-  },
-  {
-    badge: 'NEW ARRIVALS',
-    badge_ar: 'وصل حديثاً',
-    title: 'Next-Gen Smartphones & Smartwatches.',
-    title_ar: 'أحدث الهواتف الذكية والساعات الأصلية.',
-    subtitle: 'Flagship performance, certified authentic warranty, and fast cash on delivery across Bahrain.',
-    subtitle_ar: 'أداء فائق، ضمان رسمي معتمد، ودفع عند الاستلام وبطاقات بنفت باي السريعة.',
-    cta_primary: 'Order Now',
-    cta_primary_ar: 'اطلب الآن',
-    cta_primary_link: '/new-arrivals',
-    cta_secondary: 'View Gadgets',
-    cta_secondary_ar: 'عرض الأجهزة',
-    cta_secondary_link: '/products',
-    image: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=800&q=80',
-    alt: 'Smartwatches & Flagship Phones',
-  },
-  {
-    badge: 'EXCLUSIVE DEALS',
-    badge_ar: 'عروض حصرية',
-    title: 'Premium Sunglasses & Protective Armor Cases.',
-    title_ar: 'نظارات شمسية فاخرة وكفرات حماية مضادة للصدمات.',
-    subtitle: 'Elevate your daily lifestyle with 100% genuine polarized shades and impact-resistant gear.',
-    subtitle_ar: 'ارتقِ بأسلوب حياتك مع نظارات بولارايزد أصلية ١٠٠٪ وكفرات وحماية شاشة معتمدة.',
-    cta_primary: 'Explore Deals',
-    cta_primary_ar: 'اكتشف العروض',
-    cta_primary_link: '/offers',
-    cta_secondary: 'Shop All',
-    cta_secondary_ar: 'تصفح الكل',
-    cta_secondary_link: '/products',
-    image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=800&q=80',
-    alt: 'Premium Sunglasses & Accessories',
-  },
-];
-
+// Full-image hero slider (Morslon-style): the whole hero area IS the banner
+// picture uploaded in Admin → Banners. Any image shape works — it fills the
+// hero (cover) and the WHOLE slide is clickable to the banner's link
+// (e.g. an offer banner goes to /offers). Auto-slides every 5.5s, swipe on
+// mobile, arrows + dots. Title/subtitle, when set in admin, show as a
+// subtle bottom overlay; the button uses the banner's primary link.
 export default function HomeHeroSlider({ initialSlides }) {
-  const { lang, t } = useCart();
+  const { lang } = useCart();
+  const isAr = lang === 'ar';
   const [slides, setSlides] = useState(
-    Array.isArray(initialSlides) && initialSlides.length > 0 ? initialSlides : defaultSlides
+    Array.isArray(initialSlides) && initialSlides.length > 0 ? initialSlides : []
   );
-  const [currentSlide, setCurrentSlide] = useState(0);
+  const [current, setCurrent] = useState(0);
+  const [touchX, setTouchX] = useState(null);
 
   useEffect(() => {
     if (Array.isArray(initialSlides) && initialSlides.length > 0) {
@@ -70,311 +27,145 @@ export default function HomeHeroSlider({ initialSlides }) {
     fetch('/api/banners')
       .then((res) => res.json())
       .then((json) => {
-        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-          setSlides(json.data);
-        }
+        if (json.success && Array.isArray(json.data) && json.data.length > 0) setSlides(json.data);
       })
       .catch(() => {});
   }, [initialSlides]);
 
+  const go = useCallback(
+    (dir) => setCurrent((prev) => (prev + dir + slides.length) % slides.length),
+    [slides.length]
+  );
+
   useEffect(() => {
     if (slides.length <= 1) return;
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 5500);
+    const timer = setInterval(() => go(1), 5500);
     return () => clearInterval(timer);
-  }, [slides]);
+  }, [slides.length, go]);
 
-  const slide = slides[currentSlide] || slides[0] || defaultSlides[0];
-
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
-  };
-
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % slides.length);
-  };
-
-  const [touchStartX, setTouchStartX] = useState(null);
-
-  const handleTouchStart = (e) => {
-    setTouchStartX(e.touches[0].clientX);
-  };
-
-  const handleTouchEnd = (e) => {
-    if (!touchStartX) return;
-    const touchEndX = e.changedTouches[0].clientX;
-    const diff = touchStartX - touchEndX;
-    if (diff > 40) {
-      nextSlide();
-    } else if (diff < -40) {
-      prevSlide();
-    }
-    setTouchStartX(null);
-  };
+  if (!slides.length) return null;
+  const linkOf = (s) => s.cta_primary_link || s.link || s.button_link || '/products';
 
   return (
     <div
-      className="hero-mockup-banner"
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
+      className="hero-slider"
+      onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
+      onTouchEnd={(e) => {
+        if (touchX === null) return;
+        const diff = touchX - e.changedTouches[0].clientX;
+        if (diff > 40) go(1);
+        else if (diff < -40) go(-1);
+        setTouchX(null);
+      }}
       style={{
         position: 'relative',
         borderRadius: '20px',
         overflow: 'hidden',
         border: '1px solid var(--border-color)',
-        minHeight: '340px',
-        display: 'flex',
-        alignItems: 'center',
-        background: 'linear-gradient(135deg, #FFFDFB 0%, #FFF8F4 50%, #FFFAF7 100%)',
-        boxShadow: '0 4px 20px rgba(255, 102, 0, 0.04)',
+        height: 'clamp(210px, 36vw, 430px)',
+        background: '#FFF4EA',
+        boxShadow: '0 4px 20px rgba(255, 102, 0, 0.05)',
       }}
     >
-      <div
-        className="hero-content-grid"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '1.2fr 0.8fr',
-          alignItems: 'center',
-          gap: '30px',
-          padding: '40px 50px',
-          width: '100%',
-        }}
-      >
-        {/* Left Content Area matching mockup */}
-        <div className="hero-text-area" style={{ zIndex: 2 }}>
-          {/* Small pill badge: BIG SALE */}
-          <div className="hero-badge-wrap" style={{ marginBottom: '16px' }}>
-            <span
-              className="hero-badge"
-              style={{
-                display: 'inline-block',
-                background: '#FF6600',
-                color: '#FFFFFF',
-                fontSize: '11px',
-                fontWeight: '800',
-                padding: '4px 12px',
-                borderRadius: '20px',
-                letterSpacing: '0.6px',
-                textTransform: 'uppercase',
-              }}
-            >
-              {lang === 'ar' ? (slide.badge_ar || slide.badge || 'عرض') : (slide.badge || 'PROMO')}
-            </span>
-          </div>
-
-          {/* Main Title */}
-          <h1
-            className="hero-title"
-            style={{
-              fontSize: '34px',
-              fontWeight: '800',
-              lineHeight: '1.25',
-              color: '#0F172A',
-              margin: '0 0 14px 0',
-              letterSpacing: '-0.5px',
-            }}
-          >
-            {lang === 'ar' ? (slide.title_ar || slide.title) : slide.title}
-          </h1>
-
-          {/* Subtitle */}
-          {(slide.subtitle || slide.subtitle_ar) && (
-            <p
-              className="hero-subtitle"
-              style={{
-                fontSize: '15px',
-                color: '#64748B',
-                margin: '0 0 24px 0',
-                lineHeight: '1.5',
-                maxWidth: '480px',
-              }}
-            >
-              {lang === 'ar' ? (slide.subtitle_ar || slide.subtitle) : slide.subtitle}
-            </p>
-          )}
-
-          {/* Buttons matching mockup */}
-          <div className="hero-btn-group" style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-            {slide.cta_primary && (
-              <Link
-                href={slide.cta_primary_link || slide.ctaPrimaryLink || '/products'}
-                className="hero-btn-primary"
-                style={{
-                  padding: '12px 26px',
-                  borderRadius: '8px',
-                  background: '#FF6600',
-                  color: '#FFFFFF',
-                  fontWeight: '700',
-                  fontSize: '14px',
-                  textDecoration: 'none',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  boxShadow: '0 4px 14px rgba(255, 102, 0, 0.3)',
-                  transition: 'all 0.2s',
-                }}
-              >
-                <span>{lang === 'ar' ? (slide.cta_primary_ar || slide.cta_primary || 'تسوق الآن') : (slide.cta_primary || 'Shop Now')}</span>
-                <i className={`fa-solid ${lang === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right'}`}></i>
-              </Link>
-            )}
-
-            {(slide.cta_secondary || slide.ctaSecondary) && (
-              <Link
-                href={slide.cta_secondary_link || slide.ctaSecondaryLink || '/products'}
-                className="hero-btn-secondary"
-                style={{
-                  padding: '12px 24px',
-                  borderRadius: '8px',
-                  background: 'rgba(255, 255, 255, 0.9)',
-                  border: '1px solid #CBD5E1',
-                  color: '#0F172A',
-                  fontWeight: '700',
-                  fontSize: '14px',
-                  textDecoration: 'none',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                }}
-              >
-                <span>{lang === 'ar' ? (slide.cta_secondary_ar || slide.cta_secondary || 'تصفح الأقسام') : (slide.cta_secondary || 'Explore Categories')}</span>
-              </Link>
-            )}
-          </div>
-        </div>
-
-        {/* Right Hero Product Image */}
-        <div
-          className="hero-img-wrap"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            position: 'relative',
-          }}
-        >
+      {slides.map((s, i) => {
+        const title = isAr ? s.title_ar || s.title : s.title;
+        const subtitle = isAr ? s.subtitle_ar || s.subtitle : s.subtitle;
+        const badge = isAr ? s.badge_ar || s.badge : s.badge;
+        const btnText = isAr
+          ? s.cta_primary_ar || s.button_text_ar || s.cta_primary || s.button_text
+          : s.cta_primary || s.button_text;
+        return (
           <div
-            className="hero-img-box"
+            key={s.id || i}
             style={{
-              width: '280px',
-              height: '280px',
-              borderRadius: '24px',
-              overflow: 'hidden',
-              boxShadow: '0 20px 40px rgba(0, 0, 0, 0.12)',
-              position: 'relative',
-              background: '#FFFFFF',
+              position: 'absolute',
+              inset: 0,
+              opacity: i === current ? 1 : 0,
+              pointerEvents: i === current ? 'auto' : 'none',
+              transition: 'opacity 0.6s ease',
             }}
           >
-            <img
-              src={slide.image || '/logo.PNG'}
-              alt={slide.alt || slide.title || 'Slide'}
-              loading={currentSlide === 0 ? 'eager' : 'lazy'}
-              fetchPriority={currentSlide === 0 ? 'high' : 'auto'}
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src = '/logo.PNG';
-              }}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                display: 'block',
-              }}
-            />
+            <Link
+              href={linkOf(s)}
+              style={{ display: 'block', width: '100%', height: '100%', position: 'relative' }}
+              aria-label={title || 'Banner'}
+            >
+              {s.image ? (
+                <img
+                  src={s.image}
+                  alt={s.alt || title || 'Banner'}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                />
+              ) : (
+                <div style={{ width: '100%', height: '100%', background: 'linear-gradient(135deg, #FF6600 0%, #FF8A3D 100%)' }} />
+              )}
+              {(title || badge) && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    padding: '46px 22px 16px 22px',
+                    background: 'linear-gradient(to top, rgba(10,10,15,0.72) 0%, rgba(10,10,15,0.25) 60%, transparent 100%)',
+                    color: '#FFFFFF',
+                    textAlign: isAr ? 'right' : 'left',
+                  }}
+                >
+                  {badge && (
+                    <span style={{ display: 'inline-block', background: '#FF6600', color: '#fff', fontSize: '10px', fontWeight: '800', padding: '3px 10px', borderRadius: '20px', letterSpacing: '0.6px', textTransform: 'uppercase', marginBottom: '8px' }}>
+                      {badge}
+                    </span>
+                  )}
+                  {title && (
+                    <div style={{ fontSize: 'clamp(17px, 2.6vw, 28px)', fontWeight: '800', lineHeight: 1.25, maxWidth: '640px' }}>{title}</div>
+                  )}
+                  {subtitle && (
+                    <div style={{ fontSize: 'clamp(12px, 1.6vw, 14px)', opacity: 0.92, marginTop: '4px', maxWidth: '560px', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{subtitle}</div>
+                  )}
+                  {btnText && (
+                    <span style={{ display: 'inline-block', marginTop: '10px', background: '#FFFFFF', color: '#E85D04', fontSize: '12px', fontWeight: '800', padding: '7px 16px', borderRadius: '20px' }}>
+                      {btnText} {isAr ? '←' : '→'}
+                    </span>
+                  )}
+                </div>
+              )}
+            </Link>
           </div>
-        </div>
-      </div>
+        );
+      })}
 
-      {/* Prev / Next Arrows */}
       {slides.length > 1 && (
         <>
           <button
             type="button"
-            onClick={prevSlide}
-            className="hero-arrow-btn hero-arrow-prev"
-            aria-label="Previous Slide"
-            style={{
-              position: 'absolute',
-              top: '50%',
-              left: '12px',
-              transform: 'translateY(-50%)',
-              width: '36px',
-              height: '36px',
-              borderRadius: '50%',
-              background: 'rgba(255, 255, 255, 0.85)',
-              border: '1px solid #CBD5E1',
-              color: '#0F172A',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              zIndex: 4,
-              boxShadow: '0 2px 6px rgba(0,0,0,0.1)',
-            }}
+            aria-label="Previous"
+            onClick={() => go(-1)}
+            style={{ position: 'absolute', top: '50%', transform: 'translateY(-50%)', [isAr ? 'right' : 'left']: '12px', zIndex: 3, width: '36px', height: '36px', borderRadius: '50%', border: 'none', background: 'rgba(255,255,255,0.9)', color: '#E85D04', cursor: 'pointer', fontSize: '14px', boxShadow: '0 2px 8px rgba(0,0,0,0.18)' }}
           >
-            <i className="fa-solid fa-chevron-left" style={{ fontSize: '13px' }}></i>
+            <i className={`fa-solid fa-chevron-${isAr ? 'right' : 'left'}`}></i>
           </button>
           <button
             type="button"
-            onClick={nextSlide}
-            className="hero-arrow-btn hero-arrow-next"
-            aria-label="Next Slide"
-            style={{
-              position: 'absolute',
-              top: '50%',
-              right: '12px',
-              transform: 'translateY(-50%)',
-              width: '36px',
-              height: '36px',
-              borderRadius: '50%',
-              background: 'rgba(255, 255, 255, 0.85)',
-              border: '1px solid #CBD5E1',
-              color: '#0F172A',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              zIndex: 4,
-              boxShadow: '0 2px 6px rgba(0,0,0,0.1)',
-            }}
+            aria-label="Next"
+            onClick={() => go(1)}
+            style={{ position: 'absolute', top: '50%', transform: 'translateY(-50%)', [isAr ? 'left' : 'right']: '12px', zIndex: 3, width: '36px', height: '36px', borderRadius: '50%', border: 'none', background: 'rgba(255,255,255,0.9)', color: '#E85D04', cursor: 'pointer', fontSize: '14px', boxShadow: '0 2px 8px rgba(0,0,0,0.18)' }}
           >
-            <i className="fa-solid fa-chevron-right" style={{ fontSize: '13px' }}></i>
+            <i className={`fa-solid fa-chevron-${isAr ? 'left' : 'right'}`}></i>
           </button>
+          <div style={{ position: 'absolute', bottom: '12px', left: '50%', transform: 'translateX(-50%)', zIndex: 3, display: 'flex', gap: '6px' }}>
+            {slides.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Slide ${i + 1}`}
+                onClick={() => setCurrent(i)}
+                style={{ width: i === current ? '22px' : '8px', height: '8px', borderRadius: '6px', border: 'none', cursor: 'pointer', background: i === current ? '#FF6600' : 'rgba(255,255,255,0.75)', transition: 'all 0.3s' }}
+              />
+            ))}
+          </div>
         </>
-      )}
-
-      {/* Slider Indicator Dots */}
-      {slides.length > 1 && (
-        <div
-          className="hero-slider-dots"
-          style={{
-            position: 'absolute',
-            bottom: '16px',
-            left: '50px',
-            display: 'flex',
-            gap: '8px',
-            zIndex: 3,
-          }}
-        >
-          {slides.map((_, idx) => (
-            <button
-              key={idx}
-              onClick={() => setCurrentSlide(idx)}
-              aria-label={`Go to slide ${idx + 1}`}
-              style={{
-                width: idx === currentSlide ? '24px' : '8px',
-                height: '8px',
-                borderRadius: '4px',
-                background: idx === currentSlide ? '#FF6600' : '#CBD5E1',
-                border: 'none',
-                cursor: 'pointer',
-                transition: 'all 0.3s ease',
-                padding: 0,
-              }}
-            />
-          ))}
-        </div>
       )}
     </div>
   );

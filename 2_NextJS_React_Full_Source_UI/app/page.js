@@ -3,6 +3,7 @@ import Link from 'next/link';
 import pool from '@/lib/db';
 import ProductCard from '@/components/ProductCard';
 import HomeHeroSlider from '@/components/HomeHeroSlider';
+import HomeBrandMarquee from '@/components/HomeBrandMarquee';
 import HomeCategorySlider from '@/components/HomeCategorySlider';
 import HomeSectionHeader from '@/components/HomeSectionHeader';
 import FlashSaleBanner from '@/components/FlashSaleBanner';
@@ -105,7 +106,35 @@ async function getBrands() {
   try {
     const [rows] = await pool.query('SELECT brand, image FROM products');
     const list = rows && rows.length > 0 ? rows : pool.getMockDb ? pool.getMockDb().products : [];
-    return brandsFromProducts(list);
+    const derived = brandsFromProducts(list);
+    // Brands table (Admin → Brands) wins when it has rows: real logos first.
+    try {
+      const [brandRows] = await pool.query(
+        'SELECT * FROM brands WHERE is_active = 1 ORDER BY sort_order ASC, name ASC'
+      );
+      if (brandRows && brandRows.length > 0) {
+        const bySlug = new Map(derived.map((b) => [b.slug, b]));
+        return brandRows.map((r) => {
+          const d = bySlug.get(r.slug);
+          const logo = r.logo
+            ? String(r.logo).startsWith('data:')
+              ? `/api/brands/${r.id}/logo`
+              : r.logo
+            : '';
+          return {
+            name: r.name,
+            name_ar: r.name_ar || '',
+            slug: r.slug,
+            logo,
+            image: logo || (d ? d.image : ''),
+            count: d ? d.count : 0,
+          };
+        });
+      }
+    } catch (e) {
+      // brands table not created yet — fall through to derived brands
+    }
+    return derived.map((b) => ({ ...b, logo: '', name_ar: '' }));
   } catch (e) {
     return [];
   }
@@ -245,38 +274,7 @@ export default async function HomePage() {
             titleAr="تسوق حسب العلامة التجارية"
             viewAllLink="/brands"
           />
-          <div style={{ display: 'flex', gap: '12px', overflowX: 'auto', paddingBottom: '6px' }}>
-            {brands.map((b) => (
-              <Link
-                key={b.slug}
-                href={`/brand/${b.slug}`}
-                style={{
-                  flex: '0 0 auto',
-                  minWidth: '130px',
-                  textDecoration: 'none',
-                  background: 'var(--card-bg)',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: '14px',
-                  padding: '14px 12px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: '8px',
-                  textAlign: 'center',
-                }}
-              >
-                {b.image ? (
-                  <img src={b.image} alt={b.name} style={{ width: '56px', height: '56px', objectFit: 'cover', borderRadius: '10px' }} loading="lazy" />
-                ) : (
-                  <span style={{ width: '56px', height: '56px', borderRadius: '10px', background: '#FFF7ED', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', fontWeight: '800', color: '#FF6600' }}>
-                    {b.name.charAt(0)}
-                  </span>
-                )}
-                <span style={{ fontSize: '13.5px', fontWeight: '700', color: 'var(--text-color)' }}>{b.name}</span>
-                <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>{b.count} products</span>
-              </Link>
-            ))}
-          </div>
+          <HomeBrandMarquee brands={brands} />
         </section>
       )}
 

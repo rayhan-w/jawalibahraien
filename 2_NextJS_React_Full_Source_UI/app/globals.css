@@ -2863,3 +2863,17 @@ html[dir="rtl"] select {
   font-family: 'Tajawal', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   letter-spacing: 0;
 }
+
+/* Homepage brand marquee (auto-sliding brand logos) */
+@keyframes brandMarquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.brand-marquee:hover .brand-marquee-track,
+.brand-marquee:active .brand-marquee-track {
+  animation-play-state: paused;
+}
+.brand-marquee-card:hover {
+  border-color: #FF6600 !important;
+  box-shadow: 0 6px 18px rgba(255, 102, 0, 0.12);
+}

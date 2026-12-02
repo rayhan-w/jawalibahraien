@@ -82,3 +82,13 @@ ON DUPLICATE KEY UPDATE title = VALUES(title), title_ar = VALUES(title_ar), bran
 INSERT INTO banners (id, title, title_ar, subtitle, subtitle_ar, badge, badge_ar, image, link, button_text, button_text_ar, is_active, sort_order) VALUES
 (1, 'Smartphones & Premium Gadgets in Bahrain', 'أحدث الهواتف الذكية والأجهزة التقنية في البحرين', 'Official warranty, fastest delivery across Bahrain & GCC, and best price guarantee.', 'ضمان رسمي، أسرع توصيل لجميع مناطق البحرين والخليج، وأفضل سعر مضمون.', 'Jawali Exclusive', 'حصريات جوالي', 'https://jawalitelecombd.com/api/banners/1/image', '/products', 'Shop Now', 'تسوق الآن', 1, 1)
 ON DUPLICATE KEY UPDATE title = VALUES(title), title_ar = VALUES(title_ar), subtitle = VALUES(subtitle), subtitle_ar = VALUES(subtitle_ar), badge = VALUES(badge), badge_ar = VALUES(badge_ar), image = VALUES(image), link = VALUES(link), button_text = VALUES(button_text), button_text_ar = VALUES(button_text_ar), is_active = VALUES(is_active), sort_order = VALUES(sort_order);
+
+-- Brands (logos are uploaded later from Admin → Brands; INSERT IGNORE in
+-- setup means re-running setup never overwrites an uploaded logo)
+INSERT INTO brands (id, name, name_ar, slug, sort_order, is_active) VALUES
+(1, 'Samsung', 'سامسونج', 'samsung', 1, 1),
+(2, 'Apple', 'آبل', 'apple', 2, 1),
+(3, 'Anker', 'أنكر', 'anker', 3, 1),
+(4, 'Porodo', 'بورودو', 'porodo', 4, 1),
+(5, 'Green Lion', 'جرين ليون', 'green-lion', 5, 1),
+(6, 'Generic', 'عام', 'generic', 6, 1);

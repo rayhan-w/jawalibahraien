@@ -1,29 +1,13 @@
-// Dual-layer Meta Pixel & Conversions API (CAPI) Tracking Utility
-
-export function trackClientAndServer(eventName, eventData = {}, customUserData = {}) {
-  try {
-    // 1. Browser Client Pixel
-    if (typeof window !== 'undefined' && window.fbq) {
-      window.fbq('track', eventName, eventData);
-    }
-
-    // 2. Server-side CAPI Trigger
-    if (typeof window !== 'undefined') {
-      fetch('/api/admin/tracking/test', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          eventName,
-          eventData,
-          userData: {
-            ...customUserData,
-            userAgent: navigator.userAgent,
-            url: window.location.href,
-          },
-        }),
-      }).catch(() => {});
-    }
-  } catch (err) {
-    console.debug('Tracking error silenced:', err);
-  }
-}
+// Legacy dual-fire tracking — DISABLED.
+//
+// This helper used to fire every event twice more (browser fbq + a CAPI
+// relay through the admin test endpoint) on top of the dataLayer/GTM
+// pipeline and the server-side tracking in the orders API. One purchase
+// therefore showed up to 4 times in the client's dashboards.
+//
+// Single-pipeline architecture now:
+//   • Browser events → lib/track.js trackEvent() → dataLayer → GTM
+//   • Purchase (server) → lib/serverTrack.js from POST /api/orders,
+//     event_id = order number, deduplicated with the browser event.
+// This function is kept as a no-op so existing imports do not break.
+export function trackClientAndServer() {}
