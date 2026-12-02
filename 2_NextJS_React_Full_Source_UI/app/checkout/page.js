@@ -34,6 +34,25 @@ export default function CheckoutPage() {
     notes: '',
   });
 
+  // Logged-in customers get their saved details prefilled (name, phone,
+  // address). Guests simply fill the form as before — checkout never
+  // requires an account.
+  useEffect(() => {
+    fetch('/api/auth/me')
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.data) {
+          setFormData((prev) => ({
+            ...prev,
+            name: prev.name || json.data.name || '',
+            phone: prev.phone || json.data.phone || '',
+            address: prev.address || json.data.address || '',
+          }));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const [couponCode, setCouponCode] = useState('');
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [couponApplied, setCouponApplied] = useState(null);

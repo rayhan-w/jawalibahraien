@@ -108,6 +108,28 @@ export default function Header({ storeName = 'Jawali Telecom' }) {
               <span>{lang === 'en' ? 'العربية' : 'EN'}</span>
             </button>
 
+            {/* Account (customer login / profile) */}
+            <Link
+              href="/account"
+              className="header-icon-btn"
+              title="My Account"
+              aria-label="My Account"
+              style={{
+                position: 'relative',
+                background: 'none',
+                border: 'none',
+                color: 'var(--text-color)',
+                fontSize: '18px',
+                padding: '6px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                textDecoration: 'none',
+              }}
+            >
+              <i className="fa-regular fa-user"></i>
+            </Link>
+
             {/* Wishlist Button */}
             <button
               type="button"
@@ -184,6 +206,10 @@ export default function Header({ storeName = 'Jawali Telecom' }) {
             >
               <i className="fa-solid fa-moon" style={{ color: theme === 'dark' ? '#FBBF24' : 'var(--text-color)' }}></i>
             </button>
+
+            <Link href="/account" className="header-icon-btn" title="My Account" aria-label="My Account" style={{ textDecoration: 'none', color: 'var(--text-color)' }}>
+              <i className="fa-regular fa-user"></i>
+            </Link>
 
             <button
               type="button"

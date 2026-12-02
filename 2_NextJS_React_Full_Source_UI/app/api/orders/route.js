@@ -3,6 +3,7 @@ import db, { hasDb } from '@/lib/db';
 import { getOrders, addOrder } from '@/lib/store';
 import { mapOrderRow } from '@/lib/rows';
 import { sendServerPurchase } from '@/lib/serverTrack';
+import { customerFromRequest } from '@/lib/customerAuth';
 
 const round3 = (n) => Math.round((Number(n) || 0) * 1000) / 1000;
 
@@ -150,6 +151,20 @@ export async function POST(req) {
         console.warn('Order DB insert failed (in-memory order kept):', e.message);
       }
     }
+
+    // Link the order to the logged-in customer (verified from the session
+    // cookie — never from the request body). Separate safe UPDATE: if the
+    // customer_id column is not migrated yet this silently no-ops, and
+    // guest orders simply stay unlinked.
+    try {
+      const session = customerFromRequest(req);
+      if (session && hasDb) {
+        await db.query('UPDATE orders SET customer_id = ? WHERE order_number = ?', [
+          session.sub,
+          newOrder.order_number,
+        ]);
+      }
+    } catch {}
 
     sendServerPurchase(newOrder).catch(() => {});
 

@@ -44,6 +44,7 @@ export async function GET() {
       { table: 'products', column: 'cost_price', ddl: 'ALTER TABLE products ADD COLUMN cost_price DECIMAL(12,3) NULL' },
       { table: 'orders', column: 'delivery_zone', ddl: 'ALTER TABLE orders ADD COLUMN delivery_zone VARCHAR(191) NULL' },
       { table: 'admins', column: 'role', ddl: "ALTER TABLE admins ADD COLUMN role VARCHAR(50) NOT NULL DEFAULT 'staff'" },
+      { table: 'orders', column: 'customer_id', ddl: 'ALTER TABLE orders ADD COLUMN customer_id BIGINT NULL' },
     ];
     const migrationsApplied = [];
     for (const m of migrations) {

@@ -197,3 +197,19 @@ CREATE TABLE IF NOT EXISTS brands (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Customer (shopper) accounts. Guest checkout does not need a row here;
+-- registering saves name/phone/address so checkout prefills next time.
+-- Orders link via orders.customer_id (added by an idempotent migration in
+-- the setup-database route) and also match by phone for older guest orders.
+CREATE TABLE IF NOT EXISTS customers (
+  id BIGINT NOT NULL PRIMARY KEY,
+  name VARCHAR(191) NOT NULL,
+  phone VARCHAR(50) NOT NULL UNIQUE,
+  email VARCHAR(191) NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  address TEXT NULL,
+  area VARCHAR(100) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
