@@ -32,6 +32,11 @@ export function mapProductRow(row) {
     if (out[key] !== undefined && out[key] !== null) out[key] = Number(out[key]);
   }
   if (out.id !== undefined && out.id !== null) out.id = Number(out.id);
+  // Uploaded images live in the DB as data: URIs. Never ship the base64 in
+  // API JSON (it made /api/products ~640 KB) — the image route serves them.
+  if (typeof out.image === 'string' && out.image.startsWith('data:')) {
+    out.image = `/api/products/${out.id}/image`;
+  }
   return out;
 }
 

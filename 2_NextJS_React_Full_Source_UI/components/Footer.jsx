@@ -45,14 +45,11 @@ export default function Footer({ storeName = 'Jawali Telecom' }) {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
             <img
-              src="/jawali-logo.svg"
+              src="/jawali-logo-footer.svg"
               alt={displayName}
               style={{
-                height: '40px',
+                height: '52px',
                 width: 'auto',
-                borderRadius: '8px',
-                background: '#FFFFFF',
-                padding: '3px 8px',
                 display: 'block',
               }}
             />
