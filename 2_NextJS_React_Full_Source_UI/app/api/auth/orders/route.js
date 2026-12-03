@@ -32,7 +32,11 @@ export async function GET(req) {
       total: Number(o.total_price ?? o.total ?? 0),
       currency: o.currency || 'BHD',
       created_at: o.created_at,
-      items: (() => { try { return JSON.parse(o.items || '[]'); } catch { return []; } })(),
+      items: (() => {
+        if (Array.isArray(o.items)) return o.items;
+        if (typeof o.items === 'string') { try { const p = JSON.parse(o.items); return Array.isArray(p) ? p : []; } catch { return []; } }
+        return [];
+      })(),
     }));
     return NextResponse.json({ success: true, data });
   } catch (err) {

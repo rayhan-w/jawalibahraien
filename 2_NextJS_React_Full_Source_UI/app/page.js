@@ -105,7 +105,7 @@ async function getCategories() {
 async function getBrands() {
   try {
     const [rows] = await pool.query('SELECT brand, image FROM products');
-    const list = rows && rows.length > 0 ? rows : pool.getMockDb ? pool.getMockDb().products : [];
+    const list = rows && rows.length > 0 ? rows : pool.hasDb && pool.hasDb() ? [] : pool.getMockDb ? pool.getMockDb().products : [];
     const derived = brandsFromProducts(list);
     // Brands table (Admin → Brands) wins when it has rows: real logos first.
     try {

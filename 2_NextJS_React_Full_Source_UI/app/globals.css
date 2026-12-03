@@ -2367,7 +2367,7 @@ body.dark-theme .product-card button:disabled {
    ========================================== */
 .floating-quick-cart {
   position: fixed;
-  right: 0;
+  right: 10px;
   top: 48%;
   transform: translateY(-50%);
   z-index: 1000;
@@ -2377,9 +2377,8 @@ body.dark-theme .product-card button:disabled {
   background: #FFFFFF !important;
   color: #0F172A !important;
   text-decoration: none;
-  border-radius: 12px 0 0 12px;
+  border-radius: 12px;
   border: 1px solid rgba(0, 0, 0, 0.12) !important;
-  border-right: none !important;
   box-shadow: -4px 4px 20px rgba(0, 0, 0, 0.15);
   overflow: hidden;
   transition: transform 0.2s ease, box-shadow 0.2s ease;

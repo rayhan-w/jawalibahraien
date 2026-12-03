@@ -119,7 +119,25 @@ export default function AdminOrdersPage() {
       const url = filterStatus === 'all' ? '/api/orders' : `/api/orders?status=${filterStatus}`;
       const res = await fetch(url);
       const json = await res.json();
-      if (json.success) setOrders(json.data || []);
+      if (json.success) {
+        // Normalise the API shape (total_price, items with title/qty) to the
+        // field names this page's list/invoice/courier views were built with.
+        const normalized = (json.data || []).map((o) => ({
+          ...o,
+          total_amount: o.total_amount ?? o.total_price ?? 0,
+          items: (Array.isArray(o.items) ? o.items : []).map((it) => {
+            const quantity = it.quantity ?? it.qty ?? 1;
+            const price = Number(it.price) || 0;
+            return {
+              ...it,
+              product_title: it.product_title || it.title || it.name || '',
+              quantity,
+              total: it.total != null ? Number(it.total) : price * quantity,
+            };
+          }),
+        }));
+        setOrders(normalized);
+      }
     } catch (e) {
       console.error(e);
     } finally {

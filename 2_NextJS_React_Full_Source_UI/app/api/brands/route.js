@@ -14,7 +14,9 @@ function publicLogo(row) {
 }
 
 export async function loadBrands() {
-  let products = db.getMockDb().products;
+  // When a real DB is configured, never fall back to the demo catalog for
+  // counts — a failed read must show 0, not fake numbers.
+  let products = db.hasDb() ? [] : db.getMockDb().products;
   if (db.hasDb) {
     try {
       const [rows] = await db.query('SELECT brand, image FROM products');
