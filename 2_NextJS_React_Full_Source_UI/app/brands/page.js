@@ -59,7 +59,7 @@ export default function BrandsPage() {
                 <img
                   src={b.image}
                   alt={b.name}
-                  style={{ width: '84px', height: '84px', objectFit: 'cover', borderRadius: '12px', background: '#F8FAFC' }}
+                  style={{ width: '100%', maxWidth: '150px', height: '84px', objectFit: 'contain', borderRadius: '12px', background: '#F8FAFC', padding: '6px' }}
                   loading="lazy"
                 />
               ) : (

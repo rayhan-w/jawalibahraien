@@ -898,12 +898,12 @@ export default function CheckoutPage() {
                           {m.account_number && (
                             <div style={{ fontWeight: '700', color: '#C2410C', marginBottom: '4px' }}>
                               <i className="fa-solid fa-mobile-screen" style={{ marginRight: '6px' }}></i>
-                              {m.name}: <span style={{ fontFamily: 'monospace', fontSize: '14px' }}>{m.account_number}</span>
+                              {m.name}: <span dir="ltr" style={{ fontFamily: 'monospace', fontSize: '14px', unicodeBidi: 'isolate', display: 'inline-block' }}>{m.account_number}</span>
                             </div>
                           )}
                           {m.iban && (
                             <div style={{ fontSize: '12px', color: '#9A3412', fontFamily: 'monospace' }}>
-                              IBAN: {m.iban}
+                              IBAN: <span dir="ltr" style={{ unicodeBidi: 'isolate', display: 'inline-block' }}>{m.iban}</span>
                             </div>
                           )}
                           <div style={{ fontSize: '12px', color: '#9A3412', marginTop: '4px' }}>

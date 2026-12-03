@@ -79,6 +79,7 @@ export default function ProductGallery({ mainImage, galleryImages = [], badge, i
                   ? 'hot-badge'
                   : 'new-badge'
               }`}
+              style={{ position: 'static', alignSelf: 'flex-start' }}
             >
               {isStockOut ? 'Out of Stock' : badge}
             </span>

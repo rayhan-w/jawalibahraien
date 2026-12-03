@@ -75,7 +75,7 @@ export default function HomeBrandMarquee({ brands: initialBrands }) {
     <div
       className="brand-marquee"
       dir="ltr"
-      style={{ overflow: 'hidden', WebkitMaskImage: 'linear-gradient(to right, transparent, black 4%, black 96%, transparent)', maskImage: 'linear-gradient(to right, transparent, black 4%, black 96%, transparent)' }}
+      style={{ overflow: 'hidden', WebkitMaskImage: 'linear-gradient(to right, transparent, black 2%, black 98%, transparent)', maskImage: 'linear-gradient(to right, transparent, black 2%, black 98%, transparent)' }}
     >
       <div
         className="brand-marquee-track"

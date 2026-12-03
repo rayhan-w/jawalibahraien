@@ -2877,3 +2877,13 @@ html[dir="rtl"] select {
   border-color: #FF6600 !important;
   box-shadow: 0 6px 18px rgba(255, 102, 0, 0.12);
 }
+
+/* Mobile-fix pass (Dec 2026): prices and card buttons never wrap/clip */
+.current-price, .old-price { white-space: nowrap; }
+.price-box { flex-wrap: wrap; row-gap: 2px; }
+.btn-add-cart, .btn-buy-now { white-space: nowrap; }
+.floating-quick-cart { width: max-content; max-width: calc(100vw - 12px); }
+@media (max-width: 480px) {
+  .btn-add-cart, .btn-buy-now { font-size: 10.5px !important; letter-spacing: -0.2px; }
+  .hero-slider { border-radius: 14px; }
+}
