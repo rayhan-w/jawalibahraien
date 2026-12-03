@@ -1,4 +1,4 @@
--- Jawali Telecom Bahrain — MySQL 8 schema
+-- Jawaly Telecom Bahrain — MySQL 8 schema
 
 CREATE TABLE IF NOT EXISTS settings (
   setting_key VARCHAR(100) NOT NULL PRIMARY KEY,

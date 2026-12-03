@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import { usePathname } from 'next/navigation';
 
-export default function SidebarDrawer({ storeName = 'Jawali Telecom' }) {
+export default function SidebarDrawer({ storeName = 'Jawaly Telecom' }) {
   const pathname = usePathname();
   const { isSidebarOpen, setIsSidebarOpen, wishlist = [], theme, toggleTheme, lang, toggleLanguage, t, formatNumber } = useCart();
 

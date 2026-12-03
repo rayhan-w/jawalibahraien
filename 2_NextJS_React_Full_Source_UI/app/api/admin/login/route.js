@@ -44,7 +44,7 @@ export async function POST(req) {
         return NextResponse.json({ success: false, message: 'Admin login is not configured.' }, { status: 503 });
       }
       await logActivity(cfg.username, 'admin.login', 'Admin signed in');
-      return successResponse(cfg.username, 'superadmin', 'Jawali Telecom Administrator', token);
+      return successResponse(cfg.username, 'superadmin', 'Jawaly Telecom Administrator', token);
     }
 
     // DB-backed staff/admin accounts

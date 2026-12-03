@@ -1,7 +1,7 @@
--- Jawali Telecom Bahrain — seed data matching lib/db.js mock values
+-- Jawaly Telecom Bahrain — seed data matching lib/db.js mock values
 
 INSERT INTO settings (setting_key, setting_value) VALUES
-('store_name', 'Jawali Telecom Bahrain'),
+('store_name', 'Jawaly Telecom Bahrain'),
 ('store_name_ar', 'جوالي تليكوم البحرين'),
 ('phone', '+973 1767 0616'),
 ('whatsapp', '+973 6630 9605'),
@@ -74,7 +74,7 @@ INSERT INTO products (id, title, title_ar, brand, price, old_price, stock, badge
 
 -- Homepage banner
 INSERT INTO banners (id, title, title_ar, subtitle, subtitle_ar, badge, badge_ar, image, link, button_text, button_text_ar, is_active, sort_order) VALUES
-(1, 'Smartphones & Premium Gadgets in Bahrain', 'أحدث الهواتف الذكية والأجهزة التقنية في البحرين', 'Official warranty, fastest delivery across Bahrain & GCC, and best price guarantee.', 'ضمان رسمي، أسرع توصيل لجميع مناطق البحرين والخليج، وأفضل سعر مضمون.', 'Jawali Exclusive', 'حصريات جوالي', 'https://jawalitelecombd.com/api/banners/1/image', '/products', 'Shop Now', 'تسوق الآن', 1, 1);
+(1, 'Smartphones & Premium Gadgets in Bahrain', 'أحدث الهواتف الذكية والأجهزة التقنية في البحرين', 'Official warranty, fastest delivery across Bahrain & GCC, and best price guarantee.', 'ضمان رسمي، أسرع توصيل لجميع مناطق البحرين والخليج، وأفضل سعر مضمون.', 'Jawaly Exclusive', 'حصريات جوالي', 'https://jawalitelecombd.com/api/banners/1/image', '/products', 'Shop Now', 'تسوق الآن', 1, 1);
 
 -- Brands (logos are uploaded later from Admin → Brands; INSERT IGNORE in
 -- setup means re-running setup never overwrites an uploaded logo)

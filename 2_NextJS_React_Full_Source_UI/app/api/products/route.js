@@ -104,7 +104,7 @@ export async function POST(req) {
       id: body.id || Date.now(),
       title: body.title,
       title_ar: body.title_ar || body.title,
-      brand: body.brand || 'Jawali',
+      brand: body.brand || 'Jawaly',
       sku: body.sku || '',
       price: round3(body.price || 0),
       old_price: body.old_price ? round3(body.old_price) : null,

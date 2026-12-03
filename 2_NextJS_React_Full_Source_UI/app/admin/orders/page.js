@@ -185,7 +185,7 @@ export default function AdminOrdersPage() {
     const order_number = ord.order_number || '';
     const total_price = ord.total_price ?? ord.total_amount ?? 0;
     const status = ord.status || '';
-    const message = `Hello ${customer_name}, this is Jawali Telecom Bahrain about your order ${order_number}.\n\nItems:\n${items.map((i) => `• ${i.title || i.product_title || ''} x${i.quantity ?? i.qty ?? 1} — ${i.price} BHD`).join('\n')}\n\nTotal: ${total_price} BHD\nStatus: ${status}\n\nThank you for shopping with us!`;
+    const message = `Hello ${customer_name}, this is Jawaly Telecom Bahrain about your order ${order_number}.\n\nItems:\n${items.map((i) => `• ${i.title || i.product_title || ''} x${i.quantity ?? i.qty ?? 1} — ${i.price} BHD`).join('\n')}\n\nTotal: ${total_price} BHD\nStatus: ${status}\n\nThank you for shopping with us!`;
     return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
   };
 
@@ -817,7 +817,7 @@ export default function AdminOrdersPage() {
             <div id="printableInvoice" style={{ padding: '20px', border: '1px solid #E2E8F0', borderRadius: '12px' }}>
               {/* Header */}
               <div style={{ textAlign: 'center', borderBottom: '2px dashed #000', paddingBottom: '15px', marginBottom: '15px' }}>
-                <h2 style={{ margin: 0, fontSize: '22px', fontWeight: '800' }}>Jawali Telecom</h2>
+                <h2 style={{ margin: 0, fontSize: '22px', fontWeight: '800' }}>Jawaly Telecom</h2>
                 <p style={{ margin: '3px 0', fontSize: '13px' }}>বাইপাস রোড, রামগঞ্জ টাওয়ারের সামনে, রামগঞ্জ, লক্ষ্মীপুর | Phone: 01339893391</p>
                 <span style={{ fontSize: '12px', fontWeight: '700', border: '1px solid #000', padding: '2px 8px', borderRadius: '4px' }}>OFFICIAL INVOICE / CASH MEMO</span>
               </div>
@@ -892,7 +892,7 @@ export default function AdminOrdersPage() {
 
               {/* Footer Note */}
               <div style={{ marginTop: '30px', textAlign: 'center', fontSize: '11px', color: '#64748B', borderTop: '1px dashed #CBD5E1', paddingTop: '10px' }}>
-                Thank you for choosing Jawali Telecom! Please retain this invoice for any warranty claims.
+                Thank you for choosing Jawaly Telecom! Please retain this invoice for any warranty claims.
               </div>
             </div>
           </div>

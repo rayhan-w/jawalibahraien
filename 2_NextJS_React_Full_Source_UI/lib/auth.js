@@ -42,7 +42,7 @@ export function signAdminToken(username, role = 'superadmin', name) {
       sub: username,
       username,
       role: role || 'superadmin',
-      name: name || (role && role !== 'superadmin' ? username : 'Jawali Telecom Administrator'),
+      name: name || (role && role !== 'superadmin' ? username : 'Jawaly Telecom Administrator'),
     },
     secret,
     { algorithm: 'HS256', expiresIn: '7d' }

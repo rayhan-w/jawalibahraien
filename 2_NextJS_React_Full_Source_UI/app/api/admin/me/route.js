@@ -14,7 +14,7 @@ export async function GET(req) {
     authenticated: true,
     user: {
       username: admin.username || admin.sub,
-      name: admin.name || 'Jawali Telecom Super Admin',
+      name: admin.name || 'Jawaly Telecom Super Admin',
       role: admin.role || 'superadmin',
     },
   });

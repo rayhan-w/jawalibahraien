@@ -154,7 +154,7 @@ export default function AdminLayout({ children }) {
               <i className="fa-solid fa-crown"></i>
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '15px', color: '#fff', fontWeight: '700' }}>Jawali Admin</h3>
+              <h3 style={{ margin: 0, fontSize: '15px', color: '#fff', fontWeight: '700' }}>Jawaly Admin</h3>
               <span style={{ fontSize: '11px', color: '#94A3B8' }}>{adminUser?.username || 'Super Admin'}</span>
             </div>
           </div>

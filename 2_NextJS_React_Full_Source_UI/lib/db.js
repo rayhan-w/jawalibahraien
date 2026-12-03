@@ -27,7 +27,7 @@ if (process.env.DB_HOST || process.env.MYSQL_HOST) {
 // Fallback in-memory database mock so Next.js never crashes if MySQL is offline or during SSR
 const mockDb = {
   settings: {
-    store_name: 'Jawali Telecom Bahrain',
+    store_name: 'Jawaly Telecom Bahrain',
     store_name_ar: 'جوالي تليكوم البحرين',
     phone: '+973 1767 0616',
     whatsapp: '+973 6630 9605',
@@ -250,7 +250,7 @@ const mockDb = {
       title_ar: 'أحدث الهواتف الذكية والأجهزة التقنية في البحرين',
       subtitle: 'Official warranty, fastest delivery across Bahrain & GCC, and best price guarantee.',
       subtitle_ar: 'ضمان رسمي، أسرع توصيل لجميع مناطق البحرين والخليج، وأفضل سعر مضمون.',
-      badge: 'Jawali Exclusive',
+      badge: 'Jawaly Exclusive',
       badge_ar: 'حصريات جوالي',
       image: 'https://jawalitelecombd.com/api/banners/1/image',
       link: '/products',

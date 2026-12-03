@@ -32,8 +32,7 @@ export function CartProvider({ children }) {
       const savedTheme = localStorage.getItem('theme');
       if (savedTheme) {
         setTheme(savedTheme);
-        if (savedTheme === 'dark') document.documentElement.classList.add('dark');
-        else document.documentElement.classList.remove('dark');
+        applyTheme(savedTheme);
       }
 
       const savedLang = localStorage.getItem('jawali_lang') || 'en';
@@ -59,15 +58,25 @@ export function CartProvider({ children }) {
     } catch (e) {}
   }, [wishlist]);
 
+  // The dark CSS in globals.css is keyed on body.dark-theme and
+  // [data-theme='dark'] — apply the theme in exactly those terms.
+  const applyTheme = (t) => {
+    try {
+      const isDark = t === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.documentElement.setAttribute('data-theme', t);
+      if (document.body) document.body.classList.toggle('dark-theme', isDark);
+    } catch (e) {}
+  };
+
   // Toggle Theme
   const toggleTheme = () => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(nextTheme);
     try {
       localStorage.setItem('theme', nextTheme);
-      if (nextTheme === 'dark') document.documentElement.classList.add('dark');
-      else document.documentElement.classList.remove('dark');
     } catch (e) {}
+    applyTheme(nextTheme);
   };
 
   // Toggle Language between English and Arabic

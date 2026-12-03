@@ -120,7 +120,7 @@ export const translations = {
     order_processing: 'Processing Order...',
     order_success_title: 'Order Placed Successfully!',
     order_number: 'Order Number',
-    thank_you: 'Thank you for shopping with Jawali Telecom.',
+    thank_you: 'Thank you for shopping with Jawaly Telecom.',
 
     // Tracking
     track_your_order: 'Live Order Tracking',
@@ -133,9 +133,9 @@ export const translations = {
     status_cancelled: 'Cancelled',
 
     // Branches & Contact
-    bahrain_branch: 'Jawali Telecom - Bahrain Main Showroom',
+    bahrain_branch: 'Jawaly Telecom - Bahrain Main Showroom',
     bahrain_address: 'Shop 14, Commercial Center, Manama, Kingdom of Bahrain',
-    bd_branch: 'Jawali Telecom - Ramganj Branch',
+    bd_branch: 'Jawaly Telecom - Ramganj Branch',
     bd_address: 'Bypass Road, In Front of Ramganj Tower, Ramganj, Lakshmipur, BD',
     hotline: 'Hotline / WhatsApp',
     email: 'Support Email',

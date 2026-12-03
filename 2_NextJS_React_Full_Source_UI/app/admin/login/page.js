@@ -75,7 +75,7 @@ export default function AdminLoginPage() {
             Admin Portal
           </h1>
           <p style={{ fontSize: '13px', color: '#64748B', margin: 0 }}>
-            Jawali Telecom Control Center
+            Jawaly Telecom Control Center
           </p>
         </div>
 

@@ -42,7 +42,7 @@ export default function ProductDetailActions({ product, isStockOut }) {
     const message = encodeURIComponent(
       lang === 'ar'
         ? `مرحباً جوالي تليكوم! أرغب في طلب المنتج: "${title}" (السعر: ${formatPrice(product.price)}). هل متوفر حالياً؟`
-        : `Hello Jawali Telecom! I would like to order "${title}" (Price: ${formatPrice(product.price)}). Is it currently available?`
+        : `Hello Jawaly Telecom! I would like to order "${title}" (Price: ${formatPrice(product.price)}). Is it currently available?`
     );
     window.open(`https://wa.me/97366309605?text=${message}`, '_blank');
   };

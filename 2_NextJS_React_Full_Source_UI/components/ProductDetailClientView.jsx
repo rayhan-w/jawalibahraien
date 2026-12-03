@@ -302,7 +302,7 @@ export default function ProductDetailClientView({ product, related = [] }) {
           {productDesc ||
             (lang === 'ar'
               ? `جهاز ${productTitle} الأصلي يتميز بالجودة العالية والأداء القوي والاعتمادية التي تبحث عنها. متوفر بضمان رسمي من جوالي تليكوم البحرين.`
-              : `The authentic ${productTitle} is designed for users who love premium quality, long-lasting reliability, and seamless everyday comfort. Enjoy official warranty from Jawali Telecom Bahrain.`)}
+              : `The authentic ${productTitle} is designed for users who love premium quality, long-lasting reliability, and seamless everyday comfort. Enjoy official warranty from Jawaly Telecom Bahrain.`)}
         </p>
 
         {/* Specs Table */}
@@ -317,7 +317,7 @@ export default function ProductDetailClientView({ product, related = [] }) {
                       {product.brand}
                     </Link>
                   ) : (
-                    'Jawali Telecom'
+                    'Jawaly Telecom'
                   )}
                 </td>
               </tr>
