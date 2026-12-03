@@ -25,8 +25,7 @@ INSERT INTO settings (setting_key, setting_value) VALUES
 ('tracking_capi_token', ''),
 ('tracking_test_event_code', ''),
 ('tracking_browser_enabled', 'true'),
-('tracking_server_enabled', 'false')
-ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value);
+('tracking_server_enabled', 'false');
 
 INSERT INTO categories (id, name, name_ar, slug, icon, sort_order) VALUES
 (1, 'Smartphones', 'الهواتف الذكية', 'phone', 'fa-mobile-screen-button', 1),
@@ -38,8 +37,7 @@ INSERT INTO categories (id, name, name_ar, slug, icon, sort_order) VALUES
 (7, 'Cases & Covers', 'كفرات وحماية', 'cover', 'fa-shield-halved', 7),
 (8, 'Car Accessories', 'إكسسوارات سيارات', 'car-accessories', 'fa-car', 8),
 (9, 'Camera & Drones', 'كاميرات وطائرات درون', 'camera-photography', 'fa-camera', 9),
-(10, 'Gaming Gear', 'ملحقات الألعاب', 'computer-gaming', 'fa-gamepad', 10)
-ON DUPLICATE KEY UPDATE name = VALUES(name), name_ar = VALUES(name_ar), icon = VALUES(icon), sort_order = VALUES(sort_order);
+(10, 'Gaming Gear', 'ملحقات الألعاب', 'computer-gaming', 'fa-gamepad', 10);
 
 -- Card method is INACTIVE (0) until a real payment gateway is connected.
 INSERT INTO payment_methods (id, name, name_ar, code, type, icon, logo, is_active, account_number, iban, instructions, instructions_ar, fee_type, fee_amount) VALUES
@@ -47,8 +45,7 @@ INSERT INTO payment_methods (id, name, name_ar, code, type, icon, logo, is_activ
 ('cod', 'Cash on Delivery (الدفع عند الاستلام)', 'الدفع نقداً عند الاستلام (COD)', 'cod', 'cod', 'fa-hand-holding-dollar', '/cod-logo.svg', 1, '', '', 'Pay in cash directly to the courier agent when your package is delivered to your doorstep.', 'ادفع المبلغ نقداً لمندوب التوصيل عند استلام طلبك عند باب منزلك.', 'none', 0),
 ('credit_card', 'Debit & Credit Cards (Visa / Mastercard)', 'بطاقات مدى والائتمان (فيزا / ماستركارد)', 'card', 'gateway', 'fa-credit-card', '/online card.jpg', 0, 'Online Secure 3D Payment', '', 'Online card payment is not yet activated. Please use BenefitPay, STC Pay, or Cash on Delivery.', 'ادفع بأمان تام عبر بطاقتك الائتمانية أو بطاقة الخصم المباشر بحماية وتشفير عالي.', 'none', 0),
 ('stc_pay', 'STC Pay Bahrain', 'إس تي سي باي البحرين', 'stcpay', 'mobile_wallet', 'fa-wallet', '/stcpay.png', 1, '+973 33989339', '', 'Transfer through STC Pay wallet directly to our merchant number.', 'قم بالتحويل عبر محفظة STC Pay إلى رقم التاجر المعتمد.', 'none', 0),
-('bkash_nagad', 'bKash / Nagad (Bangladesh Branch Orders)', 'بيكاش / نقد (لطلبات فرع بنغلاديش)', 'bdt_wallet', 'mobile_wallet', 'fa-money-bill-transfer', '/bkash-Logo.png', 0, '01339893391 (Personal)', '', 'Send money to our official bKash/Nagad personal number and enter your TrxID below.', 'أرسل المبلغ إلى رقم بيكاش أو نقد الشخصي وأدخل رقم المعاملة أدناه.', 'none', 0)
-ON DUPLICATE KEY UPDATE name = VALUES(name), is_active = VALUES(is_active), account_number = VALUES(account_number), iban = VALUES(iban), instructions = VALUES(instructions);
+('bkash_nagad', 'bKash / Nagad (Bangladesh Branch Orders)', 'بيكاش / نقد (لطلبات فرع بنغلاديش)', 'bdt_wallet', 'mobile_wallet', 'fa-money-bill-transfer', '/bkash-Logo.png', 0, '01339893391 (Personal)', '', 'Send money to our official bKash/Nagad personal number and enter your TrxID below.', 'أرسل المبلغ إلى رقم بيكاش أو نقد الشخصي وأدخل رقم المعاملة أدناه.', 'none', 0);
 
 INSERT INTO sub_categories (id, category_id, name, name_ar, slug, sort_order) VALUES
 (1, 1, 'iPhone & iOS', 'آيفون و آي أو إس', 'iphone', 1),
@@ -57,14 +54,12 @@ INSERT INTO sub_categories (id, category_id, name, name_ar, slug, sort_order) VA
 (4, 4, 'Solar & Heavy Power Banks', 'شواحن شمسية وسعات ضخمة', 'solar-power-banks', 4),
 (5, 5, 'Fast PD Wall Chargers', 'شواحن جدارية سريعة', 'wall-chargers', 5),
 (6, 8, 'MagSafe Car Mounts', 'حوامل سيارات ماج سيف', 'magsafe-car-holders', 6),
-(7, 10, 'Gaming Mobile Triggers & Coolers', 'أزرار ومبردات ألعاب الجوال', 'gaming-accessories', 7)
-ON DUPLICATE KEY UPDATE name = VALUES(name), name_ar = VALUES(name_ar), category_id = VALUES(category_id), sort_order = VALUES(sort_order);
+(7, 10, 'Gaming Mobile Triggers & Coolers', 'أزرار ومبردات ألعاب الجوال', 'gaming-accessories', 7);
 
 INSERT INTO coupons (id, code, discount_type, discount_value, min_spend, is_active) VALUES
 (1, 'JAWALI10', 'percentage', 10, 10, 1),
 (2, 'BAHRAIN5', 'flat', 5, 25, 1),
-(3, 'WELCOME', 'flat', 2, 5, 1)
-ON DUPLICATE KEY UPDATE discount_type = VALUES(discount_type), discount_value = VALUES(discount_value), min_spend = VALUES(min_spend), is_active = VALUES(is_active);
+(3, 'WELCOME', 'flat', 2, 5, 1);
 
 -- Products (same 8 as the app fallback catalog)
 INSERT INTO products (id, title, title_ar, brand, price, old_price, stock, badge, image, rating, reviews_count, category_id, sub_category, is_featured, is_bestseller, is_new, is_active, sort_order, views, description, description_ar) VALUES
@@ -75,13 +70,11 @@ INSERT INTO products (id, title, title_ar, brand, price, old_price, stock, badge
 (960125, 'Tempguard 1200ml Thermal Travel Mug BT-03WH White', 'كوب حافظ للحرارة تمب جارد 1200 مل للسفر والسيارة أبيض', 'Tempguard', 15.0, 18.0, 25, '-17%', 'https://jawalitelecombd.com/api/products/960125/image', 4.8, 45, 1, 'travel-essentials', 1, 0, 0, 1, 5, 110, 'Double-walled vacuum insulated stainless steel tumbler keeps drinks cold 24h and hot 12h.', 'كوب حراري ستانلس ستيل عازل مزدوج يحفظ المشروبات باردة لمدة 24 ساعة وساخنة 12 ساعة.'),
 (960014, 'Porodo Power Boost 50000mAh Power Bank with Retractable Type-C Cable', 'بنك طاقة بورودو باور بوست 50000 مللي أمبير مع سلك تايب سي مدمج قابل للسحب', 'Porodo', 16.5, 19.9, 30, 'New', 'https://jawalitelecombd.com/api/products/960014/image', 4.9, 140, 4, 'regular-power-banks', 1, 1, 1, 1, 6, 420, 'Massive capacity battery station with digital LED display, multiple ports and retractable cable.', 'محطة شحن هائلة بسعة 50000 مللي أمبير مع شاشة رقمية وسلك شحن مدمج قابل للسحب.'),
 (990001, 'Apple iPhone 16 Pro Max 256GB - Desert Titanium', 'آبل آيفون 16 برو ماكس 256 جيجابايت - تيتانيوم صحراوي', 'Apple', 495.0, 520.0, 15, 'Flagship', 'https://pisces.bbystatic.com/image2/BestBuy_US/images/products/eeae4c8e-025e-49cc-8e56-5e0633fc0c58.jpg', 5.0, 210, 1, 'iphone', 1, 1, 1, 1, 7, 890, 'Grade A brand new official Apple iPhone 16 Pro Max with A18 Pro chip and 48MP Fusion camera system.', 'هاتف آبل آيفون 16 برو ماكس الأصلي الجديد بالكامل مع معالج A18 Pro وكاميرا متطورة 48 ميجابكسل.'),
-(990002, 'Samsung Galaxy S24 Ultra 5G 256GB - Titanium Gray', 'سامسونج جالكسي S24 ألترا 5G سعة 256 جيجابايت - رمادي تيتانيوم', 'Samsung', 440.0, 475.0, 18, 'Best AI', 'https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-s24-ultra-5g-sm-s928-0.jpg', 4.9, 175, 1, 'samsung', 1, 1, 1, 1, 8, 740, 'Galaxy AI is here. 200MP camera, built-in S Pen, and titanium frame protection.', 'قوة الذكاء الاصطناعي مع سامسونج جالكسي S24 ألترا، كاميرا 200 ميجابكسل وقلم S-Pen مدمج.')
-ON DUPLICATE KEY UPDATE title = VALUES(title), title_ar = VALUES(title_ar), brand = VALUES(brand), price = VALUES(price), old_price = VALUES(old_price), stock = VALUES(stock), badge = VALUES(badge), image = VALUES(image), rating = VALUES(rating), reviews_count = VALUES(reviews_count), category_id = VALUES(category_id), sub_category = VALUES(sub_category), is_featured = VALUES(is_featured), is_bestseller = VALUES(is_bestseller), is_new = VALUES(is_new), is_active = VALUES(is_active), sort_order = VALUES(sort_order), description = VALUES(description), description_ar = VALUES(description_ar);
+(990002, 'Samsung Galaxy S24 Ultra 5G 256GB - Titanium Gray', 'سامسونج جالكسي S24 ألترا 5G سعة 256 جيجابايت - رمادي تيتانيوم', 'Samsung', 440.0, 475.0, 18, 'Best AI', 'https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-s24-ultra-5g-sm-s928-0.jpg', 4.9, 175, 1, 'samsung', 1, 1, 1, 1, 8, 740, 'Galaxy AI is here. 200MP camera, built-in S Pen, and titanium frame protection.', 'قوة الذكاء الاصطناعي مع سامسونج جالكسي S24 ألترا، كاميرا 200 ميجابكسل وقلم S-Pen مدمج.');
 
 -- Homepage banner
 INSERT INTO banners (id, title, title_ar, subtitle, subtitle_ar, badge, badge_ar, image, link, button_text, button_text_ar, is_active, sort_order) VALUES
-(1, 'Smartphones & Premium Gadgets in Bahrain', 'أحدث الهواتف الذكية والأجهزة التقنية في البحرين', 'Official warranty, fastest delivery across Bahrain & GCC, and best price guarantee.', 'ضمان رسمي، أسرع توصيل لجميع مناطق البحرين والخليج، وأفضل سعر مضمون.', 'Jawali Exclusive', 'حصريات جوالي', 'https://jawalitelecombd.com/api/banners/1/image', '/products', 'Shop Now', 'تسوق الآن', 1, 1)
-ON DUPLICATE KEY UPDATE title = VALUES(title), title_ar = VALUES(title_ar), subtitle = VALUES(subtitle), subtitle_ar = VALUES(subtitle_ar), badge = VALUES(badge), badge_ar = VALUES(badge_ar), image = VALUES(image), link = VALUES(link), button_text = VALUES(button_text), button_text_ar = VALUES(button_text_ar), is_active = VALUES(is_active), sort_order = VALUES(sort_order);
+(1, 'Smartphones & Premium Gadgets in Bahrain', 'أحدث الهواتف الذكية والأجهزة التقنية في البحرين', 'Official warranty, fastest delivery across Bahrain & GCC, and best price guarantee.', 'ضمان رسمي، أسرع توصيل لجميع مناطق البحرين والخليج، وأفضل سعر مضمون.', 'Jawali Exclusive', 'حصريات جوالي', 'https://jawalitelecombd.com/api/banners/1/image', '/products', 'Shop Now', 'تسوق الآن', 1, 1);
 
 -- Brands (logos are uploaded later from Admin → Brands; INSERT IGNORE in
 -- setup means re-running setup never overwrites an uploaded logo)
