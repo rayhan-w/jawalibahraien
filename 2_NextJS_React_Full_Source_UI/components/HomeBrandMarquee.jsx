@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 
@@ -8,9 +8,21 @@ import { useCart } from '@/context/CartContext';
 // auto-sliding (CSS marquee, pauses on hover/touch). Click a logo → that
 // brand's products. Logos come from Admin → Brands; until a logo is
 // uploaded, the brand name shows as bold text so the strip never looks empty.
-export default function HomeBrandMarquee({ brands }) {
+export default function HomeBrandMarquee({ brands: initialBrands }) {
   const { lang } = useCart();
   const isAr = lang === 'ar';
+  // Start with the server-rendered list, then swap in the live /api/brands
+  // data (admin-managed brands + logos) — the homepage is ISR-cached, so
+  // this guarantees the strip always matches Admin → Brands.
+  const [brands, setBrands] = useState(initialBrands || []);
+  useEffect(() => {
+    fetch('/api/brands')
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.success && Array.isArray(json.data) && json.data.length > 0) setBrands(json.data);
+      })
+      .catch(() => {});
+  }, []);
   if (!brands || brands.length === 0) return null;
 
   const card = (b, keySuffix) => (
