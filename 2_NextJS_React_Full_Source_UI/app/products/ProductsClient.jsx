@@ -61,7 +61,7 @@ export default function ProductsClient({
   // Ensure full catalog products are loaded for accurate live counts
   useEffect(() => {
     if (catalogProducts.length === 0) {
-      fetch('/api/products?all=true')
+      fetch('/api/products?all=true&light=1')
         .then((res) => res.json())
         .then((json) => {
           if (json.success && json.data) setCatalogProducts(json.data);

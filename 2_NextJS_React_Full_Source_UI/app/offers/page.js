@@ -11,7 +11,7 @@ export default function OffersPage() {
 
   useEffect(() => {
     setLoading(true);
-    fetch(`/api/products?filter=offers&sort=${sortBy}`)
+    fetch(`/api/products?filter=offers&sort=${sortBy}&light=1`)
       .then((res) => res.json())
       .then((json) => {
         if (json.success) setProducts(json.data || []);

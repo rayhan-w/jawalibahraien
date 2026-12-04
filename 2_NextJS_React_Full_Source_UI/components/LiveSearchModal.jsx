@@ -85,7 +85,7 @@ export default function LiveSearchModal({ isOpen, onClose }) {
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        const res = await fetch(`/api/products?search=${encodeURIComponent(query.trim())}&limit=10`);
+        const res = await fetch(`/api/products?search=${encodeURIComponent(query.trim())}&limit=10&light=1`);
         const json = await res.json();
         if (json.success) {
           setResults(json.data || []);

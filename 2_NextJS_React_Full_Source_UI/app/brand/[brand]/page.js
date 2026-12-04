@@ -14,7 +14,7 @@ export default function BrandPage() {
 
   useEffect(() => {
     setLoading(true);
-    fetch(`/api/products?brand=${encodeURIComponent(slug)}&sort=${sortBy}&limit=100`)
+    fetch(`/api/products?brand=${encodeURIComponent(slug)}&sort=${sortBy}&limit=100&light=1`)
       .then((res) => res.json())
       .then((json) => {
         if (json.success) setProducts(json.data || []);

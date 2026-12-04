@@ -11,7 +11,7 @@ export default function NewArrivalsPage() {
 
   useEffect(() => {
     setLoading(true);
-    fetch(`/api/products?filter=new_arrivals&sort=${sortBy}`)
+    fetch(`/api/products?filter=new_arrivals&sort=${sortBy}&light=1`)
       .then((res) => res.json())
       .then((json) => {
         if (json.success) setProducts(json.data || []);
