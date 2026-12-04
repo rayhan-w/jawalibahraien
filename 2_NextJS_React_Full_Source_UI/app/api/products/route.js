@@ -138,9 +138,12 @@ export async function GET(req) {
     }
 
     // Sorting
-    if (sort === 'price_low') {
+    // Every storefront sort dropdown sends price_asc / price_desc; the
+    // API only understood price_low / price_high, so price sorting
+    // silently never worked (sweep 2026-12-04). Accept both spellings.
+    if (sort === 'price_low' || sort === 'price_asc') {
       items.sort((a, b) => a.price - b.price);
-    } else if (sort === 'price_high') {
+    } else if (sort === 'price_high' || sort === 'price_desc') {
       items.sort((a, b) => b.price - a.price);
     } else {
       items.sort((a, b) => (a.sort_order || 999) - (b.sort_order || 999));
