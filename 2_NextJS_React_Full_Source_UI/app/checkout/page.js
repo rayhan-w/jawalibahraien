@@ -227,6 +227,31 @@ export default function CheckoutPage() {
         items: cart,
       };
 
+      // Checkout funnel step events (same set as the reference Shopify
+      // data layer): contact → address → shipping → payment, fired with
+      // the full cart + customer info just before the order is created.
+      const stepEcommerce = { currency: payload.currency, value: subtotal, items: cart };
+      const customerInfo = {
+        name: formData.name,
+        phone: formData.phone,
+        address: payload.address,
+        city: formData.city,
+        district: formData.district,
+        country: selectedCountry,
+        payment_method: formData.paymentMethod,
+      };
+      trackEvent('add_contact_info', { ecommerce: stepEcommerce, customer_info: customerInfo });
+      trackEvent('add_address_info', { ecommerce: stepEcommerce, customer_info: customerInfo });
+      trackEvent('add_shipping_info', {
+        ecommerce: { ...stepEcommerce, shipping_tier: formData.deliveryZoneName || formData.deliveryZone || '' },
+        customer_info: customerInfo,
+      });
+      trackEvent('add_payment_info', {
+        ecommerce: stepEcommerce,
+        customer_info: customerInfo,
+        payment_type: formData.paymentMethod,
+      });
+
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -260,10 +285,13 @@ export default function CheckoutPage() {
           if (!sessionStorage.getItem(guardKey)) {
             sessionStorage.setItem(guardKey, '1');
             trackEvent('purchase', {
+              event_id: json.orderNumber,
+              customer_info: customerInfo,
               ecommerce: {
                 transaction_id: json.orderNumber,
                 currency: selectedCountry === 'Bahrain' ? 'BHD' : 'BDT',
                 value: grandTotal,
+                shipping: deliveryCharge,
                 items: cart.map((i) => ({
                   item_id: String(i.id || ''),
                   item_name: i.title || '',

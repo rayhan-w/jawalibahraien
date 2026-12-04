@@ -136,7 +136,17 @@ export function CartProvider({ children }) {
   };
 
   const removeFromCart = (id) => {
-    setCart((prev) => prev.filter((item) => item.id !== id));
+    const item = cart.find((i) => i.id === id);
+    setCart((prev) => prev.filter((i) => i.id !== id));
+    if (item) {
+      trackEvent('remove_from_cart', {
+        ecommerce: {
+          currency: 'BHD',
+          value: (Number(item.price) || 0) * (Number(item.quantity ?? item.qty) || 1),
+          items: [item],
+        },
+      });
+    }
   };
 
   const updateQuantity = (id, quantity) => {

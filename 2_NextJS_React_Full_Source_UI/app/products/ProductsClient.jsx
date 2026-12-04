@@ -199,6 +199,14 @@ export default function ProductsClient({
     return true;
   });
 
+  const lastSearchTerm = useRef('');
+  useEffect(() => {
+    const term = (searchTerm || '').trim();
+    if (!term || lastSearchTerm.current === term) return;
+    lastSearchTerm.current = term;
+    trackEvent('search', { search_term: term });
+  }, [searchTerm]);
+
   const lastListSignature = useRef('');
   useEffect(() => {
     if (!filteredProducts || filteredProducts.length === 0) return;
