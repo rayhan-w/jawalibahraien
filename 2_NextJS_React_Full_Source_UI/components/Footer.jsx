@@ -14,7 +14,7 @@ export default function Footer({ storeName = 'Jawaly Telecom' }) {
   }
 
   const currentYear = formatNumber(new Date().getFullYear());
-  const displayName = lang === 'ar' ? 'جوالي تليكوم' : storeName;
+  const displayName = lang === 'ar' ? 'جوالي' : 'Jawaly';
 
   return (
     <footer
