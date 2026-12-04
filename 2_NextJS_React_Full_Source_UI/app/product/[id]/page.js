@@ -15,8 +15,8 @@ async function getProduct(id) {
          p.stock, p.badge, p.badge_ar,
          CASE WHEN p.image LIKE 'data:%' THEN CONCAT('/api/products/', p.id, '/image') ELSE COALESCE(p.image, '/logo.PNG') END AS image,
          p.gallery_images, p.description, p.description_ar, p.is_featured, p.is_bestseller, p.is_new, p.is_active, 
-         p.created_at, p.condition, p.rating, p.reviews_count, p.features, p.warranty, 
-         p.colors, p.sizes, p.short_description, COALESCE(p.views, 0) AS views,
+         p.created_at, p.condition, p.rating, p.reviews_count, p.features, p.features_ar, p.warranty, 
+         p.colors, p.sizes, p.short_description, p.short_description_ar, COALESCE(p.views, 0) AS views,
          c.name AS category_name, c.name_ar AS category_name_ar, c.slug AS category_slug 
        FROM products p
        LEFT JOIN categories c ON p.category_id = c.id

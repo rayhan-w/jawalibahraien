@@ -47,9 +47,15 @@ export default function ProductDetailClientView({ product, related = [] }) {
       ? ['منتج أصلي ١٠٠٪ معتمد', 'خامات عالية الجودة وتصميم أنيق', 'ضمان رسمي من الوكيل', 'توصيل فوري لجميع محافظات البحرين']
       : ['100% Genuine Authentic Product', 'High Durability & Sleek Design', 'Official Manufacturer Warranty', 'Fast Express Delivery in Bahrain'];
 
-  const featureList = product.features && product.features.trim() !== ''
-    ? product.features.split('\n').map((s) => s.trim()).filter(Boolean)
+  const featuresSource =
+    lang === 'ar' && product.features_ar && product.features_ar.trim() !== ''
+      ? product.features_ar
+      : product.features;
+  const featureList = featuresSource && featuresSource.trim() !== ''
+    ? featuresSource.split('\n').map((s) => s.trim()).filter(Boolean)
     : defaultFeatures;
+  const productShortDesc =
+    lang === 'ar' && product.short_description_ar ? product.short_description_ar : product.short_description;
 
   return (
     <div style={{ maxWidth: '1250px', margin: '0 auto', padding: '20px 15px 70px 15px' }}>
@@ -219,7 +225,7 @@ export default function ProductDetailClientView({ product, related = [] }) {
 
           {/* Short Description */}
           <p style={{ fontSize: '14px', lineHeight: '1.6', color: 'var(--text-muted)', margin: 0 }}>
-            {product.short_description || productDesc ||
+            {productShortDesc || productDesc ||
               (lang === 'ar'
                 ? 'استمتع بأداء متقدم، جودة تصنيع أصلية، ومواصفات معتمدة ومضمونة من جوالي تليكوم.'
                 : 'Experience premium sound, flagship durability, and authentic craftsmanship backed by official warranty.')}

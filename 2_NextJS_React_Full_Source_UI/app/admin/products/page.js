@@ -39,7 +39,9 @@ export default function AdminProductsPage() {
     description: '',
     description_ar: '',
     short_description: '',
+    short_description_ar: '',
     features: '',
+    features_ar: '',
     warranty: '',
     colors: '',
     sizes: '',
@@ -61,8 +63,8 @@ export default function AdminProductsPage() {
   const [translateNote, setTranslateNote] = useState('');
   // Remember which target fields WE auto-filled, so a later language
   // switch may refresh them but never overwrites the user's own typing.
-  const autoAr = useRef({ title: false, description: false });
-  const autoEn = useRef({ title: false, description: false });
+  const autoAr = useRef({ title: false, description: false, features: false, short_description: false });
+  const autoEn = useRef({ title: false, description: false, features: false, short_description: false });
 
   const resetLangState = () => {
     setFormLang('en');
@@ -203,7 +205,9 @@ export default function AdminProductsPage() {
       description: '',
       description_ar: '',
       short_description: '',
+    short_description_ar: '',
       features: '',
+    features_ar: '',
       warranty: '1 Year Official Warranty',
       colors: '',
       sizes: '',
@@ -242,7 +246,9 @@ export default function AdminProductsPage() {
       description: p.description || '',
       description_ar: p.description_ar || '',
       short_description: p.short_description || '',
+      short_description_ar: p.short_description_ar || '',
       features: p.features || '',
+      features_ar: p.features_ar || '',
       warranty: p.warranty || '',
       colors: p.colors || '',
       sizes: p.sizes || '',
@@ -269,7 +275,9 @@ export default function AdminProductsPage() {
             cost_price: full.cost_price ?? prev.cost_price,
             description: full.description || prev.description,
             short_description: full.short_description || prev.short_description,
+            short_description_ar: full.short_description_ar || prev.short_description_ar,
             features: full.features || prev.features,
+            features_ar: full.features_ar || prev.features_ar,
             warranty: full.warranty || prev.warranty,
             colors: full.colors || prev.colors,
             sizes: full.sizes || prev.sizes,
@@ -294,10 +302,14 @@ export default function AdminProductsPage() {
         ? [
             ['title', 'title_ar', autoAr, 'title'],
             ['description', 'description_ar', autoAr, 'description'],
+            ['features', 'features_ar', autoAr, 'features'],
+            ['short_description', 'short_description_ar', autoAr, 'short_description'],
           ]
         : [
             ['title_ar', 'title', autoEn, 'title'],
             ['description_ar', 'description', autoEn, 'description'],
+            ['features_ar', 'features', autoEn, 'features'],
+            ['short_description_ar', 'short_description', autoEn, 'short_description'],
           ];
 
     const jobs = pairs.filter(
@@ -351,7 +363,11 @@ export default function AdminProductsPage() {
       const needsEnTitle = (payload.title_ar || '').trim() && !(payload.title || '').trim();
       const needsArDesc = (payload.description || '').trim() && !(payload.description_ar || '').trim();
       const needsEnDesc = (payload.description_ar || '').trim() && !(payload.description || '').trim();
-      if (needsArTitle || needsEnTitle || needsArDesc || needsEnDesc) {
+      const needsArFeatures = (payload.features || '').trim() && !(payload.features_ar || '').trim();
+      const needsEnFeatures = (payload.features_ar || '').trim() && !(payload.features || '').trim();
+      const needsArShort = (payload.short_description || '').trim() && !(payload.short_description_ar || '').trim();
+      const needsEnShort = (payload.short_description_ar || '').trim() && !(payload.short_description || '').trim();
+      if (needsArTitle || needsEnTitle || needsArDesc || needsEnDesc || needsArFeatures || needsEnFeatures || needsArShort || needsEnShort) {
         setTranslating(true);
         setTranslateNote('Translating…');
         try {
@@ -381,6 +397,34 @@ export default function AdminProductsPage() {
             if (t) {
               payload.description = t;
               autoEn.current.description = true;
+            }
+          }
+          if (needsArFeatures) {
+            const t = await translateText(payload.features, 'en', 'ar');
+            if (t) {
+              payload.features_ar = t;
+              autoAr.current.features = true;
+            }
+          }
+          if (needsEnFeatures) {
+            const t = await translateText(payload.features_ar, 'ar', 'en');
+            if (t) {
+              payload.features = t;
+              autoEn.current.features = true;
+            }
+          }
+          if (needsArShort) {
+            const t = await translateText(payload.short_description, 'en', 'ar');
+            if (t) {
+              payload.short_description_ar = t;
+              autoAr.current.short_description = true;
+            }
+          }
+          if (needsEnShort) {
+            const t = await translateText(payload.short_description_ar, 'ar', 'en');
+            if (t) {
+              payload.short_description = t;
+              autoEn.current.short_description = true;
             }
           }
         } catch (trErr) {
@@ -1867,6 +1911,20 @@ export default function AdminProductsPage() {
                 <span style={{ fontSize: '11px', color: '#64748B', display: 'block', marginTop: '3px' }}>
                   প্রোডাক্ট ডিটেইল পেজে এই বৈশিষ্ট্যগুলো সরাসরি টিকমার্ক ও আইকনসহ প্রদর্শিত হবে।
                 </span>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', margin: '12px 0 4px', color: '#0F172A' }}>
+                  المميزات الرئيسية (بالعربية — سطر لكل ميزة)
+                </label>
+                <textarea
+                  rows="3"
+                  dir="rtl"
+                  placeholder={"اكتب ميزة واحدة في كل سطر بالعربية..."}
+                  value={form.features_ar}
+                  onChange={(e) => { autoAr.current.features = false; setForm({ ...form, features_ar: e.target.value }); }}
+                  style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', resize: 'vertical' }}
+                />
+                <span style={{ fontSize: '11px', color: '#64748B', display: 'block', marginTop: '3px' }}>
+                  খালি রাখলে সেভ করার সময় ইংরেজি থেকে অটো-অনুবাদ হয়ে যাবে।
+                </span>
               </div>
 
               {/* Ratings & Reviews Count */}
@@ -1905,6 +1963,21 @@ export default function AdminProductsPage() {
                     placeholder="e.g. Flagship performance with official warranty & fast delivery."
                     value={form.short_description}
                     onChange={(e) => setForm({ ...form, short_description: e.target.value })}
+                    style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px' }}
+                  />
+                </div>
+              )}
+
+              {/* Short Description (Arabic field — shown in Arabic mode) */}
+              {formLang === 'ar' && (
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '4px', color: '#0F172A' }}>وصف قصير (بالعربية)</label>
+                  <input
+                    type="text"
+                    dir="rtl"
+                    placeholder="وصف قصير من سطر واحد بالعربية..."
+                    value={form.short_description_ar}
+                    onChange={(e) => { autoAr.current.short_description = false; setForm({ ...form, short_description_ar: e.target.value }); }}
                     style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px' }}
                   />
                 </div>

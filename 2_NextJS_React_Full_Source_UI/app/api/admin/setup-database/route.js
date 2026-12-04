@@ -45,6 +45,8 @@ export async function GET() {
       { table: 'orders', column: 'delivery_zone', ddl: 'ALTER TABLE orders ADD COLUMN delivery_zone VARCHAR(191) NULL' },
       { table: 'admins', column: 'role', ddl: "ALTER TABLE admins ADD COLUMN role VARCHAR(50) NOT NULL DEFAULT 'staff'" },
       { table: 'orders', column: 'customer_id', ddl: 'ALTER TABLE orders ADD COLUMN customer_id BIGINT NULL' },
+      { table: 'products', column: 'features_ar', ddl: 'ALTER TABLE products ADD COLUMN features_ar TEXT NULL' },
+      { table: 'products', column: 'short_description_ar', ddl: 'ALTER TABLE products ADD COLUMN short_description_ar TEXT NULL' },
     ];
     const migrationsApplied = [];
     for (const m of migrations) {

@@ -12,7 +12,10 @@ async function loadProducts() {
   if (db.hasDb) {
     try {
       const [rows] = await db.queryStrict('SELECT * FROM products');
-      return rows.map(mapProductRow);
+      // List payloads must stay light: gallery images are stored as base64
+      // data URIs and once made this response ~4.7 MB. The detail page reads
+      // the gallery from the DB directly; the single-product API keeps it.
+      return rows.map((r) => ({ ...mapProductRow(r), gallery_images: '[]' }));
     } catch (err) {
       console.warn('products: DB read failed, using in-memory catalog:', err.message);
     }

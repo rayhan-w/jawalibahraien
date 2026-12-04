@@ -17,7 +17,7 @@ export const PRODUCT_COLUMNS = [
   'badge', 'badge_ar', 'image', 'gallery_images', 'rating', 'reviews_count',
   'category_id', 'sub_category', 'is_featured', 'is_bestseller', 'is_new',
   'is_active', 'sort_order', 'views', 'description', 'description_ar',
-  'short_description', 'features', 'warranty', 'colors', 'sizes', 'condition',
+  'short_description', 'short_description_ar', 'features', 'features_ar', 'warranty', 'colors', 'sizes', 'condition',
 ];
 
 const PRODUCT_NUMERIC = [
