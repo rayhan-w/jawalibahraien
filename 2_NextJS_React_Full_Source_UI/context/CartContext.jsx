@@ -79,6 +79,13 @@ export function CartProvider({ children }) {
     applyTheme(nextTheme);
   };
 
+  // Re-apply after every render commit: a state-driven re-render can wipe
+  // the imperatively-added body class, which made the first light→dark
+  // switch appear to do nothing until a reload.
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
   // Toggle Language between English and Arabic
   const setLanguage = (newLang) => {
     setLang(newLang);
