@@ -103,8 +103,17 @@ export async function GET(req) {
           if (hit) subName = hit.name;
         } catch { /* compare against the raw value */ }
       }
+      // Products store sub_category inconsistently: some rows carry the
+      // subcategory NAME ('solar powerbank'), newer ones its SLUG
+      // ('solar-powerbank'). Accept the raw param, the resolved name
+      // and the slugified name so both sets of rows match.
       const wantedSub = (subName || '').trim().toLowerCase();
-      items = items.filter((p) => (p.sub_category || '').trim().toLowerCase() === wantedSub);
+      const wantedRaw = subcategory.trim().toLowerCase();
+      const wantedSlug = wantedSub.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      items = items.filter((p) => {
+        const v = (p.sub_category || '').trim().toLowerCase();
+        return v === wantedRaw || v === wantedSub || v === wantedSlug;
+      });
     }
 
     // Brand filter (e.g. ?brand=porodo — matches brand name or its URL slug)
