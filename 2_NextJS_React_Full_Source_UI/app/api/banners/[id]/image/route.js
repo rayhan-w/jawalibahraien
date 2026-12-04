@@ -1,0 +1,30 @@
+import { NextResponse } from 'next/server';
+import db from '@/lib/db';
+
+// Serves a banner image stored as a data: URI in banners.image (uploaded via
+// Admin → Banners). The homepage query rewrites data: banner images to this
+// URL — see the CASE expression in app/page.js. Public asset route.
+export async function GET(req, { params }) {
+  try {
+    const { id } = await params;
+    if (!db.hasDb) return new NextResponse('Not found', { status: 404 });
+    const [rows] = await db.query('SELECT image FROM banners WHERE id = ?', [id]);
+    const image = rows && rows[0] && rows[0].image;
+    if (!image) return new NextResponse('Not found', { status: 404 });
+    const value = String(image);
+    if (!value.startsWith('data:')) {
+      return NextResponse.redirect(value);
+    }
+    const match = /^data:([^;]+);base64,(.+)$/s.exec(value);
+    if (!match) return new NextResponse('Bad image', { status: 400 });
+    const buffer = Buffer.from(match[2], 'base64');
+    return new NextResponse(buffer, {
+      headers: {
+        'Content-Type': match[1],
+        'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400',
+      },
+    });
+  } catch (err) {
+    return new NextResponse('Error', { status: 500 });
+  }
+}
