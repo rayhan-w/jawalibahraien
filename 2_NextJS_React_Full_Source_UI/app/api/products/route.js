@@ -13,9 +13,15 @@ async function loadProducts() {
     try {
       const [rows] = await db.queryStrict('SELECT * FROM products');
       // List payloads must stay light: gallery images are stored as base64
-      // data URIs and once made this response ~4.7 MB. The detail page reads
-      // the gallery from the DB directly; the single-product API keeps it.
-      return rows.map((r) => ({ ...mapProductRow(r), gallery_images: '[]' }));
+      // data URIs and once made this response ~4.7 MB. The key is OMITTED
+      // (not emptied): the admin form treats a missing gallery_images as
+      // "fetch the full product" and merges the real gallery — returning
+      // '[]' here made edit-saves overwrite stored galleries with empty.
+      return rows.map((r) => {
+        const p = mapProductRow(r);
+        delete p.gallery_images;
+        return p;
+      });
     } catch (err) {
       console.warn('products: DB read failed, using in-memory catalog:', err.message);
     }

@@ -36,7 +36,17 @@ export async function POST(req, { params }) {
     };
 
     if (db.hasDb) {
-      const fields = pickProductFields(copy, { forInsert: true });
+      // Build the insert from the RAW row: `source` went through
+      // mapProductRow, which rewrites a data-URI image to the storefront
+      // URL — inserting that string would give the copy a broken image.
+      const [rawRows] = await db.queryStrict('SELECT * FROM products WHERE id = ?', [id]);
+      const rawCopy = {
+        ...(rawRows[0] || {}),
+        id: copy.id,
+        title: copy.title,
+        title_ar: copy.title_ar,
+      };
+      const fields = pickProductFields(rawCopy, { forInsert: true });
       const full = { id: copy.id, ...fields };
       const columns = ['id', ...Object.keys(fields)];
       try {

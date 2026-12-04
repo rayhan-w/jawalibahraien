@@ -164,7 +164,7 @@ export default function Footer({ storeName = 'Jawaly Telecom' }) {
         {/* Company Column */}
         <div>
           <h4 style={{ color: '#FFFFFF', fontSize: '15px', fontWeight: '700', margin: '0 0 16px 0' }}>
-            {lang === 'ar' ? 'عن جوالي تليكوم' : 'Company'}
+            {lang === 'ar' ? 'عن جوالي' : 'Company'}
           </h4>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <li><Link href="/about" className="footer-link">{t('about_us')}</Link></li>

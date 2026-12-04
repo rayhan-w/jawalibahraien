@@ -81,6 +81,15 @@ export function pickProductFields(body, { forInsert = false } = {}) {
     if (body[key] !== undefined) out[key] = normalizeProductField(key, body[key]);
     else if (forInsert) out[key] = normalizeProductField(key, undefined);
   }
+  // CRITICAL GUARD: read paths rewrite a stored data-URI image to the
+  // storefront URL /api/products/<id>/image (see mapProductRow). The admin
+  // form loads that URL and sends it back on save — writing it into the
+  // column would DESTROY the stored image bytes (this wiped the images of
+  // 35 products on 2026-12-04). A self-referential image path is never a
+  // legitimate stored value, so drop it and keep the existing column.
+  if (typeof out.image === 'string' && out.image.startsWith('/api/products/')) {
+    delete out.image;
+  }
   return out;
 }
 

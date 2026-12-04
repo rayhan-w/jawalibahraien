@@ -13,7 +13,11 @@ export async function GET(req, { params }) {
     if (!image) return new NextResponse('Not found', { status: 404 });
     const value = String(image);
     if (!value.startsWith('data:')) {
-      // Plain URL stored — send the browser straight to it.
+      // Plain URL stored — send the browser straight to it. A relative
+      // path (e.g. a self-referential /api/products/<id>/image string that
+      // was once saved into the column by mistake) is not a usable image:
+      // answer 404 instead of throwing on redirect.
+      if (!/^https?:\/\//i.test(value)) return new NextResponse('Not found', { status: 404 });
       return NextResponse.redirect(value);
     }
     const match = /^data:([^;]+);base64,(.+)$/s.exec(value);

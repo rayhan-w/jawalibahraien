@@ -52,6 +52,19 @@ export async function PUT(req, { params }) {
         return NextResponse.json({ success: false, message: 'Product not found' }, { status: 404 });
       }
       const fields = pickProductFields(body);
+      // Gallery guard: never let an empty gallery value overwrite a stored
+      // non-empty gallery (a light list payload once caused exactly that).
+      if (fields.gallery_images !== undefined) {
+        const g = fields.gallery_images;
+        const isEmpty = !g || (typeof g === 'string' && (g.trim() === '' || g.trim() === '[]'));
+        if (isEmpty) {
+          const [rawRows] = await db.queryStrict('SELECT gallery_images FROM products WHERE id = ?', [id]);
+          const raw = rawRows && rawRows[0] && rawRows[0].gallery_images;
+          if (raw && String(raw).trim() !== '' && String(raw).trim() !== '[]') {
+            delete fields.gallery_images;
+          }
+        }
+      }
       const keys = Object.keys(fields);
       if (keys.length > 0) {
         const assignments = keys.map((k) => `${k} = ?`).join(', ');
