@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { findOrder, getOrders } from '@/lib/store';
+import db from '@/lib/db';
+import { mapOrderRow } from '@/lib/rows';
 
 const STEPS = [
   { key: 'pending', title: 'Order Placed', title_ar: 'تم تقديم الطلب' },
@@ -30,7 +32,22 @@ export async function GET(req) {
       return NextResponse.json({ success: false, message: 'Please enter an order number or phone number' });
     }
 
-    let order = findOrder(query);
+    // Real orders live in MySQL; the in-memory store only holds demo
+    // data, so tracking read the DB first (it previously searched memory
+    // only and reported "No matching order found" for every real order
+    // once the warm instance that placed it was gone — found in the
+    // 2026-12-04 sweep, JAW-6331).
+    let order = null;
+    if (db.hasDb) {
+      try {
+        const [rows] = await db.queryStrict(
+          'SELECT * FROM orders WHERE LOWER(order_number) = LOWER(?) OR REPLACE(customer_phone, " ", "") = ? ORDER BY created_at DESC LIMIT 1',
+          [query, query.replace(/\s+/g, '')]
+        );
+        if (rows && rows.length) order = mapOrderRow(rows[0]);
+      } catch { /* fall through to the in-memory store */ }
+    }
+    if (!order) order = findOrder(query);
     if (!order) {
       // Phone search: find the most recent order for that phone.
       const q = query.replace(/\s+/g, '');

@@ -106,9 +106,19 @@ export async function PUT(req) {
     const name = String(body.name || '').trim();
     const slug = brandSlug(body.slug || name);
     if (db.hasDb) {
+      // Logo guard (same loss pattern as product images, fixed for
+      // products in fabf09b): an edit that sends no logo, or sends back
+      // the public /api/brands/<id>/logo URL the list displays, must
+      // never overwrite the stored logo bytes. Samsung/Anker/Generic
+      // logos were lost this way and had to be re-uploaded 2026-12-04.
+      let logo = body.logo || null;
+      if (!logo || String(logo).startsWith('/api/brands/')) {
+        const [cur] = await db.queryStrict('SELECT logo FROM brands WHERE id = ?', [body.id]);
+        if (cur && cur.length && cur[0].logo) logo = cur[0].logo;
+      }
       await db.queryStrict(
         'UPDATE brands SET name = ?, name_ar = ?, slug = ?, logo = ?, sort_order = ?, is_active = ? WHERE id = ?',
-        [name, body.name_ar || null, slug, body.logo || null, Number(body.sort_order) || 0, body.is_active === false ? 0 : 1, body.id]
+        [name, body.name_ar || null, slug, logo, Number(body.sort_order) || 0, body.is_active === false ? 0 : 1, body.id]
       );
     }
     return NextResponse.json({ success: true });
