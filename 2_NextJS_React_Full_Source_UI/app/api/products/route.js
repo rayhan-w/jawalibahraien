@@ -58,13 +58,53 @@ export async function GET(req) {
       });
     }
 
-    // Category filter
+    // Category filter. The storefront sends the category SLUG (e.g.
+    // 'solar-portable-power-bank'), other callers send the numeric id.
+    // The old code compared the incoming value straight against
+    // category_id, so a slug never matched and every category page
+    // showed "No products found" (reproduced live 2026-12-04: slug ->
+    // total 0, id -> total 27). Resolve slug/name to the id first.
     if (category) {
+      let catId = /^\d+$/.test(category) ? category : null;
+      if (!catId && db.hasDb) {
+        try {
+          const [cats] = await db.queryStrict('SELECT id, name, slug FROM categories');
+          const wanted = category.trim().toLowerCase();
+          const hit = cats.find(
+            (c) =>
+              (c.slug || '').toLowerCase() === wanted ||
+              (c.name || '').toLowerCase() === wanted
+          );
+          if (hit) catId = String(hit.id);
+        } catch { /* keep the sub_category fallback below */ }
+      }
       items = items.filter(
         (p) =>
           p.sub_category === category ||
-          p.category_id?.toString() === category
+          (catId !== null && p.category_id?.toString() === catId)
       );
+    }
+
+    // Subcategory filter. ProductsClient sends ?subcategory=<slug>;
+    // products store the subcategory NAME in sub_category, so resolve
+    // the slug to its name (this param was previously ignored entirely).
+    const subcategory = searchParams.get('subcategory') || searchParams.get('sub_category');
+    if (subcategory) {
+      let subName = subcategory;
+      if (db.hasDb) {
+        try {
+          const [subs] = await db.queryStrict('SELECT name, slug FROM sub_categories');
+          const wanted = subcategory.trim().toLowerCase();
+          const hit = subs.find(
+            (s) =>
+              (s.slug || '').toLowerCase() === wanted ||
+              (s.name || '').toLowerCase() === wanted
+          );
+          if (hit) subName = hit.name;
+        } catch { /* compare against the raw value */ }
+      }
+      const wantedSub = (subName || '').trim().toLowerCase();
+      items = items.filter((p) => (p.sub_category || '').trim().toLowerCase() === wantedSub);
     }
 
     // Brand filter (e.g. ?brand=porodo — matches brand name or its URL slug)
