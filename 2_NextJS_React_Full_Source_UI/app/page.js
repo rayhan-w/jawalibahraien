@@ -141,11 +141,15 @@ async function getBranches() {
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       } catch {}
     }
+    // NOTE: settings.store_address still holds the old Bangladesh shop
+    // address from the site's BD template — never use it here. The
+    // Bahrain store address is the one from the client's policies file.
     return [
       {
         name: 'Arad',
         name_ar: 'عراد',
-        address: map.store_address || 'Avenue 29, Restaurant Road, Arad, Bahrain',
+        address: 'Avenue 29, Restaurant Road, Arad, Bahrain',
+        address_ar: 'شارع ٢٩، طريق المطاعم، عراد، البحرين',
         phone: map.store_phone || '+973 1767 0616',
         hours: 'Daily 9:00 AM – 2:00 AM',
         map_query: 'Jawaly Telecom Arad Bahrain',
@@ -156,7 +160,9 @@ async function getBranches() {
     return [
       {
         name: 'Arad',
+        name_ar: 'عراد',
         address: 'Avenue 29, Restaurant Road, Arad, Bahrain',
+        address_ar: 'شارع ٢٩، طريق المطاعم، عراد، البحرين',
         phone: '+973 1767 0616',
         hours: 'Daily 9:00 AM – 2:00 AM',
         map_query: 'Jawaly Telecom Arad Bahrain',

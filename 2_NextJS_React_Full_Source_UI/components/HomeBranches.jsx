@@ -77,7 +77,7 @@ export default function HomeBranches({ branches = [] }) {
                 {b.address && (
                   <div>
                     <i className="fa-solid fa-location-dot" style={{ marginInlineEnd: '8px', color: 'var(--text-muted)' }}></i>
-                    {b.address}
+                    {isAr && b.address_ar ? b.address_ar : b.address}
                   </div>
                 )}
                 {b.phone && (
