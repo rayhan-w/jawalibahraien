@@ -397,10 +397,11 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 5b. All Products — infinite-scroll feed (client request):
-          scrolling down the homepage keeps loading more products
-          automatically; items already shown above are skipped. */}
+      {/* 5b. Our Products — Morslon-style tabbed section: category
+          tabs, each tab's products in their own grid, auto-loading
+          on scroll (client's infinite-scroll ask kept inside tabs). */}
       <HomeProductFeed
+        categories={categories}
         excludeIds={[
           ...featured.map((p) => p.id),
           ...bestSellers.map((p) => p.id),
