@@ -6,7 +6,10 @@ import { useCart } from '@/context/CartContext';
 
 // Homepage categories — an auto-sliding row built EXACTLY like the
 // brand marquee (client: the brand strip is "perfect", categories
-// should slide the same way, just a touch bigger — 118px vs 112px).
+// should slide the same way, just a touch bigger — 128px vs 112px,
+// photo band 85px so product photos sit properly without heavy
+// cropping (user fine-tuned this live on 6 Dec: not too big, just a
+// bit bigger than brand, picture must fit perfectly).
 // IMPORTANT: like the brand strip, all sizing here is INLINE styles +
 // the global brandMarquee keyframes from globals.css. An earlier
 // version used styled-jsx and the tiles rendered unstyled (huge) in
@@ -41,7 +44,7 @@ export default function HomeCategorySlider({ categories = [] }) {
         href={`/products?category=${cat.slug}`}
         style={{
           flex: '0 0 auto',
-          width: '118px',
+          width: '128px',
           textDecoration: 'none',
           background: 'var(--card-bg)',
           border: '1px solid var(--border-color)',
@@ -53,7 +56,7 @@ export default function HomeCategorySlider({ categories = [] }) {
       >
         <span
           style={{
-            height: '65px',
+            height: '85px',
             width: '100%',
             display: 'flex',
             alignItems: 'center',
