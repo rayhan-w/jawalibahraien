@@ -4,11 +4,13 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 
-// Homepage categories — compact photo tiles (client clarified twice:
-// the tiles must stay SMALL like the brand tiles, not big Morslon
-// squares; but with a real product photo from the category instead of
-// a tiny icon). Categories with no product photo — or a photo that
-// fails to load — fall back to their icon.
+// Homepage categories — an auto-sliding row EXACTLY like the brand
+// marquee (client's final word, 5 Dec late): the brand strip is
+// "perfect", categories should slide side-to-side the same way, only
+// a little BIGGER than the brand tiles (136px vs 112px), and with a
+// real product photo from the category instead of an icon. Categories
+// with no product photo — or a photo that fails to load — fall back
+// to their icon.
 export default function HomeCategorySlider({ categories = [] }) {
   const { lang = 'en' } = useCart();
   const [failedImgs, setFailedImgs] = useState(() => new Set());
@@ -44,52 +46,70 @@ export default function HomeCategorySlider({ categories = [] }) {
         </Link>
       </div>
 
-      <div className="home-cat-grid">
-        {displayCategories.map((cat) => {
-          const categoryLabel = lang === 'ar' ? (cat.name_ar || cat.name) : (cat.name || cat.name_ar);
-          return (
-            <Link
-              key={`cat-${cat.id}`}
-              href={`/products?category=${cat.slug}`}
-              className="home-cat-tile"
-            >
-              <span className="home-cat-tile-photo">
-                {cat.image && !failedImgs.has(cat.id) ? (
-                  <img
-                    src={cat.image}
-                    alt={categoryLabel}
-                    loading="lazy"
-                    onError={() =>
-                      setFailedImgs((prev) => {
-                        const next = new Set(prev);
-                        next.add(cat.id);
-                        return next;
-                      })
-                    }
-                  />
-                ) : (
-                  <i className={`fa-solid ${cat.icon || 'fa-box'}`}></i>
-                )}
-              </span>
-              <span className="home-cat-tile-name">{categoryLabel}</span>
-            </Link>
-          );
-        })}
+      <div className="home-cat-marquee" dir="ltr">
+        <div
+          className="home-cat-track"
+          style={{
+            animationDuration: `${Math.max(22, displayCategories.length * 5.5)}s`,
+          }}
+        >
+          {[...displayCategories, ...displayCategories].map((cat, i) => {
+            const categoryLabel = lang === 'ar' ? (cat.name_ar || cat.name) : (cat.name || cat.name_ar);
+            return (
+              <Link
+                key={`cat-${cat.id}-${i}`}
+                href={`/products?category=${cat.slug}`}
+                className="home-cat-tile"
+              >
+                <span className="home-cat-tile-photo">
+                  {cat.image && !failedImgs.has(cat.id) ? (
+                    <img
+                      src={cat.image}
+                      alt={categoryLabel}
+                      loading="lazy"
+                      onError={() =>
+                        setFailedImgs((prev) => {
+                          const next = new Set(prev);
+                          next.add(cat.id);
+                          return next;
+                        })
+                      }
+                    />
+                  ) : (
+                    <i className={`fa-solid ${cat.icon || 'fa-box'}`}></i>
+                  )}
+                </span>
+                <span className="home-cat-tile-name">{categoryLabel}</span>
+              </Link>
+            );
+          })}
+        </div>
       </div>
 
       <style jsx>{`
-        .home-cat-grid {
-          display: grid;
-          grid-template-columns: repeat(4, 1fr);
+        .home-cat-marquee {
+          overflow: hidden;
+          -webkit-mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent);
+          mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent);
+        }
+        .home-cat-track {
+          display: flex;
           gap: 10px;
+          width: max-content;
+          animation-name: catMarquee;
+          animation-timing-function: linear;
+          animation-iteration-count: infinite;
         }
-        @media (min-width: 640px) {
-          .home-cat-grid { grid-template-columns: repeat(6, 1fr); gap: 12px; }
+        .home-cat-marquee:hover .home-cat-track {
+          animation-play-state: paused;
         }
-        @media (min-width: 1024px) {
-          .home-cat-grid { grid-template-columns: repeat(8, 1fr); gap: 12px; }
+        @keyframes catMarquee {
+          from { transform: translateX(0); }
+          to { transform: translateX(-50%); }
         }
         .home-cat-tile {
+          flex: 0 0 auto;
+          width: 136px;
           display: flex;
           flex-direction: column;
           background: var(--card-bg);
@@ -102,7 +122,7 @@ export default function HomeCategorySlider({ categories = [] }) {
           display: flex;
           align-items: center;
           justify-content: center;
-          aspect-ratio: 1 / 1;
+          aspect-ratio: 1 / 0.78;
           background: var(--bg-color);
           overflow: hidden;
         }
@@ -113,13 +133,13 @@ export default function HomeCategorySlider({ categories = [] }) {
           display: block;
         }
         .home-cat-tile-photo i {
-          font-size: 30px;
+          font-size: 34px;
           color: var(--text-muted);
         }
         .home-cat-tile-name {
           padding: 7px 4px 9px;
           text-align: center;
-          font-size: 12px;
+          font-size: 12.5px;
           font-weight: 700;
           color: var(--text-color);
           line-height: 1.3;
