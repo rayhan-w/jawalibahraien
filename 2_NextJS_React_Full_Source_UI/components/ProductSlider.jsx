@@ -20,25 +20,29 @@ export default function ProductSlider({ products = [] }) {
       pausedUntil = Date.now() + 6000;
     };
     el.addEventListener('pointerdown', pause);
-    el.addEventListener('wheel', pause, { passive: true });
     el.addEventListener('touchstart', pause, { passive: true });
     const id = setInterval(() => {
       if (Date.now() < pausedUntil || document.hidden) return;
       if (el.scrollWidth <= el.clientWidth) return;
       const rtl = document.documentElement.dir === 'rtl';
       const before = el.scrollLeft;
-      el.scrollBy({ left: 244 * (rtl ? -1 : 1), behavior: 'smooth' });
+      // Step = the REAL slide width + gap, measured live. A fixed
+      // pixel step misses the scroll-snap point on phone widths and
+      // the mandatory snap pulls the track back — the slider then
+      // never advances.
+      const slide = el.querySelector('.product-slide');
+      const step = slide ? slide.getBoundingClientRect().width + 12 : 244;
+      el.scrollBy({ left: step * (rtl ? -1 : 1), behavior: 'smooth' });
       // Reached the end (position did not move) — loop to the start.
       setTimeout(() => {
-        if (Math.abs(el.scrollLeft - before) < 2) {
+        if (Math.abs(el.scrollLeft - before) < 5) {
           el.scrollTo({ left: 0, behavior: 'smooth' });
         }
-      }, 650);
+      }, 900);
     }, 3500);
     return () => {
       clearInterval(id);
       el.removeEventListener('pointerdown', pause);
-      el.removeEventListener('wheel', pause);
       el.removeEventListener('touchstart', pause);
     };
   }, []);
