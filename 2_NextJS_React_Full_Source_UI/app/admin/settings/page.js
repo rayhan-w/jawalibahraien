@@ -10,8 +10,8 @@ export default function AdminSettingsPage() {
     store_phone: '01339893391',
     store_email: 'support@jawalitelecom.com',
     store_address: 'বাইপাস রোড, রামগঞ্জ টাওয়ারের সামনে, রামগঞ্জ, লক্ষ্মীপুর (Bypass Road, In Front of Ramganj Tower, Ramganj, Lakshmipur)',
-    delivery_inside_dhaka: '60',
-    delivery_outside_dhaka: '120',
+    delivery_inside: '1.5',
+    delivery_outside: '2.5',
     bkash_number: '01339893393 (Personal)',
     nagad_number: '01800-000000 (Personal)',
     whatsapp_number: '+8801339893391',
@@ -387,8 +387,8 @@ export default function AdminSettingsPage() {
               <input
                 type="number"
                 step="0.1"
-                name="delivery_inside_dhaka"
-                value={form.delivery_inside_dhaka}
+                name="delivery_inside"
+                value={form.delivery_inside}
                 onChange={handleChange}
                 style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px' }}
               />
@@ -399,8 +399,8 @@ export default function AdminSettingsPage() {
               <input
                 type="number"
                 step="0.1"
-                name="delivery_outside_dhaka"
-                value={form.delivery_outside_dhaka}
+                name="delivery_outside"
+                value={form.delivery_outside}
                 onChange={handleChange}
                 style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px' }}
               />
