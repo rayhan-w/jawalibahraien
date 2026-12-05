@@ -4,16 +4,15 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 
-// Homepage categories — an auto-sliding row EXACTLY like the brand
-// marquee (client's final word, 5 Dec late): the brand strip is
-// "perfect", categories should slide side-to-side the same way, only
-// a little BIGGER than the brand tiles — "halka ektu", just a touch:
-// 122px vs the brands' 112px, with a short photo band so the whole
-// tile stays close to a brand card's height. (A first pass at 136px
-// with a tall photo read as much bigger — the client pushed back.)
-// Real product photo from the category instead of an icon. Categories
-// with no product photo — or a photo that fails to load — fall back
-// to their icon.
+// Homepage categories — an auto-sliding row built EXACTLY like the
+// brand marquee (client: the brand strip is "perfect", categories
+// should slide the same way, just a touch bigger — 118px vs 112px).
+// IMPORTANT: like the brand strip, all sizing here is INLINE styles +
+// the global brandMarquee keyframes from globals.css. An earlier
+// version used styled-jsx and the tiles rendered unstyled (huge) in
+// the client's browser — inline/global styles cannot fail that way.
+// Tile photo = a real product photo from the category; categories
+// with no photo — or a photo that fails to load — show their icon.
 export default function HomeCategorySlider({ categories = [] }) {
   const { lang = 'en' } = useCart();
   const [failedImgs, setFailedImgs] = useState(() => new Set());
@@ -34,6 +33,72 @@ export default function HomeCategorySlider({ categories = [] }) {
   const displayCategories =
     Array.isArray(categories) && categories.length > 0 ? categories : defaultCats;
 
+  const tile = (cat, keySuffix) => {
+    const categoryLabel = lang === 'ar' ? (cat.name_ar || cat.name) : (cat.name || cat.name_ar);
+    return (
+      <Link
+        key={`cat-${cat.id}${keySuffix}`}
+        href={`/products?category=${cat.slug}`}
+        style={{
+          flex: '0 0 auto',
+          width: '118px',
+          textDecoration: 'none',
+          background: 'var(--card-bg)',
+          border: '1px solid var(--border-color)',
+          borderRadius: '14px',
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        <span
+          style={{
+            height: '65px',
+            width: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: 'var(--bg-color)',
+            overflow: 'hidden',
+          }}
+        >
+          {cat.image && !failedImgs.has(cat.id) ? (
+            <img
+              src={cat.image}
+              alt={categoryLabel}
+              loading="lazy"
+              onError={() =>
+                setFailedImgs((prev) => {
+                  const next = new Set(prev);
+                  next.add(cat.id);
+                  return next;
+                })
+              }
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            />
+          ) : (
+            <i className={`fa-solid ${cat.icon || 'fa-box'}`} style={{ fontSize: '26px', color: 'var(--text-muted)' }}></i>
+          )}
+        </span>
+        <span
+          style={{
+            padding: '6px 4px 8px',
+            textAlign: 'center',
+            fontSize: '12px',
+            fontWeight: '700',
+            color: 'var(--text-color)',
+            lineHeight: '1.3',
+          }}
+        >
+          {categoryLabel}
+        </span>
+      </Link>
+    );
+  };
+
+  // Duplicate the list so the -50% marquee loop is seamless.
+  const loop = [...displayCategories, ...displayCategories];
+
   return (
     <section className="category-section" style={{ padding: '8px 0 4px' }}>
       <div className="featured-cat-header">
@@ -49,105 +114,25 @@ export default function HomeCategorySlider({ categories = [] }) {
         </Link>
       </div>
 
-      <div className="home-cat-marquee" dir="ltr">
+      <div
+        dir="ltr"
+        style={{
+          overflow: 'hidden',
+          WebkitMaskImage: 'linear-gradient(to right, transparent, black 2%, black 98%, transparent)',
+          maskImage: 'linear-gradient(to right, transparent, black 2%, black 98%, transparent)',
+        }}
+      >
         <div
-          className="home-cat-track"
           style={{
-            animationDuration: `${Math.max(22, displayCategories.length * 5.5)}s`,
+            display: 'flex',
+            gap: '10px',
+            width: 'max-content',
+            animation: `brandMarquee ${Math.max(22, displayCategories.length * 5.5)}s linear infinite`,
           }}
         >
-          {[...displayCategories, ...displayCategories].map((cat, i) => {
-            const categoryLabel = lang === 'ar' ? (cat.name_ar || cat.name) : (cat.name || cat.name_ar);
-            return (
-              <Link
-                key={`cat-${cat.id}-${i}`}
-                href={`/products?category=${cat.slug}`}
-                className="home-cat-tile"
-              >
-                <span className="home-cat-tile-photo">
-                  {cat.image && !failedImgs.has(cat.id) ? (
-                    <img
-                      src={cat.image}
-                      alt={categoryLabel}
-                      loading="lazy"
-                      onError={() =>
-                        setFailedImgs((prev) => {
-                          const next = new Set(prev);
-                          next.add(cat.id);
-                          return next;
-                        })
-                      }
-                    />
-                  ) : (
-                    <i className={`fa-solid ${cat.icon || 'fa-box'}`}></i>
-                  )}
-                </span>
-                <span className="home-cat-tile-name">{categoryLabel}</span>
-              </Link>
-            );
-          })}
+          {loop.map((cat, i) => tile(cat, '-' + i))}
         </div>
       </div>
-
-      <style jsx>{`
-        .home-cat-marquee {
-          overflow: hidden;
-          -webkit-mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent);
-          mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent);
-        }
-        .home-cat-track {
-          display: flex;
-          gap: 10px;
-          width: max-content;
-          animation-name: catMarquee;
-          animation-timing-function: linear;
-          animation-iteration-count: infinite;
-        }
-        .home-cat-marquee:hover .home-cat-track {
-          animation-play-state: paused;
-        }
-        @keyframes catMarquee {
-          from { transform: translateX(0); }
-          to { transform: translateX(-50%); }
-        }
-        .home-cat-tile {
-          flex: 0 0 auto;
-          width: 118px;
-          display: flex;
-          flex-direction: column;
-          background: var(--card-bg);
-          border: 1px solid var(--border-color);
-          border-radius: 14px;
-          overflow: hidden;
-          text-decoration: none;
-        }
-        .home-cat-tile-photo {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          aspect-ratio: 1 / 0.55;
-          background: var(--bg-color);
-          overflow: hidden;
-        }
-        .home-cat-tile-photo img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          display: block;
-        }
-        .home-cat-tile-photo i {
-          font-size: 28px;
-          color: var(--text-muted);
-        }
-        .home-cat-tile-name {
-          padding: 6px 4px 8px;
-          text-align: center;
-          font-size: 12px;
-          font-weight: 700;
-          color: var(--text-color);
-          line-height: 1.3;
-        }
-      `}</style>
     </section>
   );
 }
