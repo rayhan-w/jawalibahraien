@@ -40,6 +40,7 @@ export async function GET(req) {
     // and the old default of 50 silently hid every product after the 50th
     // from the storefront. Callers that need a small page pass limit=.
     const limit = parseInt(searchParams.get('limit') || '1000', 10);
+    const offset = Math.max(0, parseInt(searchParams.get('offset') || '0', 10) || 0);
     const light = searchParams.get('light') === '1';
 
     let items = await loadProducts();
@@ -149,7 +150,7 @@ export async function GET(req) {
       items.sort((a, b) => (a.sort_order || 999) - (b.sort_order || 999));
     }
 
-    let page = items.slice(0, limit);
+    let page = items.slice(offset, offset + limit);
     if (light) {
       // Card/search payloads do not need the long text fields. With full
       // EN+AR descriptions and feature lists the list response had grown

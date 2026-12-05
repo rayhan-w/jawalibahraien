@@ -9,6 +9,7 @@ import HomeSectionHeader from '@/components/HomeSectionHeader';
 import FlashSaleBanner from '@/components/FlashSaleBanner';
 import HomeTrustBadges from '@/components/HomeTrustBadges';
 import HomeNewsletterSection from '@/components/HomeNewsletterSection';
+import HomeProductFeed from '@/components/HomeProductFeed';
 import { brandsFromProducts } from '@/lib/brand';
 
 export const revalidate = 60;
@@ -325,6 +326,17 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      {/* 5b. All Products — infinite-scroll feed (client request):
+          scrolling down the homepage keeps loading more products
+          automatically; items already shown above are skipped. */}
+      <HomeProductFeed
+        excludeIds={[
+          ...featured.map((p) => p.id),
+          ...bestSellers.map((p) => p.id),
+          ...(flashSaleData.products || []).map((p) => p.id),
+        ]}
+      />
 
       {/* 6. Why Shop With Us? (Bilingual) */}
       <HomeTrustBadges />

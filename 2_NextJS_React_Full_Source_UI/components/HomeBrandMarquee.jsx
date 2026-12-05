@@ -32,37 +32,37 @@ export default function HomeBrandMarquee({ brands: initialBrands }) {
       className="brand-marquee-card"
       style={{
         flex: '0 0 auto',
-        width: '190px',
+        width: '112px',
         textDecoration: 'none',
         background: 'var(--card-bg)',
         border: '1px solid var(--border-color)',
-        borderRadius: '16px',
-        padding: '18px 14px 14px 14px',
+        borderRadius: '14px',
+        padding: '12px 8px 10px 8px',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: '10px',
+        gap: '6px',
         textAlign: 'center',
       }}
     >
-      <span style={{ height: '72px', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <span style={{ height: '46px', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {b.logo || b.image ? (
           <img
             src={b.logo || b.image}
             alt={b.name}
             loading="lazy"
-            style={{ maxWidth: '150px', maxHeight: '72px', objectFit: 'contain' }}
+            style={{ maxWidth: '88px', maxHeight: '46px', objectFit: 'contain' }}
           />
         ) : (
-          <span style={{ fontSize: '24px', fontWeight: '900', letterSpacing: '0.4px', color: 'var(--text-color)', textTransform: 'uppercase' }}>
+          <span style={{ fontSize: '15px', fontWeight: '900', letterSpacing: '0.3px', color: 'var(--text-color)', textTransform: 'uppercase' }}>
             {b.name}
           </span>
         )}
       </span>
-      <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-color)' }}>
+      <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-color)' }}>
         {isAr && b.name_ar ? b.name_ar : b.name}
       </span>
-      <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
+      <span style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>
         {b.count} {isAr ? 'منتجات' : 'products'}
       </span>
     </Link>
@@ -79,7 +79,7 @@ export default function HomeBrandMarquee({ brands: initialBrands }) {
     >
       <div
         className="brand-marquee-track"
-        style={{ display: 'flex', gap: '12px', width: 'max-content', animation: `brandMarquee ${Math.max(18, brands.length * 4)}s linear infinite` }}
+        style={{ display: 'flex', gap: '10px', width: 'max-content', animation: `brandMarquee ${Math.max(22, brands.length * 5.5)}s linear infinite` }}
       >
         {loop.map((b, i) => card(b, '-' + i))}
       </div>
