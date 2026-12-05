@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import pool from '@/lib/db';
+import { imgVersion } from '@/lib/rows';
 import ProductCard from '@/components/ProductCard';
 import HomeHeroSlider from '@/components/HomeHeroSlider';
 import HomeBrandMarquee from '@/components/HomeBrandMarquee';
@@ -124,14 +125,14 @@ async function getCategories() {
           byCat.set(
             key,
             String(row.image).startsWith('data:')
-              ? `/api/products/${row.id}/image`
+              ? `/api/products/${row.id}/image?v=${imgVersion(row.image)}`
               : row.image
           );
         }
       }
       for (const c of categories || []) {
         const own = c.image ? String(c.image) : '';
-        if (own.startsWith('data:')) c.image = `/api/categories/${c.id}/image`;
+        if (own.startsWith('data:')) c.image = `/api/categories/${c.id}/image?v=${imgVersion(own)}`;
         else if (own) c.image = own;
         else c.image = byCat.get(String(c.id)) || '';
       }
@@ -245,7 +246,7 @@ async function getBanners() {
   try {
     const [banners] = await pool.query(
       `SELECT id, badge, title, subtitle, cta_primary, cta_primary_link, cta_secondary, cta_secondary_link, 
-              CASE WHEN image LIKE 'data:%' THEN CONCAT('/api/banners/', id, '/image') ELSE image END AS image, 
+              CASE WHEN image LIKE 'data:%' THEN CONCAT('/api/banners/', id, '/image?v=', CRC32(image)) ELSE image END AS image, 
               alt, sort_order 
        FROM banners 
        WHERE is_active = 1 

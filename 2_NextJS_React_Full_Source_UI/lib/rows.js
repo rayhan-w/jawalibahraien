@@ -25,6 +25,27 @@ const PRODUCT_NUMERIC = [
   'is_featured', 'is_bestseller', 'is_new', 'is_active', 'sort_order', 'views',
 ];
 
+
+// Short content version for an image string: changes whenever the image
+// bytes change, so image-route URLs can be cache-busted with ?v= — the
+// image routes send long CDN cache headers (s-maxage=86400), and without
+// a version a replaced photo keeps serving the old cached copy for up to
+// a day (client report 2026-12-06: category pic changed, not live).
+export function imgVersion(value) {
+  const s = String(value || '');
+  let h = 0x811c9dc5;
+  const mix = (str) => {
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+  };
+  mix(s.slice(0, 1024));
+  if (s.length > 2048) mix(s.slice(Math.floor(s.length / 2) - 512, Math.floor(s.length / 2) + 512));
+  if (s.length > 1024) mix(s.slice(-1024));
+  return s.length.toString(36) + '-' + (h >>> 0).toString(36);
+}
+
 export function mapProductRow(row) {
   if (!row) return row;
   const out = { ...row };
@@ -35,7 +56,7 @@ export function mapProductRow(row) {
   // Uploaded images live in the DB as data: URIs. Never ship the base64 in
   // API JSON (it made /api/products ~640 KB) — the image route serves them.
   if (typeof out.image === 'string' && out.image.startsWith('data:')) {
-    out.image = `/api/products/${out.id}/image`;
+    out.image = `/api/products/${out.id}/image?v=${imgVersion(out.image)}`;
   }
   return out;
 }
