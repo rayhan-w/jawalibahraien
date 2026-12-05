@@ -10,6 +10,7 @@ import FlashSaleBanner from '@/components/FlashSaleBanner';
 import HomeTrustBadges from '@/components/HomeTrustBadges';
 import HomeNewsletterSection from '@/components/HomeNewsletterSection';
 import HomeProductFeed from '@/components/HomeProductFeed';
+import ProductSlider from '@/components/ProductSlider';
 import HomeBranches from '@/components/HomeBranches';
 import { brandsFromProducts } from '@/lib/brand';
 
@@ -366,11 +367,7 @@ export default async function HomePage() {
             <p style={{ margin: 0, fontSize: '14px' }}>No products available at the moment. Please check back soon!</p>
           </div>
         ) : (
-          <div className="product-grid">
-            {featured.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
+          <ProductSlider products={featured} />
         )}
       </section>
 
@@ -389,11 +386,7 @@ export default async function HomePage() {
             viewAllLink="/products"
           />
 
-          <div className="product-grid">
-            {bestSellers.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
+          <ProductSlider products={bestSellers} />
         </section>
       )}
 
