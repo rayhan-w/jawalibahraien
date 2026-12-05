@@ -225,16 +225,44 @@ export default function ProductsClient({
     });
   }, [filteredProducts]);
 
-  const [itemsPerPage, setItemsPerPage] = useState(12);
-  const effectivePerPage = itemsPerPage === 'all' ? Math.max(filteredProducts.length, 1) : Number(itemsPerPage);
+  // Default view is 'auto' (client request, Morslon-style): products keep
+  // loading automatically as the customer scrolls — no page selection
+  // needed. Picking 12/24/48 in the Show dropdown switches back to
+  // classic numbered pagination; 'all' renders everything at once.
+  const [itemsPerPage, setItemsPerPage] = useState('auto');
+  const [visibleCount, setVisibleCount] = useState(12);
+  const effectivePerPage = itemsPerPage === 'all' || itemsPerPage === 'auto' ? Math.max(filteredProducts.length, 1) : Number(itemsPerPage);
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / effectivePerPage));
 
   useEffect(() => {
     setCurrentPage(1);
+    setVisibleCount(12);
   }, [selectedCategory, selectedPriceRange, selectedRating, searchTerm, sortBy, itemsPerPage]);
 
   const startIndex = (currentPage - 1) * effectivePerPage;
-  const paginatedProducts = itemsPerPage === 'all' ? filteredProducts : filteredProducts.slice(startIndex, startIndex + effectivePerPage);
+  const paginatedProducts =
+    itemsPerPage === 'all'
+      ? filteredProducts
+      : itemsPerPage === 'auto'
+        ? filteredProducts.slice(0, visibleCount)
+        : filteredProducts.slice(startIndex, startIndex + effectivePerPage);
+
+  const loadSentinelRef = useRef(null);
+  useEffect(() => {
+    if (itemsPerPage !== 'auto') return;
+    const el = loadSentinelRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setVisibleCount((c) => Math.min(c + 12, filteredProducts.length));
+        }
+      },
+      { rootMargin: '700px 0px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [itemsPerPage, filteredProducts]);
 
   const handlePageChange = (newPage) => {
     if (newPage < 1) newPage = 1;
@@ -660,7 +688,7 @@ export default function ProductsClient({
                 </span>
                 <select
                   value={itemsPerPage}
-                  onChange={(e) => setItemsPerPage(e.target.value === 'all' ? 'all' : Number(e.target.value))}
+                  onChange={(e) => setItemsPerPage(e.target.value === 'all' ? 'all' : e.target.value === 'auto' ? 'auto' : Number(e.target.value))}
                   style={{
                     padding: '8px 10px',
                     borderRadius: '8px',
@@ -673,6 +701,7 @@ export default function ProductsClient({
                     fontWeight: '600',
                   }}
                 >
+                  <option value="auto">{isAr ? 'تلقائي' : 'Auto'}</option>
                   <option value={12}>{formatNumber(12)}</option>
                   <option value={24}>{formatNumber(24)}</option>
                   <option value={48}>{formatNumber(48)}</option>
@@ -866,8 +895,20 @@ export default function ProductsClient({
                 </div>
               )}
 
+              {/* Infinite-scroll sentinel (Auto mode): scrolling near the
+                  bottom loads the next batch automatically. */}
+              {itemsPerPage === 'auto' && visibleCount < filteredProducts.length && (
+                <div ref={loadSentinelRef} style={{ textAlign: 'center', padding: '18px 0 4px', color: 'var(--text-muted)', fontSize: '13.5px' }}>
+                  <i className="fa-solid fa-spinner fa-spin" style={{ marginRight: '8px' }}></i>
+                  {isAr ? 'جارٍ تحميل المزيد…' : 'Loading more products…'}
+                </div>
+              )}
+              {itemsPerPage === 'auto' && visibleCount >= filteredProducts.length && (
+                <div ref={loadSentinelRef} style={{ height: '1px' }} />
+              )}
+
               {/* Numbered Pagination: Dynamic full range */}
-              {itemsPerPage !== 'all' && totalPages > 1 && (
+              {itemsPerPage !== 'all' && itemsPerPage !== 'auto' && totalPages > 1 && (
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: '8px', marginTop: '35px' }}>
                   {currentPage > 1 && (
                     <button
