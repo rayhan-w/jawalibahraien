@@ -68,18 +68,31 @@ export default function HomeProductFeed({ excludeIds = [] }) {
     loadMore();
   }, [loadMore]);
 
-  useEffect(() => {
-    const el = sentinelRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) loadMore();
-      },
-      { rootMargin: '700px 0px' }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [loadMore]);
+  // Callback ref, NOT a passive effect: the component renders null
+  // until the first batch arrives, so on mount the sentinel does not
+  // exist yet and an effect-based observer never attaches (the feed
+  // stalled after the first batch because of exactly that). A callback
+  // ref fires the moment the sentinel actually mounts.
+  const loadMoreRef = useRef(loadMore);
+  loadMoreRef.current = loadMore;
+  const observerRef = useRef(null);
+  const setSentinel = useCallback((node) => {
+    sentinelRef.current = node;
+    if (observerRef.current) {
+      observerRef.current.disconnect();
+      observerRef.current = null;
+    }
+    if (node) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          if (entries[0].isIntersecting) loadMoreRef.current();
+        },
+        { rootMargin: '700px 0px' }
+      );
+      obs.observe(node);
+      observerRef.current = obs;
+    }
+  }, []);
 
   if (!loading && items.length === 0) return null;
 
@@ -97,7 +110,7 @@ export default function HomeProductFeed({ excludeIds = [] }) {
           ))}
         </div>
       )}
-      <div ref={sentinelRef} style={{ height: '1px' }} />
+      <div ref={setSentinel} style={{ height: '1px' }} />
       {loading && (
         <p style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '13.5px', padding: '14px 0 4px', margin: 0 }}>
           <i className="fa-solid fa-spinner fa-spin" style={{ marginRight: '8px' }}></i>
