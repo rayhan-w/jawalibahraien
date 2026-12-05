@@ -10,6 +10,7 @@ import FlashSaleBanner from '@/components/FlashSaleBanner';
 import HomeTrustBadges from '@/components/HomeTrustBadges';
 import HomeNewsletterSection from '@/components/HomeNewsletterSection';
 import HomeProductFeed from '@/components/HomeProductFeed';
+import HomeBranches from '@/components/HomeBranches';
 import { brandsFromProducts } from '@/lib/brand';
 
 export const revalidate = 60;
@@ -96,10 +97,72 @@ async function getTopSellingProducts() {
 async function getCategories() {
   try {
     const [categories] = await pool.query('SELECT id, name, name_ar, slug, icon, sort_order FROM categories ORDER BY sort_order ASC, id ASC');
+    // Tile photo: the newest product photo in the category (client wants
+    // real product pictures on the category tiles, Morslon-style, not
+    // icons). Data-URI images are served through the image route.
+    try {
+      const [imgs] = await pool.query(
+        `SELECT p.category_id, p.id, p.image FROM products p
+         WHERE p.image IS NOT NULL AND p.image <> ''
+         ORDER BY p.id DESC`
+      );
+      const byCat = new Map();
+      for (const row of imgs || []) {
+        const key = String(row.category_id);
+        if (!byCat.has(key)) {
+          byCat.set(
+            key,
+            String(row.image).startsWith('data:')
+              ? `/api/products/${row.id}/image`
+              : row.image
+          );
+        }
+      }
+      for (const c of categories || []) c.image = byCat.get(String(c.id)) || '';
+    } catch {}
     return categories || [];
   } catch (e) {
     console.error('Error fetching categories:', e);
     return [];
+  }
+}
+
+async function getBranches() {
+  // Branches (client request, Morslon-style location section): stored as
+  // a JSON array in settings.branches so more showrooms can be added
+  // later; until then a single Arad branch is built from store settings.
+  try {
+    const [rows] = await pool.query('SELECT setting_key, setting_value FROM settings');
+    const map = {};
+    for (const r of rows || []) map[r.setting_key] = r.setting_value;
+    if (map.branches) {
+      try {
+        const parsed = JSON.parse(map.branches);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      } catch {}
+    }
+    return [
+      {
+        name: 'Arad',
+        name_ar: 'عراد',
+        address: map.store_address || 'Avenue 29, Restaurant Road, Arad, Bahrain',
+        phone: map.store_phone || '+973 1767 0616',
+        hours: 'Daily 9:00 AM – 2:00 AM',
+        map_query: 'Jawaly Telecom Arad Bahrain',
+        maps_link: 'https://maps.app.goo.gl/ELTRTtoPJ16hfU5G9',
+      },
+    ];
+  } catch (e) {
+    return [
+      {
+        name: 'Arad',
+        address: 'Avenue 29, Restaurant Road, Arad, Bahrain',
+        phone: '+973 1767 0616',
+        hours: 'Daily 9:00 AM – 2:00 AM',
+        map_query: 'Jawaly Telecom Arad Bahrain',
+        maps_link: 'https://maps.app.goo.gl/ELTRTtoPJ16hfU5G9',
+      },
+    ];
   }
 }
 
@@ -245,7 +308,7 @@ async function getFlashSaleData() {
 }
 
 export default async function HomePage() {
-  const [featured, bestSellers, categories, banners, flashSaleData, homeSettings, brands] = await Promise.all([
+  const [featured, bestSellers, categories, banners, flashSaleData, homeSettings, brands, branches] = await Promise.all([
     getFeaturedProducts(),
     getTopSellingProducts(),
     getCategories(),
@@ -253,6 +316,7 @@ export default async function HomePage() {
     getFlashSaleData(),
     getHomepageSettings(),
     getBrands(),
+    getBranches(),
   ]);
 
   return (
@@ -337,6 +401,9 @@ export default async function HomePage() {
           ...(flashSaleData.products || []).map((p) => p.id),
         ]}
       />
+
+      {/* 5c. Branches / location with map (client request, Morslon-style) */}
+      <HomeBranches branches={branches} />
 
       {/* 6. Why Shop With Us? (Bilingual) */}
       <HomeTrustBadges />

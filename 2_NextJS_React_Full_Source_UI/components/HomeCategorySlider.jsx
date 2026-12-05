@@ -1,11 +1,14 @@
 'use client';
 
-import React, { useRef, useEffect } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 
+// Homepage categories — Morslon-style BIG photo tiles (client request):
+// a grid of large square cards filled with a real product photo from
+// the category and the category name under it. No small icons: until a
+// category has any product photo, a large icon is the fallback.
 export default function HomeCategorySlider({ categories = [] }) {
-  const trackRef = useRef(null);
   const { lang = 'en' } = useCart();
 
   const defaultCats = [
@@ -24,142 +27,91 @@ export default function HomeCategorySlider({ categories = [] }) {
   const displayCategories =
     Array.isArray(categories) && categories.length > 0 ? categories : defaultCats;
 
-  // Auto-scroll animation for both desktop and mobile in a single continuous line with pause on hover/touch
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-
-    let animId;
-    let isUserInteracting = false;
-    let resumeTimeout;
-
-    const animate = () => {
-      if (!isUserInteracting && track) {
-        const halfWidth = track.scrollWidth / 2;
-        if (halfWidth > 0) {
-          if (track.scrollLeft >= halfWidth) {
-            track.scrollLeft -= halfWidth;
-          }
-          track.scrollLeft += 0.8; // Smooth continuous 60fps auto-scroll
-        }
-      }
-      animId = requestAnimationFrame(animate);
-    };
-
-    animId = requestAnimationFrame(animate);
-
-    const pause = () => {
-      isUserInteracting = true;
-      clearTimeout(resumeTimeout);
-    };
-
-    const resume = () => {
-      clearTimeout(resumeTimeout);
-      resumeTimeout = setTimeout(() => {
-        isUserInteracting = false;
-      }, 1200);
-    };
-
-    track.addEventListener('touchstart', pause, { passive: true });
-    track.addEventListener('touchend', resume, { passive: true });
-    track.addEventListener('mouseenter', pause);
-    track.addEventListener('mouseleave', resume);
-
-    return () => {
-      cancelAnimationFrame(animId);
-      clearTimeout(resumeTimeout);
-      if (track) {
-        track.removeEventListener('touchstart', pause);
-        track.removeEventListener('touchend', resume);
-        track.removeEventListener('mouseenter', pause);
-        track.removeEventListener('mouseleave', resume);
-      }
-    };
-  }, [displayCategories]);
-
-  const handleArrowScroll = (direction) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const scrollAmount = direction === 'left' ? -280 : 280;
-    track.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-  };
-
   return (
-    <section className="category-section" style={{ padding: '16px 0 20px' }}>
-      <div className="category-container" style={{ maxWidth: '1250px', margin: '0 auto', padding: '0 15px' }}>
-        {/* Section Header with Title & View All */}
-        <div className="featured-cat-header">
-          <h2 className="featured-cat-title">
-            {lang === 'ar' ? 'التصنيفات المميزة' : 'Featured Categories'}
-          </h2>
-          <Link href="/products" className="featured-cat-view-all">
-            {lang === 'ar' ? 'عرض الكل' : 'View All'}{' '}
-            <i
-              className={`fa-solid ${lang === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right'}`}
-              style={{ fontSize: '11px', marginInlineStart: '4px' }}
-            ></i>
-          </Link>
-        </div>
-
-        {/* Categories Single-Line Auto-Scroll Container */}
-        <div className="featured-cat-slider-container">
-          {/* Desktop Navigation Arrows */}
-          <button
-            type="button"
-            className="cat-slider-arrow cat-slider-arrow-prev pc-only"
-            onClick={() => handleArrowScroll('left')}
-            aria-label="Previous Categories"
-          >
-            <i className="fa-solid fa-chevron-left"></i>
-          </button>
-          <button
-            type="button"
-            className="cat-slider-arrow cat-slider-arrow-next pc-only"
-            onClick={() => handleArrowScroll('right')}
-            aria-label="Next Categories"
-          >
-            <i className="fa-solid fa-chevron-right"></i>
-          </button>
-
-          <div className="featured-cat-scroll-track" ref={trackRef}>
-            {/* Primary category list */}
-            {displayCategories.map((cat) => {
-              const categoryLabel = lang === 'ar' ? (cat.name_ar || cat.name) : (cat.name || cat.name_ar);
-              return (
-                <Link
-                  key={`cat-${cat.id}`}
-                  href={`/products?category=${cat.slug}`}
-                  className="featured-cat-item-link"
-                >
-                  <div className="featured-cat-square-box">
-                    <i className={`fa-solid ${cat.icon || 'fa-box'}`}></i>
-                  </div>
-                  <span className="featured-cat-label-text">{categoryLabel}</span>
-                </Link>
-              );
-            })}
-
-            {/* Seamless duplicate set for continuous infinite loop */}
-            {displayCategories.map((cat) => {
-              const categoryLabel = lang === 'ar' ? (cat.name_ar || cat.name) : (cat.name || cat.name_ar);
-              return (
-                <Link
-                  key={`cat-dup-${cat.id}`}
-                  href={`/products?category=${cat.slug}`}
-                  className="featured-cat-item-link featured-cat-item-duplicate"
-                  aria-hidden="true"
-                  tabIndex={-1}
-                >
-                  <div className="featured-cat-square-box">
-                    <i className={`fa-solid ${cat.icon || 'fa-box'}`}></i>
-                  </div>
-                  <span className="featured-cat-label-text">{categoryLabel}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
+    <section className="category-section" style={{ padding: '8px 0 4px' }}>
+      <div className="featured-cat-header">
+        <h2 className="featured-cat-title">
+          {lang === 'ar' ? 'التصنيفات المميزة' : 'Featured Categories'}
+        </h2>
+        <Link href="/products" className="featured-cat-view-all">
+          {lang === 'ar' ? 'عرض الكل' : 'View All'}{' '}
+          <i
+            className={`fa-solid ${lang === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right'}`}
+            style={{ fontSize: '11px', marginInlineStart: '4px' }}
+          ></i>
+        </Link>
       </div>
+
+      <div className="home-cat-grid">
+        {displayCategories.map((cat) => {
+          const categoryLabel = lang === 'ar' ? (cat.name_ar || cat.name) : (cat.name || cat.name_ar);
+          return (
+            <Link
+              key={`cat-${cat.id}`}
+              href={`/products?category=${cat.slug}`}
+              className="home-cat-tile"
+            >
+              <span className="home-cat-tile-photo">
+                {cat.image ? (
+                  <img src={cat.image} alt={categoryLabel} loading="lazy" />
+                ) : (
+                  <i className={`fa-solid ${cat.icon || 'fa-box'}`}></i>
+                )}
+              </span>
+              <span className="home-cat-tile-name">{categoryLabel}</span>
+            </Link>
+          );
+        })}
+      </div>
+
+      <style jsx>{`
+        .home-cat-grid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 12px;
+        }
+        @media (min-width: 640px) {
+          .home-cat-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        }
+        @media (min-width: 1024px) {
+          .home-cat-grid { grid-template-columns: repeat(5, 1fr); gap: 16px; }
+        }
+        .home-cat-tile {
+          display: flex;
+          flex-direction: column;
+          background: var(--card-bg);
+          border: 1px solid var(--border-color);
+          border-radius: 18px;
+          overflow: hidden;
+          text-decoration: none;
+        }
+        .home-cat-tile-photo {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          aspect-ratio: 1 / 0.82;
+          background: var(--bg-color);
+          overflow: hidden;
+        }
+        .home-cat-tile-photo img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+        }
+        .home-cat-tile-photo i {
+          font-size: 44px;
+          color: var(--text-muted);
+        }
+        .home-cat-tile-name {
+          padding: 10px 8px 12px;
+          text-align: center;
+          font-size: 14.5px;
+          font-weight: 700;
+          color: var(--text-color);
+          line-height: 1.3;
+        }
+      `}</style>
     </section>
   );
 }
