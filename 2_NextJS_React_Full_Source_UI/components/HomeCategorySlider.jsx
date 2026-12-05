@@ -112,7 +112,7 @@ export default function HomeCategorySlider({ categories = [] }) {
         }
         .home-cat-tile {
           flex: 0 0 auto;
-          width: 122px;
+          width: 118px;
           display: flex;
           flex-direction: column;
           background: var(--card-bg);
@@ -125,7 +125,7 @@ export default function HomeCategorySlider({ categories = [] }) {
           display: flex;
           align-items: center;
           justify-content: center;
-          aspect-ratio: 1 / 0.62;
+          aspect-ratio: 1 / 0.55;
           background: var(--bg-color);
           overflow: hidden;
         }
