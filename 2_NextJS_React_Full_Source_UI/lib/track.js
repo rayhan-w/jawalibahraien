@@ -1,11 +1,8 @@
-const FB_EVENT_MAP = {
-  view_item: 'ViewContent',
-  add_to_cart: 'AddToCart',
-  view_cart: 'ViewCart',
-  begin_checkout: 'InitiateCheckout',
-  purchase: 'Purchase',
-  view_item_list: 'ViewContent',
-};
+// NOTE: no direct fbq()/gtag() bridges here on purpose. GTM is the ONLY
+// pipeline: if the container loads the Meta pixel base code, window.fbq
+// exists, and a direct fbq('track', ...) from here would fire every
+// event a SECOND time next to the GTM tag (duplicate ViewContent etc.
+// in Events Manager). Everything goes to the dataLayer, once.
 
 // Normalise any product / cart-line shape into the GA4 item schema used
 // by the reference Shopify data-layer code (item_id, item_name,
@@ -25,8 +22,7 @@ export function toTrackItem(p = {}) {
 // dataLayer in the full reference schema: a GA4 `ecommerce` block
 // (value + currency + normalised items) plus a Meta-style `facebook`
 // block (content_ids / contents / num_items) so GTM tags for GA4, Meta,
-// TikTok and Google Ads can all read the same push. gtag/fbq direct
-// bridges stay for setups that load those libraries outside GTM.
+// TikTok and Google Ads can all read the same push.
 export function trackEvent(name, payload = {}) {
   try {
     if (typeof window === 'undefined') return;
@@ -63,20 +59,6 @@ export function trackEvent(name, payload = {}) {
 
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push(push);
-
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', name, ecommerce);
-    }
-
-    const mapped = FB_EVENT_MAP[name];
-    if (mapped && typeof window.fbq === 'function') {
-      window.fbq('track', mapped, {
-        value: ecommerce.value,
-        currency: ecommerce.currency,
-        contents: items.map((i) => ({ id: i.item_id, quantity: i.quantity || 1 })),
-        content_type: 'product',
-      });
-    }
   } catch (err) {
     // Tracking must never break the storefront.
   }
