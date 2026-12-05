@@ -47,6 +47,7 @@ export async function GET() {
       { table: 'orders', column: 'customer_id', ddl: 'ALTER TABLE orders ADD COLUMN customer_id BIGINT NULL' },
       { table: 'products', column: 'features_ar', ddl: 'ALTER TABLE products ADD COLUMN features_ar TEXT NULL' },
       { table: 'products', column: 'short_description_ar', ddl: 'ALTER TABLE products ADD COLUMN short_description_ar TEXT NULL' },
+      { table: 'categories', column: 'image', ddl: 'ALTER TABLE categories ADD COLUMN image LONGTEXT NULL' },
     ];
     const migrationsApplied = [];
     for (const m of migrations) {

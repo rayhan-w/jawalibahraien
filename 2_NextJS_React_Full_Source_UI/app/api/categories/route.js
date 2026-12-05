@@ -36,13 +36,14 @@ export async function POST(req) {
       slug: body.slug || body.name.toLowerCase().replace(/\s+/g, '-'),
       icon: body.icon || 'fa-tag',
       sort_order: body.sort_order || mock.categories.length + 1,
+      image: body.image || null,
     };
 
     if (db.hasDb) {
       try {
         await db.queryStrict(
-          'INSERT INTO categories (id, name, name_ar, slug, icon, sort_order) VALUES (?, ?, ?, ?, ?, ?)',
-          [newCat.id, newCat.name, newCat.name_ar, newCat.slug, newCat.icon, newCat.sort_order]
+          'INSERT INTO categories (id, name, name_ar, slug, icon, sort_order, image) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          [newCat.id, newCat.name, newCat.name_ar, newCat.slug, newCat.icon, newCat.sort_order, newCat.image]
         );
       } catch (err) {
         return NextResponse.json({ success: false, message: err.message }, { status: 500 });

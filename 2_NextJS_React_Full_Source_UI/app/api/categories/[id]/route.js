@@ -3,7 +3,7 @@ import { requireAdmin } from '@/lib/auth';
 import db from '@/lib/db';
 import { mapCategoryRow } from '@/lib/rows';
 
-const UPDATABLE = ['name', 'name_ar', 'slug', 'icon', 'sort_order'];
+const UPDATABLE = ['name', 'name_ar', 'slug', 'icon', 'sort_order', 'image'];
 
 export async function PUT(req, { params }) {
   const denied = requireAdmin(req);

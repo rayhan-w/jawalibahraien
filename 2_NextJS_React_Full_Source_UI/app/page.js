@@ -97,10 +97,20 @@ async function getTopSellingProducts() {
 
 async function getCategories() {
   try {
-    const [categories] = await pool.query('SELECT id, name, name_ar, slug, icon, sort_order FROM categories ORDER BY sort_order ASC, id ASC');
-    // Tile photo: the newest product photo in the category (client wants
-    // real product pictures on the category tiles, Morslon-style, not
-    // icons). Data-URI images are served through the image route.
+    let categories = [];
+    try {
+      const [rows] = await pool.query('SELECT id, name, name_ar, slug, icon, sort_order, image FROM categories ORDER BY sort_order ASC, id ASC');
+      categories = rows;
+    } catch {
+      // categories.image column may not exist yet (setup migration
+      // pending) — fall back to the column list without it.
+      const [rows] = await pool.query('SELECT id, name, name_ar, slug, icon, sort_order FROM categories ORDER BY sort_order ASC, id ASC');
+      categories = rows;
+    }
+    // Tile photo priority: (1) the category's OWN image uploaded in
+    // Admin → Categories; (2) the newest product photo in the category
+    // (client wants real product pictures on the tiles, not icons);
+    // (3) the category icon. Data-URI images go through image routes.
     try {
       const [imgs] = await pool.query(
         `SELECT p.category_id, p.id, p.image FROM products p
@@ -119,7 +129,12 @@ async function getCategories() {
           );
         }
       }
-      for (const c of categories || []) c.image = byCat.get(String(c.id)) || '';
+      for (const c of categories || []) {
+        const own = c.image ? String(c.image) : '';
+        if (own.startsWith('data:')) c.image = `/api/categories/${c.id}/image`;
+        else if (own) c.image = own;
+        else c.image = byCat.get(String(c.id)) || '';
+      }
     } catch {}
     return categories || [];
   } catch (e) {

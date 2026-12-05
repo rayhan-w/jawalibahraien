@@ -13,7 +13,7 @@ export default function AdminCategoriesPage() {
   // Category Modal State
   const [isCatModalOpen, setIsCatModalOpen] = useState(false);
   const [editCategory, setEditCategory] = useState(null);
-  const [catForm, setCatForm] = useState({ name: '', slug: '', icon: 'fa-box' });
+  const [catForm, setCatForm] = useState({ name: '', slug: '', icon: 'fa-box', image: '' });
 
   // Subcategory Modal State
   const [isSubModalOpen, setIsSubModalOpen] = useState(false);
@@ -55,14 +55,22 @@ export default function AdminCategoriesPage() {
   // Category Actions
   const openAddCategory = () => {
     setEditCategory(null);
-    setCatForm({ name: '', slug: '', icon: 'fa-box' });
+    setCatForm({ name: '', slug: '', icon: 'fa-box', image: '' });
     setIsCatModalOpen(true);
   };
 
   const openEditCategory = (c) => {
     setEditCategory(c);
-    setCatForm({ name: c.name, slug: c.slug, icon: c.icon || 'fa-box' });
+    setCatForm({ name: c.name, slug: c.slug, icon: c.icon || 'fa-box', image: c.image || '' });
     setIsCatModalOpen(true);
+  };
+
+  const handleCategoryImage = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setCatForm((prev) => ({ ...prev, image: String(reader.result || '') }));
+    reader.readAsDataURL(file);
   };
 
   const handleSaveCategory = async (e) => {
@@ -813,6 +821,34 @@ export default function AdminCategoriesPage() {
                   onChange={(e) => setCatForm({ ...catForm, icon: e.target.value })}
                   style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px' }}
                 />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>Category Image (homepage tile)</label>
+                {catForm.image ? (
+                  <div style={{ marginBottom: '8px' }}>
+                    <img
+                      src={catForm.image}
+                      alt="Category"
+                      style={{ width: '128px', height: '85px', objectFit: 'cover', borderRadius: '10px', border: '1px solid #E2E8F0', display: 'block' }}
+                    />
+                  </div>
+                ) : null}
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                  <input type="file" accept="image/*" onChange={handleCategoryImage} style={{ fontSize: '13px' }} />
+                  {catForm.image ? (
+                    <button
+                      type="button"
+                      onClick={() => setCatForm({ ...catForm, image: '' })}
+                      style={{ padding: '6px 12px', borderRadius: '8px', background: '#FEE2E2', color: '#B91C1C', border: 'none', fontWeight: '600', fontSize: '12px', cursor: 'pointer' }}
+                    >
+                      Remove
+                    </button>
+                  ) : null}
+                </div>
+                <p style={{ fontSize: '12px', color: '#64748B', margin: '6px 0 0' }}>
+                  Shown on the homepage category tile. Leave empty to use the newest product photo automatically.
+                </p>
               </div>
 
               <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
