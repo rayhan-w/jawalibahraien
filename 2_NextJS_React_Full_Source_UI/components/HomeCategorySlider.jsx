@@ -7,8 +7,11 @@ import { useCart } from '@/context/CartContext';
 // Homepage categories — an auto-sliding row EXACTLY like the brand
 // marquee (client's final word, 5 Dec late): the brand strip is
 // "perfect", categories should slide side-to-side the same way, only
-// a little BIGGER than the brand tiles (136px vs 112px), and with a
-// real product photo from the category instead of an icon. Categories
+// a little BIGGER than the brand tiles — "halka ektu", just a touch:
+// 122px vs the brands' 112px, with a short photo band so the whole
+// tile stays close to a brand card's height. (A first pass at 136px
+// with a tall photo read as much bigger — the client pushed back.)
+// Real product photo from the category instead of an icon. Categories
 // with no product photo — or a photo that fails to load — fall back
 // to their icon.
 export default function HomeCategorySlider({ categories = [] }) {
@@ -109,7 +112,7 @@ export default function HomeCategorySlider({ categories = [] }) {
         }
         .home-cat-tile {
           flex: 0 0 auto;
-          width: 136px;
+          width: 122px;
           display: flex;
           flex-direction: column;
           background: var(--card-bg);
@@ -122,7 +125,7 @@ export default function HomeCategorySlider({ categories = [] }) {
           display: flex;
           align-items: center;
           justify-content: center;
-          aspect-ratio: 1 / 0.78;
+          aspect-ratio: 1 / 0.62;
           background: var(--bg-color);
           overflow: hidden;
         }
@@ -133,13 +136,13 @@ export default function HomeCategorySlider({ categories = [] }) {
           display: block;
         }
         .home-cat-tile-photo i {
-          font-size: 34px;
+          font-size: 28px;
           color: var(--text-muted);
         }
         .home-cat-tile-name {
-          padding: 7px 4px 9px;
+          padding: 6px 4px 8px;
           text-align: center;
-          font-size: 12.5px;
+          font-size: 12px;
           font-weight: 700;
           color: var(--text-color);
           line-height: 1.3;
