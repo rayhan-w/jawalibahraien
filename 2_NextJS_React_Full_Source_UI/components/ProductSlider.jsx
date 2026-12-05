@@ -1,13 +1,47 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import ProductCard from './ProductCard';
 
 // Morslon-style product slider: the Featured / Top sections are a
 // swipeable horizontal carousel (arrows on desktop, finger-swipe on
 // mobile) instead of a static grid — same pattern their site uses.
+// Like Morslon's slick sliders it also AUTOPLAYS: it advances one
+// card every few seconds, loops back to the start at the end, and
+// pauses for a while whenever the visitor touches/swipes it.
 export default function ProductSlider({ products = [] }) {
   const trackRef = useRef(null);
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    let pausedUntil = 0;
+    const pause = () => {
+      pausedUntil = Date.now() + 6000;
+    };
+    el.addEventListener('pointerdown', pause);
+    el.addEventListener('wheel', pause, { passive: true });
+    el.addEventListener('touchstart', pause, { passive: true });
+    const id = setInterval(() => {
+      if (Date.now() < pausedUntil || document.hidden) return;
+      if (el.scrollWidth <= el.clientWidth) return;
+      const rtl = document.documentElement.dir === 'rtl';
+      const before = el.scrollLeft;
+      el.scrollBy({ left: 244 * (rtl ? -1 : 1), behavior: 'smooth' });
+      // Reached the end (position did not move) — loop to the start.
+      setTimeout(() => {
+        if (Math.abs(el.scrollLeft - before) < 2) {
+          el.scrollTo({ left: 0, behavior: 'smooth' });
+        }
+      }, 650);
+    }, 3500);
+    return () => {
+      clearInterval(id);
+      el.removeEventListener('pointerdown', pause);
+      el.removeEventListener('wheel', pause);
+      el.removeEventListener('touchstart', pause);
+    };
+  }, []);
 
   const scroll = (dir) => {
     const el = trackRef.current;
