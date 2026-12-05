@@ -49,6 +49,18 @@ export default function HomeProductFeed({ excludeIds = [] }) {
     } finally {
       loadingRef.current = false;
       setLoading(false);
+      // Stall-proofing: batches whose items are all excluded (already
+      // shown above) add nothing visible, so the sentinel stays in the
+      // trigger zone and IntersectionObserver never fires again. While
+      // the sentinel is still within range, keep loading the next batch.
+      if (!doneRef.current) {
+        requestAnimationFrame(() => {
+          const el = sentinelRef.current;
+          if (el && el.getBoundingClientRect().top < window.innerHeight + 700) {
+            loadMore();
+          }
+        });
+      }
     }
   }, []);
 
