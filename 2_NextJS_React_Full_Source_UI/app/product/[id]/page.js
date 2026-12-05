@@ -51,10 +51,10 @@ export async function generateMetadata({ params }) {
       canonical: `${SITE_URL}/product/${product.id}`,
     },
     openGraph: {
-      title: `${product.title} | Jawaly Telecom`,
+      title: `${product.title} | Jawaly Bahrain`,
       description: desc,
       url: `${SITE_URL}/product/${product.id}`,
-      siteName: 'Jawaly Telecom',
+      siteName: 'Jawaly Bahrain',
       images: [
         {
           url: img,
@@ -67,7 +67,7 @@ export async function generateMetadata({ params }) {
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${product.title} | Jawaly Telecom`,
+      title: `${product.title} | Jawaly Bahrain`,
       description: desc,
       images: [img],
     },
@@ -113,11 +113,11 @@ export default async function ProductDetailPage({ params }) {
     '@type': 'Product',
     name: product.title,
     image: [product.image?.startsWith('http') ? product.image : `${SITE_URL}${product.image || '/logo.PNG'}`],
-    description: product.description || product.short_description || `${product.title} from Jawaly Telecom`,
+    description: product.description || product.short_description || `${product.title} from Jawaly Bahrain`,
     sku: product.sku || `JWL-${product.id}`,
     brand: {
       '@type': 'Brand',
-      name: product.brand || 'Jawaly Telecom',
+      name: product.brand || 'Jawaly Bahrain',
     },
     offers: {
       '@type': 'Offer',
@@ -129,7 +129,7 @@ export default async function ProductDetailPage({ params }) {
       itemCondition: String(product.condition).toLowerCase() === 'old' ? 'https://schema.org/UsedCondition' : 'https://schema.org/NewCondition',
       seller: {
         '@type': 'Organization',
-        name: 'Jawaly Telecom',
+        name: 'Jawaly Bahrain',
       },
     },
     aggregateRating: {

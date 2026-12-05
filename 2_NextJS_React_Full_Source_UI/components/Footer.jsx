@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
 
-export default function Footer({ storeName = 'Jawaly Telecom' }) {
+export default function Footer({ storeName = 'Jawaly Bahrain' }) {
   const pathname = usePathname();
   const { lang, t, formatNumber } = useCart();
 

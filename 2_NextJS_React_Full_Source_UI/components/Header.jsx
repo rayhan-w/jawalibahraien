@@ -7,7 +7,7 @@ import { useCart } from '@/context/CartContext';
 import LiveSearchModal from './LiveSearchModal';
 import AnnouncementBar from './AnnouncementBar';
 
-export default function Header({ storeName = 'Jawaly Telecom' }) {
+export default function Header({ storeName = 'Jawaly Bahrain' }) {
   const pathname = usePathname();
   const { totalItems, toggleTheme, theme, setIsSidebarOpen, wishlist = [], setIsWishlistOpen, lang, toggleLanguage, t, formatNumber } = useCart();
   const [isSearchOpen, setIsSearchOpen] = useState(false);

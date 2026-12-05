@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 export default function AdminSettingsPage() {
   const [form, setForm] = useState({
-    store_name: 'Jawaly Telecom',
+    store_name: 'Jawaly Bahrain',
     store_logo: '/logo.PNG',
     store_phone: '01339893391',
     store_email: 'support@jawalitelecom.com',

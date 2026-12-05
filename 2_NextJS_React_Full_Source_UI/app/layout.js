@@ -14,13 +14,13 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://jawalibahrain.com'
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Jawaly Telecom Bahrain | Official Smartphones, Gadgets & Tech Accessories',
-    template: '%s | Jawaly Telecom Bahrain',
+    default: 'Jawaly Bahrain | Official Smartphones, Gadgets & Tech Accessories',
+    template: '%s | Jawaly Bahrain',
   },
   description:
     'Buy 100% genuine smartphones, wireless earbuds, smartwatches, fast chargers, power banks, and accessories with official warranty and express delivery across Bahrain & GCC.',
   keywords: [
-    'Jawaly Telecom Bahrain',
+    'Jawaly Bahrain',
     'جوالي تليكوم البحرين',
     'Smartphones Bahrain',
     'Buy iPhone Bahrain',
@@ -30,9 +30,9 @@ export const metadata = {
     'Earbuds Manama',
     'Fast Cash on Delivery Bahrain',
   ],
-  authors: [{ name: 'Jawaly Telecom' }],
-  creator: 'Jawaly Telecom',
-  publisher: 'Jawaly Telecom',
+  authors: [{ name: 'Jawaly Bahrain' }],
+  creator: 'Jawaly Bahrain',
+  publisher: 'Jawaly Bahrain',
   formatDetection: {
     email: false,
     address: false,
@@ -53,17 +53,17 @@ export const metadata = {
     },
   },
   openGraph: {
-    title: 'Jawaly Telecom Bahrain | Smartphones & Premium Gadgets',
+    title: 'Jawaly Bahrain | Smartphones & Premium Gadgets',
     description:
       'Shop 100% genuine smartphones, audio gear, smartwatches, and tech accessories with fast express delivery in Bahrain.',
     url: SITE_URL,
-    siteName: 'Jawaly Telecom Bahrain',
+    siteName: 'Jawaly Bahrain',
     images: [
       {
         url: `${SITE_URL}/logo.PNG`,
         width: 800,
         height: 600,
-        alt: 'Jawaly Telecom Official Store',
+        alt: 'Jawaly Bahrain Official Store',
       },
     ],
     locale: 'en_US',
@@ -90,7 +90,7 @@ async function getDomainVerification() {
 
 export default async function RootLayout({ children }) {
   const fbDomainVerification = await getDomainVerification();
-  const storeName = 'Jawaly Telecom';
+  const storeName = 'Jawaly Bahrain';
 
   return (
     <html lang="en">
