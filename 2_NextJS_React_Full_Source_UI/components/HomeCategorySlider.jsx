@@ -1,15 +1,17 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 
-// Homepage categories — Morslon-style BIG photo tiles (client request):
-// a grid of large square cards filled with a real product photo from
-// the category and the category name under it. No small icons: until a
-// category has any product photo, a large icon is the fallback.
+// Homepage categories — compact photo tiles (client clarified twice:
+// the tiles must stay SMALL like the brand tiles, not big Morslon
+// squares; but with a real product photo from the category instead of
+// a tiny icon). Categories with no product photo — or a photo that
+// fails to load — fall back to their icon.
 export default function HomeCategorySlider({ categories = [] }) {
   const { lang = 'en' } = useCart();
+  const [failedImgs, setFailedImgs] = useState(() => new Set());
 
   const defaultCats = [
     { id: 1, name: 'Smartphones', name_ar: 'الهواتف الذكية', slug: 'phone', icon: 'fa-mobile-screen-button' },
@@ -52,8 +54,19 @@ export default function HomeCategorySlider({ categories = [] }) {
               className="home-cat-tile"
             >
               <span className="home-cat-tile-photo">
-                {cat.image ? (
-                  <img src={cat.image} alt={categoryLabel} loading="lazy" />
+                {cat.image && !failedImgs.has(cat.id) ? (
+                  <img
+                    src={cat.image}
+                    alt={categoryLabel}
+                    loading="lazy"
+                    onError={() =>
+                      setFailedImgs((prev) => {
+                        const next = new Set(prev);
+                        next.add(cat.id);
+                        return next;
+                      })
+                    }
+                  />
                 ) : (
                   <i className={`fa-solid ${cat.icon || 'fa-box'}`}></i>
                 )}
@@ -67,21 +80,21 @@ export default function HomeCategorySlider({ categories = [] }) {
       <style jsx>{`
         .home-cat-grid {
           display: grid;
-          grid-template-columns: repeat(2, 1fr);
-          gap: 12px;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 10px;
         }
         @media (min-width: 640px) {
-          .home-cat-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+          .home-cat-grid { grid-template-columns: repeat(6, 1fr); gap: 12px; }
         }
         @media (min-width: 1024px) {
-          .home-cat-grid { grid-template-columns: repeat(5, 1fr); gap: 16px; }
+          .home-cat-grid { grid-template-columns: repeat(8, 1fr); gap: 12px; }
         }
         .home-cat-tile {
           display: flex;
           flex-direction: column;
           background: var(--card-bg);
           border: 1px solid var(--border-color);
-          border-radius: 18px;
+          border-radius: 14px;
           overflow: hidden;
           text-decoration: none;
         }
@@ -89,7 +102,7 @@ export default function HomeCategorySlider({ categories = [] }) {
           display: flex;
           align-items: center;
           justify-content: center;
-          aspect-ratio: 1 / 0.82;
+          aspect-ratio: 1 / 1;
           background: var(--bg-color);
           overflow: hidden;
         }
@@ -100,13 +113,13 @@ export default function HomeCategorySlider({ categories = [] }) {
           display: block;
         }
         .home-cat-tile-photo i {
-          font-size: 44px;
+          font-size: 30px;
           color: var(--text-muted);
         }
         .home-cat-tile-name {
-          padding: 10px 8px 12px;
+          padding: 7px 4px 9px;
           text-align: center;
-          font-size: 14.5px;
+          font-size: 12px;
           font-weight: 700;
           color: var(--text-color);
           line-height: 1.3;
