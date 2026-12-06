@@ -42,6 +42,7 @@ export default function CheckoutPage() {
       .then((res) => res.json())
       .then((json) => {
         if (json.data) {
+          setCustomer(json.data);
           setFormData((prev) => ({
             ...prev,
             name: prev.name || json.data.name || '',
@@ -61,6 +62,15 @@ export default function CheckoutPage() {
 
   const [submitting, setSubmitting] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(null);
+
+  // Guest sign-up prompt (client request, 6 Dec): at checkout, ASK the
+  // customer "want to save your information? then sign up". Ticking the
+  // box + a password creates the account together with the order, so the
+  // next checkout is prefilled. Logged-in customers never see the box.
+  const [customer, setCustomer] = useState(null);
+  const [createAccount, setCreateAccount] = useState(false);
+  const [accountPassword, setAccountPassword] = useState('');
+  const [accountCreated, setAccountCreated] = useState(false);
 
   // Review states post-checkout
   const [reviewRating, setReviewRating] = useState(5);
@@ -204,6 +214,11 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (!customer && createAccount && accountPassword.length < 6) {
+      alert(lang === 'ar' ? 'يرجى اختيار كلمة مرور من 6 أحرف على الأقل لحسابك الجديد.' : 'Please choose a password of at least 6 characters for your new account.');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const payload = {
@@ -260,6 +275,26 @@ export default function CheckoutPage() {
 
       const json = await res.json();
       if (json.success) {
+        // Guest asked to save their information: create their account
+        // with the checkout details. A failure here (e.g. the phone is
+        // already registered) must never affect the placed order.
+        if (!customer && createAccount && accountPassword.length >= 6) {
+          try {
+            const reg = await fetch('/api/auth/register', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                name: formData.name,
+                phone: formData.phone,
+                password: accountPassword,
+                address: payload.address,
+                area: formData.city,
+              }),
+            });
+            const regJson = await reg.json();
+            if (regJson.success) setAccountCreated(true);
+          } catch {}
+        }
         setOrderSuccess({
           orderNumber: json.orderNumber,
           phone: formData.phone,
@@ -380,6 +415,14 @@ export default function CheckoutPage() {
           <p style={{ fontSize: '14px', color: 'var(--text-muted)', maxWidth: '420px', margin: '0 auto 25px auto', lineHeight: '1.6' }}>
             {t('thank_you')}
           </p>
+
+          {accountCreated && (
+            <p style={{ fontSize: '13.5px', fontWeight: '700', color: '#16A34A', maxWidth: '420px', margin: '-12px auto 25px auto', lineHeight: '1.6' }}>
+              {lang === 'ar'
+                ? 'تم إنشاء حسابك بنجاح — في المرة القادمة ستُعبَّأ معلوماتك تلقائياً.'
+                : 'Your account has been created — next time your details will be filled in automatically.'}
+            </p>
+          )}
 
           <div
             style={{
@@ -552,6 +595,60 @@ export default function CheckoutPage() {
             <h2 style={{ fontSize: '18px', fontWeight: '800', margin: '0 0 18px 0', color: 'var(--text-color)' }}>
               1. {t('customer_info')}
             </h2>
+
+            {!customer && (
+              <div
+                style={{
+                  background: 'rgba(255,102,0,0.07)',
+                  border: '1px solid rgba(255,102,0,0.35)',
+                  borderRadius: '12px',
+                  padding: '14px 16px',
+                  marginBottom: '18px',
+                }}
+              >
+                <div style={{ fontSize: '14.5px', fontWeight: '800', color: 'var(--text-color)', marginBottom: '4px' }}>
+                  {lang === 'ar'
+                    ? 'هل تريد حفظ معلوماتك لتسريع الشراء في المرة القادمة؟'
+                    : 'Want to save your information for faster checkout next time?'}
+                </div>
+                <div style={{ fontSize: '12.5px', color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: '10px' }}>
+                  {lang === 'ar'
+                    ? 'أنشئ حساباً مجانياً بنفس المعلومات التالية — وسيتم تعبئتها تلقائياً عند شرائك القادم.'
+                    : 'Create a free account with the details below — next time they will be filled in automatically.'}{' '}
+                  <Link href="/login" style={{ color: '#FF6600', fontWeight: '700', textDecoration: 'none' }}>
+                    {lang === 'ar' ? 'لديك حساب؟ سجل الدخول' : 'Already have an account? Log in'}
+                  </Link>
+                </div>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13.5px', fontWeight: '700', color: 'var(--text-color)' }}>
+                  <input
+                    type="checkbox"
+                    checked={createAccount}
+                    onChange={(e) => setCreateAccount(e.target.checked)}
+                    style={{ width: '16px', height: '16px', accentColor: '#FF6600', cursor: 'pointer' }}
+                  />
+                  {lang === 'ar' ? 'نعم، أنشئ حسابي بهذه المعلومات' : 'Yes, create my account with these details'}
+                </label>
+                {createAccount && (
+                  <input
+                    type="password"
+                    value={accountPassword}
+                    onChange={(e) => setAccountPassword(e.target.value)}
+                    placeholder={lang === 'ar' ? 'اختر كلمة مرور (6 أحرف على الأقل)' : 'Choose a password (min. 6 characters)'}
+                    autoComplete="new-password"
+                    style={{
+                      width: '100%',
+                      marginTop: '10px',
+                      padding: '11px 14px',
+                      borderRadius: '10px',
+                      border: '1px solid var(--border-color)',
+                      background: 'var(--card-bg)',
+                      color: 'var(--text-color)',
+                      fontSize: '14px',
+                    }}
+                  />
+                )}
+              </div>
+            )}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
