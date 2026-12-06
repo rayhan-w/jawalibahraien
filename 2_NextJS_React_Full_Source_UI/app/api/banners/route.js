@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import db from '@/lib/db';
+import { shrinkDataUri, shrinkGallery } from '@/lib/serveImage';
 import { mapBannerRow } from '@/lib/rows';
 
 export async function GET() {
@@ -25,6 +26,7 @@ export async function POST(req) {
   if (denied) return denied;
   try {
     const body = await req.json();
+    body.image = await shrinkDataUri(body.image);
     const mock = db.getMockDb();
     const newBanner = {
       id: Date.now(),

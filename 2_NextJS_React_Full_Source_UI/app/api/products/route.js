@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdmin, getAdminFromRequest } from '@/lib/auth';
 import { logActivity } from '@/lib/activity';
 import db from '@/lib/db';
+import { shrinkDataUri, shrinkGallery } from '@/lib/serveImage';
 import { mapProductRow, pickProductFields, round3 } from '@/lib/rows';
 
 // Product list source: the real MySQL DB when configured (db.hasDb), the
@@ -177,6 +178,8 @@ export async function POST(req) {
   if (denied) return denied;
   try {
     const body = await req.json();
+    body.image = await shrinkDataUri(body.image);
+    if (body.gallery_images !== undefined) body.gallery_images = await shrinkGallery(body.gallery_images);
     const mock = db.getMockDb();
     const newProduct = {
       id: body.id || Date.now(),

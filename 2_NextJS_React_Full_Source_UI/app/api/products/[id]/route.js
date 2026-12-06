@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdmin, requireSuperadmin, getAdminFromRequest } from '@/lib/auth';
 import { logActivity } from '@/lib/activity';
 import db from '@/lib/db';
+import { shrinkDataUri, shrinkGallery } from '@/lib/serveImage';
 import { mapProductRow, pickProductFields, round3 } from '@/lib/rows';
 
 async function findDbProduct(id) {
@@ -40,6 +41,8 @@ export async function PUT(req, { params }) {
   try {
     const { id } = await params;
     const body = await req.json();
+    body.image = await shrinkDataUri(body.image);
+    if (body.gallery_images !== undefined) body.gallery_images = await shrinkGallery(body.gallery_images);
 
     if (db.hasDb) {
       let existing;

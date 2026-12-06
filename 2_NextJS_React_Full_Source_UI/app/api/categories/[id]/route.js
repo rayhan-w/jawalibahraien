@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import db from '@/lib/db';
+import { shrinkDataUri, shrinkGallery } from '@/lib/serveImage';
 import { mapCategoryRow } from '@/lib/rows';
 
 const UPDATABLE = ['name', 'name_ar', 'slug', 'icon', 'sort_order', 'image'];
@@ -11,6 +12,7 @@ export async function PUT(req, { params }) {
   try {
     const { id } = await params;
     const body = await req.json();
+    body.image = await shrinkDataUri(body.image);
 
     if (db.hasDb) {
       let existing = null;
