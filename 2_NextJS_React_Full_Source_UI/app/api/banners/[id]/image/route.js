@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import db from '@/lib/db';
+import { imageResponse } from '@/lib/serveImage';
 
 // Serves a banner image stored as a data: URI in banners.image (uploaded via
 // Admin → Banners). The homepage query rewrites data: banner images to this
@@ -15,15 +16,7 @@ export async function GET(req, { params }) {
     if (!value.startsWith('data:')) {
       return NextResponse.redirect(value);
     }
-    const match = /^data:([^;]+);base64,(.+)$/s.exec(value);
-    if (!match) return new NextResponse('Bad image', { status: 400 });
-    const buffer = Buffer.from(match[2], 'base64');
-    return new NextResponse(buffer, {
-      headers: {
-        'Content-Type': match[1],
-        'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400',
-      },
-    });
+    return imageResponse(value);
   } catch (err) {
     return new NextResponse('Error', { status: 500 });
   }

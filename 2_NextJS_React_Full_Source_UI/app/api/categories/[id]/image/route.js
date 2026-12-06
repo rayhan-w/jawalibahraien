@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import db from '@/lib/db';
+import { imageResponse } from '@/lib/serveImage';
 
 // Serves a category image stored as a data: URI in categories.image
 // (uploaded via Admin → Categories). The homepage rewrites data:
@@ -16,15 +17,7 @@ export async function GET(req, { params }) {
       if (!/^https?:\/\//i.test(value)) return new NextResponse('Not found', { status: 404 });
       return NextResponse.redirect(value);
     }
-    const match = /^data:([^;]+);base64,(.+)$/s.exec(value);
-    if (!match) return new NextResponse('Bad image', { status: 400 });
-    const buffer = Buffer.from(match[2], 'base64');
-    return new NextResponse(buffer, {
-      headers: {
-        'Content-Type': match[1],
-        'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400',
-      },
-    });
+    return imageResponse(value);
   } catch (err) {
     return new NextResponse('Error', { status: 500 });
   }
