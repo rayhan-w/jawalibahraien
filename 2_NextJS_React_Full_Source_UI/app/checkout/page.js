@@ -19,7 +19,7 @@ export default function CheckoutPage() {
   });
 
   const [paymentMethods, setPaymentMethods] = useState([]);
-  const [selectedCountry, setSelectedCountry] = useState('Bahrain'); // 'Bahrain' or 'Bangladesh'
+  const selectedCountry = 'Bahrain'; // Bahrain only - the BD branch option was removed on the client's instruction (2026-12-06)
 
   const [formData, setFormData] = useState({
     name: '',
@@ -554,63 +554,6 @@ export default function CheckoutPage() {
             </h2>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              {/* Country Selection */}
-              <div>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '6px' }}>
-                  {t('select_country')} *
-                </label>
-                <div style={{ display: 'flex', gap: '10px' }}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedCountry('Bahrain');
-                      setFormData((prev) => ({
-                        ...prev,
-                        district: 'Capital Governorate (Manama)',
-                        city: 'Manama',
-                        deliveryZone: 'inside',
-                      }));
-                    }}
-                    style={{
-                      flex: 1,
-                      padding: '10px',
-                      borderRadius: '8px',
-                      border: selectedCountry === 'Bahrain' ? '2px solid #FF6600' : '1px solid var(--border-color)',
-                      background: selectedCountry === 'Bahrain' ? 'rgba(255,102,0,0.08)' : 'var(--search-bg)',
-                      color: selectedCountry === 'Bahrain' ? '#FF6600' : 'var(--text-color)',
-                      fontWeight: '700',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    🇧🇭 Bahrain (مملكة البحرين)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedCountry('Bangladesh');
-                      setFormData((prev) => ({
-                        ...prev,
-                        district: 'Dhaka',
-                        city: 'Dhaka City',
-                        deliveryZone: 'inside',
-                      }));
-                    }}
-                    style={{
-                      flex: 1,
-                      padding: '10px',
-                      borderRadius: '8px',
-                      border: selectedCountry === 'Bangladesh' ? '2px solid #FF6600' : '1px solid var(--border-color)',
-                      background: selectedCountry === 'Bangladesh' ? 'rgba(255,102,0,0.08)' : 'var(--search-bg)',
-                      color: selectedCountry === 'Bangladesh' ? '#FF6600' : 'var(--text-color)',
-                      fontWeight: '700',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    🇧🇩 Bangladesh Branch
-                  </button>
-                </div>
-              </div>
-
               <div>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '6px' }}>
                   {t('full_name')} *

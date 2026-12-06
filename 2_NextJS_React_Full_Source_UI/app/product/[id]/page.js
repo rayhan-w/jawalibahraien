@@ -40,8 +40,8 @@ export async function generateMetadata({ params }) {
     };
   }
 
-  const title = `${product.title} - Price in Bangladesh`;
-  const desc = product.short_description || product.description || `Buy ${product.title} at best price in BD with official warranty and fast cash on delivery.`;
+  const title = `${product.title} - Price in Bahrain`;
+  const desc = product.short_description || product.description || `Buy ${product.title} at best price in Bahrain with official warranty and fast cash on delivery.`;
   const img = product.image?.startsWith('http') ? product.image : `${SITE_URL}${product.image || '/logo.PNG'}`;
 
   return {
