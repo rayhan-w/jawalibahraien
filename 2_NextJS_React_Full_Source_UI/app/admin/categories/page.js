@@ -5,6 +5,19 @@ export const dynamic = 'force-dynamic';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 
+
+// Preset icons for the visual picker — the client should never have to
+// type a FontAwesome class name (he typed category names into the field).
+const CATEGORY_ICON_CHOICES = [
+  'fa-box', 'fa-mobile-screen-button', 'fa-headphones', 'fa-clock',
+  'fa-plug', 'fa-bolt', 'fa-battery-full', 'fa-glasses',
+  'fa-gamepad', 'fa-camera', 'fa-car', 'fa-shirt',
+  'fa-bag-shopping', 'fa-tv', 'fa-laptop', 'fa-keyboard',
+  'fa-computer-mouse', 'fa-memory', 'fa-sim-card', 'fa-wallet',
+  'fa-dumbbell', 'fa-heart-pulse', 'fa-house', 'fa-lightbulb',
+  'fa-gift', 'fa-tags', 'fa-shield-halved', 'fa-star',
+];
+
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
@@ -813,13 +826,34 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>FontAwesome Icon Class</label>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>Category Icon (tap to choose)</label>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '6px', marginBottom: '6px' }}>
+                  {CATEGORY_ICON_CHOICES.map((ic) => (
+                    <button
+                      key={ic}
+                      type="button"
+                      title={ic}
+                      onClick={() => setCatForm({ ...catForm, icon: ic })}
+                      style={{
+                        padding: '9px 0',
+                        borderRadius: '8px',
+                        border: catForm.icon === ic ? '2px solid #FF6600' : '1px solid #CBD5E1',
+                        background: catForm.icon === ic ? 'rgba(255,102,0,0.10)' : '#fff',
+                        color: catForm.icon === ic ? '#FF6600' : '#475569',
+                        cursor: 'pointer',
+                        fontSize: '16px',
+                      }}
+                    >
+                      <i className={`fa-solid ${ic}`}></i>
+                    </button>
+                  ))}
+                </div>
                 <input
                   type="text"
-                  placeholder="fa-mobile, fa-headphones, fa-box"
+                  placeholder="Selected icon (you can also type a custom one)"
                   value={catForm.icon}
                   onChange={(e) => setCatForm({ ...catForm, icon: e.target.value })}
-                  style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px' }}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #E2E8F0', fontSize: '12px', color: '#64748B' }}
                 />
               </div>
 
