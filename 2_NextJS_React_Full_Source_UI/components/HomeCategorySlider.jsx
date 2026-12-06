@@ -108,7 +108,7 @@ export default function HomeCategorySlider({ categories = [] }) {
         <h2 className="featured-cat-title">
           {lang === 'ar' ? 'التصنيفات المميزة' : 'Featured Categories'}
         </h2>
-        <Link href="/products" className="featured-cat-view-all">
+        <Link href="/categories" className="featured-cat-view-all">
           {lang === 'ar' ? 'عرض الكل' : 'View All'}{' '}
           <i
             className={`fa-solid ${lang === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right'}`}

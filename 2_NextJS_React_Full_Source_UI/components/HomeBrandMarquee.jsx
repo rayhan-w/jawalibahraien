@@ -15,6 +15,20 @@ export default function HomeBrandMarquee({ brands: initialBrands }) {
   // data (admin-managed brands + logos) — the homepage is ISR-cached, so
   // this guarantees the strip always matches Admin → Brands.
   const [brands, setBrands] = useState(initialBrands || []);
+  // Admin → Settings → "Show product counts on brand tiles" — the client
+  // wants the choice: a brand with no stock showing "0 products" looks bad,
+  // so he can switch counts off (default on).
+  const [showCounts, setShowCounts] = useState(true);
+  useEffect(() => {
+    fetch('/api/settings')
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.success && json.data && json.data.show_brand_counts !== undefined) {
+          setShowCounts(json.data.show_brand_counts !== 'false' && json.data.show_brand_counts !== '0');
+        }
+      })
+      .catch(() => {});
+  }, []);
   useEffect(() => {
     fetch('/api/brands')
       .then((res) => res.json())
@@ -62,9 +76,11 @@ export default function HomeBrandMarquee({ brands: initialBrands }) {
       <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-color)' }}>
         {isAr && b.name_ar ? b.name_ar : b.name}
       </span>
-      <span style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>
-        {b.count} {isAr ? 'منتجات' : 'products'}
-      </span>
+      {showCounts && (
+        <span style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>
+          {b.count} {isAr ? 'منتجات' : 'products'}
+        </span>
+      )}
     </Link>
   );
 

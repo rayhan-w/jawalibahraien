@@ -6,6 +6,18 @@ import Link from 'next/link';
 export default function BrandsPage() {
   const [brands, setBrands] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showCounts, setShowCounts] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/settings')
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.success && json.data && json.data.show_brand_counts !== undefined) {
+          setShowCounts(json.data.show_brand_counts !== 'false' && json.data.show_brand_counts !== '0');
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     fetch('/api/brands')
@@ -68,9 +80,11 @@ export default function BrandsPage() {
                 </div>
               )}
               <div style={{ fontSize: '16px', fontWeight: '700', color: '#0F172A' }}>{b.name}</div>
+              {showCounts && (
               <div style={{ fontSize: '12.5px', color: '#64748B' }}>
                 {b.count} {b.count === 1 ? 'product' : 'products'}
               </div>
+              )}
               <span style={{ fontSize: '12.5px', fontWeight: '700', color: '#FF6600' }}>
                 View products <i className="fa-solid fa-arrow-right" style={{ fontSize: '10px' }}></i>
               </span>

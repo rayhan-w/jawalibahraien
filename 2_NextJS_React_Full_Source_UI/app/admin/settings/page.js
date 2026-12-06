@@ -30,6 +30,7 @@ export default function AdminSettingsPage() {
     ga4_id: '',
     delivery_zones: '[{"name":"Manama","name_ar":"المنامة","charge":1.5},{"name":"Muharraq","name_ar":"المحرق","charge":2},{"name":"Riffa","name_ar":"الرفاع","charge":2},{"name":"Other Areas","name_ar":"مناطق أخرى","charge":2.5}]',
     announcement_enabled: 'false',
+    show_brand_counts: 'true',
     announcement_text: '',
     announcement_text_ar: '',
     tracking_gtm_id: '',
@@ -90,6 +91,7 @@ export default function AdminSettingsPage() {
             fb_test_event_code: json.data.fb_test_event_code || prev.fb_test_event_code,
             fb_test_mode_enabled: json.data.fb_test_mode_enabled !== undefined ? String(json.data.fb_test_mode_enabled) : prev.fb_test_mode_enabled,
             announcement_enabled: json.data.announcement_enabled !== undefined ? String(json.data.announcement_enabled) : prev.announcement_enabled,
+            show_brand_counts: json.data.show_brand_counts !== undefined ? String(json.data.show_brand_counts) : prev.show_brand_counts,
             tracking_browser_enabled: json.data.tracking_browser_enabled !== undefined ? String(json.data.tracking_browser_enabled) : prev.tracking_browser_enabled,
             tracking_server_enabled: json.data.tracking_server_enabled !== undefined ? String(json.data.tracking_server_enabled) : prev.tracking_server_enabled,
           }));
@@ -438,6 +440,10 @@ export default function AdminSettingsPage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '15px' }}>
             <input type="checkbox" id="announcement_enabled" name="announcement_enabled" checked={form.announcement_enabled === 'true' || form.announcement_enabled === '1' || form.announcement_enabled === true} onChange={handleChange} style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#FF6600' }} />
             <label htmlFor="announcement_enabled" style={{ fontSize: '13px', fontWeight: '700', color: '#334155', cursor: 'pointer' }}>Show announcement bar at the top of the store</label>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '12px' }}>
+            <input type="checkbox" id="show_brand_counts" name="show_brand_counts" checked={form.show_brand_counts === 'true' || form.show_brand_counts === '1' || form.show_brand_counts === true} onChange={handleChange} style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#FF6600' }} />
+            <label htmlFor="show_brand_counts" style={{ fontSize: '13px', fontWeight: '700', color: '#334155', cursor: 'pointer' }}>Show product counts on brand tiles (e.g. &quot;31 products&quot;) — turn off to hide &quot;0 products&quot; for brands with no stock</label>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
             <div>
