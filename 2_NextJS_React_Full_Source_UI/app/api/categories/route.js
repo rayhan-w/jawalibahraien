@@ -36,7 +36,7 @@ export async function POST(req) {
       slug: body.slug || body.name.toLowerCase().replace(/\s+/g, '-'),
       icon: body.icon || 'fa-tag',
       sort_order: body.sort_order || mock.categories.length + 1,
-      image: body.image || null,
+      image: typeof body.image === 'string' && body.image.startsWith('/api/categories/') ? null : body.image || null,
     };
 
     if (db.hasDb) {

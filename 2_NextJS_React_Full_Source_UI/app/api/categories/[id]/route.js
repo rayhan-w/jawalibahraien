@@ -23,6 +23,13 @@ export async function PUT(req, { params }) {
       if (!existing) {
         return NextResponse.json({ success: false, message: 'Category not found' }, { status: 404 });
       }
+      // Guard (the 2026-12-04 lesson from products): read paths rewrite a
+      // stored data-URI image to /api/categories/<id>/image?v=... — if the
+      // admin form sends that URL back on save, writing it would DESTROY
+      // the stored image bytes. Drop it and keep the existing column.
+      if (typeof body.image === 'string' && body.image.startsWith('/api/categories/')) {
+        delete body.image;
+      }
       const keys = UPDATABLE.filter((k) => body[k] !== undefined);
       if (keys.length > 0) {
         try {

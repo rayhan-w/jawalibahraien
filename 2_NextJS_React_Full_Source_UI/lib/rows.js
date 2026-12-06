@@ -120,6 +120,14 @@ export function mapCategoryRow(row) {
   const out = { ...row };
   if (out.id != null) out.id = Number(out.id);
   if (out.sort_order != null) out.sort_order = Number(out.sort_order);
+  // Same rule as products: never ship a stored data-URI image in API JSON
+  // (17 category photos made GET /api/categories ~39 MB / ~18 s — the shop
+  // page fetches it). The image route serves the bytes; ?v= cache-busts.
+  // Write paths guard against this URL being saved back (see categories
+  // PUT/POST), exactly like pickProductFields does for products.
+  if (typeof out.image === 'string' && out.image.startsWith('data:')) {
+    out.image = `/api/categories/${out.id}/image?v=${imgVersion(out.image)}`;
+  }
   return out;
 }
 
