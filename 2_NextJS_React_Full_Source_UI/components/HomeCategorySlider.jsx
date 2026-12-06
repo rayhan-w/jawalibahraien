@@ -61,7 +61,7 @@ export default function HomeCategorySlider({ categories = [] }) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            background: 'var(--bg-color)',
+            background: '#fff',
             overflow: 'hidden',
           }}
         >
@@ -77,7 +77,7 @@ export default function HomeCategorySlider({ categories = [] }) {
                   return next;
                 })
               }
-              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+              style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', background: '#fff' }}
             />
           ) : (
             <i className={`fa-solid ${cat.icon || 'fa-box'}`} style={{ fontSize: '26px', color: 'var(--text-muted)' }}></i>
