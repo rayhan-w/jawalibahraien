@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import db from '@/lib/db';
 import { shrinkDataUri, shrinkGallery } from '@/lib/serveImage';
+import { ensureBilingual } from '@/lib/translateServer';
 import { mapCategoryRow } from '@/lib/rows';
 
 export async function GET() {
@@ -30,11 +31,13 @@ export async function POST(req) {
   try {
     const body = await req.json();
     body.image = await shrinkDataUri(body.image);
+    // Same bilingual guarantee as products: fill the empty language side.
+    await ensureBilingual(body, [['name', 'name_ar']]);
     const mock = db.getMockDb();
     const newCat = {
       id: body.id || Date.now(),
       name: body.name,
-      name_ar: body.name_ar || body.name,
+      name_ar: body.name_ar || '',
       slug: body.slug || body.name.toLowerCase().replace(/\s+/g, '-'),
       icon: body.icon || 'fa-tag',
       sort_order: body.sort_order || mock.categories.length + 1,

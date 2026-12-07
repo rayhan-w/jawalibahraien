@@ -3,6 +3,7 @@ import { requireAdmin, requireSuperadmin, getAdminFromRequest } from '@/lib/auth
 import { logActivity } from '@/lib/activity';
 import db from '@/lib/db';
 import { shrinkDataUri, shrinkGallery } from '@/lib/serveImage';
+import { ensureBilingual, PRODUCT_TEXT_PAIRS } from '@/lib/translateServer';
 import { mapProductRow, pickProductFields, round3 } from '@/lib/rows';
 
 async function findDbProduct(id) {
@@ -68,6 +69,23 @@ export async function PUT(req, { params }) {
           }
         }
       }
+      // Server-side bilingual guarantee (same rule as product create):
+      // judge each text pair on the MERGED row (existing + this update);
+      // if one language is filled and the other is empty, translate it
+      // here and include it in the update. This also backfills older
+      // products the next time they are saved for any reason.
+      {
+        const merged = { ...existing, ...fields };
+        await ensureBilingual(merged, PRODUCT_TEXT_PAIRS);
+        for (const [enKey, arKey] of PRODUCT_TEXT_PAIRS) {
+          if (merged[arKey] && String(merged[arKey]).trim() && String(merged[arKey]) !== String(existing[arKey] ?? '')) {
+            fields[arKey] = merged[arKey];
+          }
+          if (merged[enKey] && String(merged[enKey]).trim() && String(merged[enKey]) !== String(existing[enKey] ?? '')) {
+            fields[enKey] = merged[enKey];
+          }
+        }
+      }
       const keys = Object.keys(fields);
       if (keys.length > 0) {
         const assignments = keys.map((k) => `${k} = ?`).join(', ');
@@ -106,6 +124,7 @@ export async function PUT(req, { params }) {
       updates.category_id = Number(updates.category_id);
     }
     mock.products[idx] = { ...mock.products[idx], ...updates };
+    await ensureBilingual(mock.products[idx], PRODUCT_TEXT_PAIRS);
     await logActivity(getAdminFromRequest(req)?.username, 'product.update', mock.products[idx]?.title || id);
     return NextResponse.json({ success: true, data: mock.products[idx] });
   } catch (err) {

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import db from '@/lib/db';
 import { shrinkDataUri, shrinkGallery } from '@/lib/serveImage';
+import { ensureBilingual } from '@/lib/translateServer';
 import { mapCategoryRow } from '@/lib/rows';
 
 const UPDATABLE = ['name', 'name_ar', 'slug', 'icon', 'sort_order', 'image'];
@@ -31,6 +32,17 @@ export async function PUT(req, { params }) {
       // the stored image bytes. Drop it and keep the existing column.
       if (typeof body.image === 'string' && body.image.startsWith('/api/categories/')) {
         delete body.image;
+      }
+      // Bilingual guarantee for the category name (merged-row rule).
+      {
+        const merged = { ...existing, ...body };
+        await ensureBilingual(merged, [['name', 'name_ar']]);
+        if (merged.name_ar && String(merged.name_ar).trim() && String(merged.name_ar) !== String(existing.name_ar ?? '')) {
+          body.name_ar = merged.name_ar;
+        }
+        if (merged.name && String(merged.name).trim() && String(merged.name) !== String(existing.name ?? '')) {
+          body.name = merged.name;
+        }
       }
       const keys = UPDATABLE.filter((k) => body[k] !== undefined);
       if (keys.length > 0) {

@@ -3,6 +3,7 @@ import { requireAdmin, getAdminFromRequest } from '@/lib/auth';
 import { logActivity } from '@/lib/activity';
 import db from '@/lib/db';
 import { shrinkDataUri, shrinkGallery } from '@/lib/serveImage';
+import { ensureBilingual, PRODUCT_TEXT_PAIRS } from '@/lib/translateServer';
 import { mapProductRow, pickProductFields, round3 } from '@/lib/rows';
 
 // Product list source: the real MySQL DB when configured (db.hasDb), the
@@ -180,11 +181,15 @@ export async function POST(req) {
     const body = await req.json();
     body.image = await shrinkDataUri(body.image);
     if (body.gallery_images !== undefined) body.gallery_images = await shrinkGallery(body.gallery_images);
+    // Server-side guarantee: a new product never saves without Arabic
+    // (the form's browser translation can silently fail on the owner's
+    // network; the API fills any empty language side itself).
+    await ensureBilingual(body, PRODUCT_TEXT_PAIRS);
     const mock = db.getMockDb();
     const newProduct = {
       id: body.id || Date.now(),
       title: body.title,
-      title_ar: body.title_ar || body.title,
+      title_ar: body.title_ar || '',
       brand: body.brand || 'Jawaly',
       sku: body.sku || '',
       price: round3(body.price || 0),
@@ -207,7 +212,7 @@ export async function POST(req) {
       sort_order: body.sort_order || 1,
       views: 1,
       description: body.description || '',
-      description_ar: body.description_ar || body.description || '',
+      description_ar: body.description_ar || '',
     };
 
     if (db.hasDb) {
