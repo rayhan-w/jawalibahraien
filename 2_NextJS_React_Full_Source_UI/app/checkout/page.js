@@ -94,11 +94,16 @@ export default function CheckoutPage() {
       .then((res) => res.json())
       .then((json) => {
         if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-          setPaymentMethods(json.data);
-          // Set default selected method to first active
+          // Client's order: Cash on Delivery first (and pre-selected),
+          // then BenefitPay, then STC Pay, then anything else.
+          const priority = { cod: 0, benefitpay: 1, stcpay: 2 };
+          const sorted = [...json.data].sort(
+            (a, b) => (priority[a.code] ?? 9) - (priority[b.code] ?? 9)
+          );
+          setPaymentMethods(sorted);
           setFormData((prev) => ({
             ...prev,
-            paymentMethod: json.data[0].code || 'benefitpay',
+            paymentMethod: sorted[0].code || 'cod',
           }));
         }
       })
@@ -962,6 +967,18 @@ export default function CheckoutPage() {
                     {/* Additional Payment Info if Selected and Needs TrxID or Account */}
                     {isSelected && (m.account_number || m.iban || m.type === 'mobile_wallet') && (
                       <div style={{ padding: '0 18px 18px', borderTop: '1px dashed #FED7AA', marginTop: '4px', paddingTop: '14px' }}>
+                        {m.code === 'benefitpay' && (
+                          <div style={{ textAlign: 'center', marginBottom: '12px' }}>
+                            <img
+                              src="/benefitpay-qr.svg"
+                              alt="BenefitPay QR code"
+                              style={{ width: '210px', maxWidth: '72%', borderRadius: '10px', border: '1px solid #FED7AA', background: '#FFFFFF' }}
+                            />
+                            <div style={{ fontSize: '12px', color: '#9A3412', marginTop: '6px', fontWeight: '700' }}>
+                              {lang === 'ar' ? 'امسح رمز QR للدفع عبر BenefitPay' : 'Scan the QR code to pay with BenefitPay'}
+                            </div>
+                          </div>
+                        )}
                         <div style={{ background: 'rgba(255,102,0,0.06)', padding: '12px 14px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px' }}>
                           {m.account_number && (
                             <div style={{ fontWeight: '700', color: '#C2410C', marginBottom: '4px' }}>
