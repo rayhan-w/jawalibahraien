@@ -15,7 +15,7 @@ function successResponse(username, role, name, token) {
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
-    maxAge: 86400 * 7,
+    maxAge: 86400 * 30,
   });
   return response;
 }
