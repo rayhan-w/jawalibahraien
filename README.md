@@ -1,10 +1,12 @@
 # Jawali Telecom Bahrain (جوالي تليكوم البحرين)
+
+**Live store:** https://jawalybh.net
 ### Official Next.js & React Full-Stack E-Commerce Platform
 
 [![Next.js](https://img.shields.io/badge/Next.js-15+-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19+-61DAFB?style=for-the-badge&logo=react)](https://reactjs.org/)
-[![Bilingual](https://img.shields.io/badge/Language-English%20%7C%20العربية%20(RTL)-FF6600?style=for-the-badge)](https://jawalibahrain.com)
-[![Payment](https://img.shields.io/badge/Payment-BenefitPay%20%7C%20Cards%20%7C%20COD%20%7C%20Wallets-059669?style=for-the-badge)](https://jawalibahrain.com)
+[![Bilingual](https://img.shields.io/badge/Language-English%20%7C%20العربية%20(RTL)-FF6600?style=for-the-badge)](https://jawalybh.net)
+[![Payment](https://img.shields.io/badge/Payment-BenefitPay%20%7C%20Cards%20%7C%20COD%20%7C%20Wallets-059669?style=for-the-badge)](https://jawalybh.net)
 [![License](https://img.shields.io/badge/License-Proprietary-blue?style=for-the-badge)](LICENSE)
 
 ---
@@ -194,7 +196,7 @@ DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=your_password
 DB_NAME=jawalitelecom
-NEXT_PUBLIC_SITE_URL=https://jawalibahrain.com
+NEXT_PUBLIC_SITE_URL=https://jawalybh.net
 ```
 *(Note: If MySQL is not configured, the platform automatically runs on high-speed resilient mock storage so development and demonstration never break!)*
 
