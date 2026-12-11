@@ -1,10 +1,29 @@
-// Database connection pool with automatic fallback for high availability
+// Database connection pool with automatic fallback for high availability.
+// Dual driver: MySQL (TiDB) by default; Postgres (Prisma) when
+// DB_DRIVER=pg and DATABASE_URL_PG are set. Route SQL stays MySQL-flavoured
+// ('?' placeholders); the pg path translates dialect in translateForPg() and
+// emulates mysql2 result shapes ([rows, fields] / {insertId, affectedRows}).
 import mysql from 'mysql2/promise';
+import pg from 'pg';
+
+const DRIVER =
+  process.env.DB_DRIVER === 'pg' && process.env.DATABASE_URL_PG ? 'pg' : 'mysql';
 
 let pool = null;
+let pgPool = null;
 
-// Only attempt real MySQL connection if host is configured
-if (process.env.DB_HOST || process.env.MYSQL_HOST) {
+if (DRIVER === 'pg') {
+  // Match mysql2 JSON output: DECIMAL and BIGINT come back as numbers.
+  pg.types.setTypeParser(1700, (v) => parseFloat(v)); // NUMERIC
+  pg.types.setTypeParser(20, (v) => parseInt(v, 10)); // BIGINT (ids < 2^53)
+  pg.types.setTypeParser(1082, (v) => v); // DATE as 'YYYY-MM-DD'
+  pgPool = new pg.Pool({
+    connectionString: process.env.DATABASE_URL_PG,
+    max: 5,
+    ssl: { rejectUnauthorized: false },
+  });
+  pgPool.on('error', (err) => console.warn('Postgres pool error:', err.message));
+} else if (process.env.DB_HOST || process.env.MYSQL_HOST) {
   try {
     pool = mysql.createPool({
       host: process.env.DB_HOST || process.env.MYSQL_HOST || 'localhost',
@@ -22,6 +41,39 @@ if (process.env.DB_HOST || process.env.MYSQL_HOST) {
   } catch (err) {
     console.warn('MySQL pool initialization fallback active:', err.message);
   }
+}
+
+function translateForPg(sql) {
+  let s = sql.replace(/`([a-zA-Z_][a-zA-Z0-9_]*)`/g, '"$1"');
+  s = s.replace(/\bCRC32\(/gi, 'md5('); // banner image cache-bust version
+  s = s.replace(/ LIKE /gi, ' ILIKE '); // MySQL LIKE is case-insensitive
+  // The one MySQL upsert in the codebase (settings save).
+  s = s.replace(
+    /ON DUPLICATE KEY UPDATE\s+(\w+)\s*=\s*VALUES\(\1\)/i,
+    'ON CONFLICT (setting_key) DO UPDATE SET $1 = EXCLUDED.$1'
+  );
+  let i = 0;
+  s = s.replace(/\?/g, () => `$${++i}`);
+  return s;
+}
+
+async function pgQuery(executor, sql, params = []) {
+  const trimmed = sql.trim().replace(/;+\s*$/, '');
+  let text = translateForPg(trimmed);
+  const isInsert = /^insert\s/i.test(trimmed);
+  if (
+    isInsert &&
+    !/returning/i.test(text) &&
+    !/^insert\s+into\s+"?settings"?\b/i.test(trimmed)
+  ) {
+    text += ' RETURNING id';
+  }
+  const res = await executor.query(text, params);
+  if (/^(select|with|show)/i.test(trimmed)) return [res.rows, []];
+  return [
+    { insertId: res.rows && res.rows[0] ? res.rows[0].id : null, affectedRows: res.rowCount },
+    [],
+  ];
 }
 
 // Fallback in-memory database mock so Next.js never crashes if MySQL is offline or during SSR
@@ -361,7 +413,13 @@ const mockDb = {
 // Resilient wrapper that safely executes queries or falls back to in-memory store
 const db = {
   async query(sql, params = []) {
-    if (pool) {
+    if (DRIVER === 'pg' && pgPool) {
+      try {
+        return await pgQuery(pgPool, sql, params);
+      } catch (err) {
+        console.warn('Postgres query error, using resilient fallback:', err.message);
+      }
+    } else if (pool) {
       try {
         return await pool.query(sql, params);
       } catch (err) {
@@ -396,17 +454,29 @@ const db = {
     }
     return [[], []];
   },
-  // Strict query: requires a real MySQL pool and THROWS on error instead of
+  // Strict query: requires a real DB pool and THROWS on error instead of
   // silently falling back to the in-memory mock. Used for writes (and reads
   // that must distinguish "DB empty" from "DB unreachable") whenever a real
   // DB is configured, so failures surface honestly instead of vanishing.
   async getConnection() {
+    if (DRIVER === 'pg') {
+      if (!pgPool) throw new Error('Database is not configured');
+      const client = await pgPool.connect();
+      return {
+        query: (sql, params = []) => pgQuery(client, sql, params),
+        release: () => client.release(),
+      };
+    }
     if (!pool) {
       throw new Error('Database is not configured');
     }
     return pool.getConnection();
   },
   async queryStrict(sql, params = []) {
+    if (DRIVER === 'pg') {
+      if (!pgPool) throw new Error('Database is not configured');
+      return pgQuery(pgPool, sql, params);
+    }
     if (!pool) {
       throw new Error('Database is not configured');
     }
@@ -417,7 +487,8 @@ const db = {
   }
 };
 
-export const hasDb = pool !== null;
+export const hasDb = pool !== null || pgPool !== null;
 db.hasDb = hasDb;
+db.driver = DRIVER;
 
 export default db;

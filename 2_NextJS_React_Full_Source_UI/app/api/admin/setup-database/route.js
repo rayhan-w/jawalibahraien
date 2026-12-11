@@ -18,6 +18,12 @@ function splitStatements(sql) {
 }
 
 export async function GET() {
+  if (process.env.DB_DRIVER === 'pg') {
+    return NextResponse.json({
+      success: true,
+      message: 'Running on Postgres (Prisma). Schema is managed by the migrate-to-pg copy; nothing to set up here.',
+    });
+  }
   if (!db.hasDb) {
     return NextResponse.json(
       { success: false, message: 'No database configured. Set DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME (and DB_SSL=true for TiDB Cloud) in Vercel first.' },
