@@ -19,7 +19,9 @@ if (DRIVER === 'pg') {
   pg.types.setTypeParser(1082, (v) => v); // DATE as 'YYYY-MM-DD'
   pgPool = new pg.Pool({
     connectionString: process.env.DATABASE_URL_PG,
-    max: 5,
+    max: 2,
+    idleTimeoutMillis: 10000,
+    connectionTimeoutMillis: 10000,
     ssl: { rejectUnauthorized: false },
   });
   pgPool.on('error', (err) => console.warn('Postgres pool error:', err.message));

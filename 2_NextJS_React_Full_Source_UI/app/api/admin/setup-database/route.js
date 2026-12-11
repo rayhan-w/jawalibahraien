@@ -22,8 +22,9 @@ export async function GET() {
     // Idempotent: CREATE TABLE/INDEX IF NOT EXISTS + trigger refresh.
     // Safe to visit after a deploy that adds indexes; never touches data.
     const { PG_SCHEMA_STATEMENTS } = await import('@/lib/schemaSqlPg');
-    const conn = await db.getConnection();
+    let conn;
     try {
+      conn = await db.getConnection();
       for (const stmt of PG_SCHEMA_STATEMENTS) await conn.query(stmt);
       const [prod] = await conn.query('SELECT COUNT(*) AS c FROM products');
       return NextResponse.json({
@@ -34,7 +35,7 @@ export async function GET() {
     } catch (err) {
       return NextResponse.json({ success: false, message: err.message }, { status: 500 });
     } finally {
-      conn.release();
+      if (conn) conn.release();
     }
   }
   if (!db.hasDb) {
