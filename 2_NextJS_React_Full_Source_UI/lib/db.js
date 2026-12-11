@@ -52,9 +52,24 @@ function translateForPg(sql) {
     /ON DUPLICATE KEY UPDATE\s+(\w+)\s*=\s*VALUES\(\1\)/i,
     'ON CONFLICT (setting_key) DO UPDATE SET $1 = EXCLUDED.$1'
   );
+  // '?' placeholders -> $1..$n, but never a '?' inside a string literal
+  // (e.g. CONCAT('/image?v=', MD5(image)) in list queries).
   let i = 0;
-  s = s.replace(/\?/g, () => `$${++i}`);
-  return s;
+  let out = '';
+  let inStr = false;
+  for (let k = 0; k < s.length; k++) {
+    const ch = s[k];
+    if (ch === "'") {
+      if (inStr && s[k + 1] === "'") { out += "''"; k++; continue; }
+      inStr = !inStr;
+      out += ch;
+    } else if (ch === '?' && !inStr) {
+      out += `$${++i}`;
+    } else {
+      out += ch;
+    }
+  }
+  return out;
 }
 
 async function pgQuery(executor, sql, params = []) {
