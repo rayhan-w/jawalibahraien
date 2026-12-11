@@ -13,7 +13,23 @@ async function loadProducts() {
   const mock = db.getMockDb();
   if (db.hasDb) {
     try {
-      const [rows] = await db.queryStrict('SELECT * FROM products');
+      // Explicit columns, no gallery_images, and image already rewritten
+      // to its versioned /image URL in SQL: SELECT * dragged every
+      // product's base64 photo + gallery out of the DB on each list
+      // request (321 products = tens of MB) even for limit=24.
+      const [rows] = await db.queryStrict(
+        `SELECT id, title, title_ar, brand, sku, price, old_price, cost_price,
+                stock, badge, badge_ar,
+                CASE WHEN image LIKE 'data:%'
+                     THEN CONCAT('/api/products/', id, '/image?v=', MD5(image))
+                     ELSE image END AS image,
+                rating, reviews_count, category_id, sub_category, is_featured,
+                is_bestseller, is_new, is_active, sort_order, views,
+                description, description_ar, short_description,
+                short_description_ar, features, features_ar, warranty, colors,
+                sizes, \`condition\`, created_at, updated_at
+           FROM products`
+      );
       // List payloads must stay light: gallery images are stored as base64
       // data URIs and once made this response ~4.7 MB. The key is OMITTED
       // (not emptied): the admin form treats a missing gallery_images as
@@ -164,11 +180,13 @@ export async function GET(req) {
         return out;
       });
     }
-    return NextResponse.json({
-      success: true,
-      data: page,
-      total: items.length,
-    });
+    const isAdminReq = (req.headers.get('cookie') || '').includes('jawali_admin_token');
+    return NextResponse.json(
+      { success: true, data: page, total: items.length },
+      isAdminReq
+        ? undefined
+        : { headers: { 'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=60' } }
+    );
   } catch (err) {
     return NextResponse.json({ success: false, message: err.message }, { status: 500 });
   }

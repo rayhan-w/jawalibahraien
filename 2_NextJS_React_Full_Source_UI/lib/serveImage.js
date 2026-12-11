@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-const CACHE = 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400';
+const CACHE = 'public, max-age=86400, s-maxage=31536000, stale-while-revalidate=86400';
 
 // Serve an image stored as a data: URI. Large uploads (the client sends
 // 2-3 MB phone PNGs) are downscaled to <=1000px WebP on the fly: raw

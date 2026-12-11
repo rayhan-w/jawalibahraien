@@ -19,10 +19,23 @@ function splitStatements(sql) {
 
 export async function GET() {
   if (process.env.DB_DRIVER === 'pg') {
-    return NextResponse.json({
-      success: true,
-      message: 'Running on Postgres (Prisma). Schema is managed by the migrate-to-pg copy; nothing to set up here.',
-    });
+    // Idempotent: CREATE TABLE/INDEX IF NOT EXISTS + trigger refresh.
+    // Safe to visit after a deploy that adds indexes; never touches data.
+    const { PG_SCHEMA_STATEMENTS } = await import('@/lib/schemaSqlPg');
+    const conn = await db.getConnection();
+    try {
+      for (const stmt of PG_SCHEMA_STATEMENTS) await conn.query(stmt);
+      const [prod] = await conn.query('SELECT COUNT(*) AS c FROM products');
+      return NextResponse.json({
+        success: true,
+        message: 'Postgres schema/indexes are up to date.',
+        counts: { products: Number(prod[0].c) },
+      });
+    } catch (err) {
+      return NextResponse.json({ success: false, message: err.message }, { status: 500 });
+    } finally {
+      conn.release();
+    }
   }
   if (!db.hasDb) {
     return NextResponse.json(

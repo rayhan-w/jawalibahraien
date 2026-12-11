@@ -19,7 +19,13 @@ export async function loadBrands() {
   let products = db.hasDb ? [] : db.getMockDb().products;
   if (db.hasDb) {
     try {
-      const [rows] = await db.query('SELECT brand, image FROM products');
+      const [rows] = await db.query(
+        `SELECT brand,
+                CASE WHEN image LIKE 'data:%'
+                     THEN CONCAT('/api/products/', id, '/image')
+                     ELSE image END AS image
+           FROM products`
+      );
       if (rows && rows.length > 0) products = rows;
     } catch (err) {
       console.warn('brands: product read failed', err.message);
@@ -31,7 +37,11 @@ export async function loadBrands() {
   if (db.hasDb) {
     try {
       const [rows] = await db.query(
-        'SELECT * FROM brands WHERE is_active = 1 ORDER BY sort_order ASC, name ASC'
+        `SELECT id, name, name_ar, slug, sort_order,
+                CASE WHEN logo LIKE 'data:%'
+                     THEN CONCAT('/api/brands/', id, '/logo')
+                     ELSE logo END AS logo
+           FROM brands WHERE is_active = 1 ORDER BY sort_order ASC, name ASC`
       );
       if (rows && rows.length > 0) {
         return rows.map((r) => {

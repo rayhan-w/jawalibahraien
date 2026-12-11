@@ -56,6 +56,10 @@ export const PG_SCHEMA_STATEMENTS = [
      updated_at TIMESTAMP NOT NULL DEFAULT now()
    )`,
   `CREATE INDEX IF NOT EXISTS idx_products_category ON products (category_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_products_active_sort ON products (is_active, sort_order, id)`,
+  `CREATE INDEX IF NOT EXISTS idx_products_created ON products (created_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_products_brand ON products (brand)`,
+  `CREATE INDEX IF NOT EXISTS idx_orders_created ON orders (created_at DESC)`,
   `CREATE TABLE IF NOT EXISTS sub_categories (
      id BIGINT NOT NULL PRIMARY KEY,
      category_id BIGINT NOT NULL,

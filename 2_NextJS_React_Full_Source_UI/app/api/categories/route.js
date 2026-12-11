@@ -10,7 +10,11 @@ export async function GET() {
     if (db.hasDb) {
       try {
         const [rows] = await db.queryStrict(
-          'SELECT * FROM categories ORDER BY sort_order ASC, id ASC'
+          `SELECT id, name, name_ar, slug, icon, sort_order, created_at,
+                CASE WHEN image LIKE 'data:%'
+                     THEN CONCAT('/api/categories/', id, '/image?v=', MD5(image))
+                     ELSE image END AS image
+           FROM categories ORDER BY sort_order ASC, id ASC`
         );
         return NextResponse.json({ success: true, data: rows.map(mapCategoryRow) });
       } catch (err) {
