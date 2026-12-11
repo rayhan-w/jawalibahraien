@@ -10,12 +10,6 @@ export default function MigratePage() {
   const [result, setResult] = useState(null);
 
   async function run() {
-    if (
-      !window.confirm(
-        'Copy ALL data from MySQL to Postgres now? The Postgres copy will be overwritten.'
-      )
-    )
-      return;
     setBusy(true);
     setResult(null);
     try {
