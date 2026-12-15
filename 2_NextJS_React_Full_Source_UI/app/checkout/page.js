@@ -199,29 +199,6 @@ export default function CheckoutPage() {
     try {
       const res = await fetch(`/api/coupons?code=${encodeURIComponent(couponCode.trim())}&total=${subtotal}`);
       const json = await res.json();
-      if (json.success && formData.paymentMethod === 'card') {
-        // Card payment via Tap hosted page. The order exists as
-        // payment_status=pending; it becomes 'paid' only after Tap
-        // confirms server-side. Cart + purchase tracking wait for
-        // the successful return (?payment=success).
-        try {
-          const payRes = await fetch('/api/payments/tap/create', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ orderNumber: json.orderNumber }),
-          });
-          const payJson = await payRes.json();
-          if (payJson.success && payJson.url) {
-            window.location.href = payJson.url;
-            return;
-          }
-          alert(payJson.message || 'Card payment could not be started. Your order is saved — please choose Cash on Delivery or try again.');
-        } catch {
-          alert('Card payment could not be started. Your order is saved — please choose Cash on Delivery or try again.');
-        }
-        setSubmitting(false);
-        return;
-      }
       if (json.success) {
         setCouponDiscount(json.discount || 0);
         setCouponApplied(json.coupon.code);
@@ -320,6 +297,29 @@ export default function CheckoutPage() {
       });
 
       const json = await res.json();
+      if (json.success && formData.paymentMethod === 'card') {
+        // Card payment via Tap hosted page. The order exists as
+        // payment_status=pending; it becomes 'paid' only after Tap
+        // confirms server-side. Cart + purchase tracking wait for
+        // the successful return (?payment=success).
+        try {
+          const payRes = await fetch('/api/payments/tap/create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ orderNumber: json.orderNumber }),
+          });
+          const payJson = await payRes.json();
+          if (payJson.success && payJson.url) {
+            window.location.href = payJson.url;
+            return;
+          }
+          alert(payJson.message || 'Card payment could not be started. Your order is saved — please choose Cash on Delivery or try again.');
+        } catch {
+          alert('Card payment could not be started. Your order is saved — please choose Cash on Delivery or try again.');
+        }
+        setSubmitting(false);
+        return;
+      }
       if (json.success) {
         // Guest asked to save their information: create their account
         // with the checkout details. A failure here (e.g. the phone is
