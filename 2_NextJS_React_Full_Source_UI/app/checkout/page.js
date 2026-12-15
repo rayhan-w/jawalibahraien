@@ -63,6 +63,24 @@ export default function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(null);
 
+  // Return from the Tap card payment page.
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const payment = params.get('payment');
+      if (payment === 'success') {
+        clearCart();
+        setOrderSuccess({ orderNumber: params.get('order') || '', phone: '', total: 0, currency: 'BHD', items: [] });
+        showToast(lang === 'ar' ? 'تم الدفع بنجاح! تم تسجيل طلبك.' : 'Payment successful! Your order is confirmed.');
+        window.history.replaceState({}, '', '/checkout');
+      } else if (payment === 'failed') {
+        showToast(lang === 'ar' ? 'لم يكتمل الدفع. حاول مرة أخرى أو اختر الدفع عند الاستلام.' : 'Payment was not completed. Please try again or choose Cash on Delivery.');
+        window.history.replaceState({}, '', '/checkout');
+      }
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Guest sign-up prompt (client request, 6 Dec): at checkout, ASK the
   // customer "want to save your information? then sign up". Ticking the
   // box + a password creates the account together with the order, so the
@@ -96,7 +114,7 @@ export default function CheckoutPage() {
         if (json.success && Array.isArray(json.data) && json.data.length > 0) {
           // Client's order: Cash on Delivery first (and pre-selected),
           // then BenefitPay, then STC Pay, then anything else.
-          const priority = { cod: 0, benefitpay: 1, stcpay: 2 };
+          const priority = { cod: 0, benefitpay: 1, card: 2, stcpay: 3 };
           const sorted = [...json.data].sort(
             (a, b) => (priority[a.code] ?? 9) - (priority[b.code] ?? 9)
           );
@@ -181,6 +199,29 @@ export default function CheckoutPage() {
     try {
       const res = await fetch(`/api/coupons?code=${encodeURIComponent(couponCode.trim())}&total=${subtotal}`);
       const json = await res.json();
+      if (json.success && formData.paymentMethod === 'card') {
+        // Card payment via Tap hosted page. The order exists as
+        // payment_status=pending; it becomes 'paid' only after Tap
+        // confirms server-side. Cart + purchase tracking wait for
+        // the successful return (?payment=success).
+        try {
+          const payRes = await fetch('/api/payments/tap/create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ orderNumber: json.orderNumber }),
+          });
+          const payJson = await payRes.json();
+          if (payJson.success && payJson.url) {
+            window.location.href = payJson.url;
+            return;
+          }
+          alert(payJson.message || 'Card payment could not be started. Your order is saved — please choose Cash on Delivery or try again.');
+        } catch {
+          alert('Card payment could not be started. Your order is saved — please choose Cash on Delivery or try again.');
+        }
+        setSubmitting(false);
+        return;
+      }
       if (json.success) {
         setCouponDiscount(json.discount || 0);
         setCouponApplied(json.coupon.code);
@@ -445,16 +486,20 @@ export default function CheckoutPage() {
                 {lang === 'ar' ? toArabicNumerals(orderSuccess.orderNumber) : orderSuccess.orderNumber}
               </span>
             </div>
+            {orderSuccess.phone ? (
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
               <span style={{ color: 'var(--text-muted)', fontSize: '14px' }}>{t('phone_number')}:</span>
               <span style={{ fontWeight: '600' }}>{formatNumber(orderSuccess.phone)}</span>
             </div>
+            ) : null}
+            {orderSuccess.total > 0 ? (
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ color: 'var(--text-muted)', fontSize: '14px' }}>{t('total')}:</span>
               <span style={{ fontWeight: '800', fontSize: '16px', color: '#FF6600' }}>
                 {formatPrice(orderSuccess.total)}
               </span>
             </div>
+            ) : null}
           </div>
 
           {/* Feedback & Review Form */}
