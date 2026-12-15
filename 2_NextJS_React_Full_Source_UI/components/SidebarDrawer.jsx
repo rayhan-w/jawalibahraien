@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import { usePathname } from 'next/navigation';
@@ -8,6 +8,15 @@ import { usePathname } from 'next/navigation';
 export default function SidebarDrawer({ storeName = 'Jawaly Telecom' }) {
   const pathname = usePathname();
   const { isSidebarOpen, setIsSidebarOpen, wishlist = [], theme, toggleTheme, lang, toggleLanguage, t, formatNumber } = useCart();
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    if (!isSidebarOpen || categories.length > 0) return;
+    fetch('/api/categories')
+      .then((r) => r.json())
+      .then((d) => { if (Array.isArray(d?.data)) setCategories(d.data); })
+      .catch(() => {});
+  }, [isSidebarOpen, categories.length]);
 
   if (pathname?.startsWith('/admin')) {
     return null;
@@ -109,6 +118,24 @@ export default function SidebarDrawer({ storeName = 'Jawaly Telecom' }) {
               <i className="fa-solid fa-chevron-right"></i>
             </Link>
           </li>
+          {categories.length > 0 && (
+            <>
+              <li style={{ padding: '14px 16px 6px', fontSize: '12px', fontWeight: '800', letterSpacing: '0.6px', textTransform: 'uppercase', color: '#FF6600' }}>
+                {t('all_categories')}
+              </li>
+              {categories.map((cat) => (
+                <li key={cat.id}>
+                  <Link href={`/products?category=${cat.slug}`} onClick={() => setIsSidebarOpen(false)}>
+                    <span>
+                      <i className={`fa-solid ${typeof cat.icon === 'string' && cat.icon.startsWith('fa-') ? cat.icon : 'fa-layer-group'}`}></i>
+                      {lang === 'ar' && cat.name_ar ? cat.name_ar : cat.name}
+                    </span>
+                    <i className="fa-solid fa-chevron-right"></i>
+                  </Link>
+                </li>
+              ))}
+            </>
+          )}
           <li>
             <Link href="/track-order" onClick={() => setIsSidebarOpen(false)}>
               <span><i className="fa-solid fa-truck-fast"></i> {t('track_order')}</span>

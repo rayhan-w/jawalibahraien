@@ -1889,6 +1889,7 @@ body.dark-theme .product-card button:disabled {
   .checkout-summary-sidebar {
     position: static !important;
     top: auto !important;
+    order: -1;
   }
   .cart-layout-grid {
     grid-template-columns: 1fr !important;

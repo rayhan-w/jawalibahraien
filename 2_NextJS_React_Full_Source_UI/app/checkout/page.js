@@ -585,7 +585,7 @@ export default function CheckoutPage() {
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '30px', alignItems: 'flex-start' }}>
+      <div className="checkout-form-grid" style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '30px', alignItems: 'flex-start' }}>
         {/* Left Form */}
         <form onSubmit={handleSubmitOrder} style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
           {/* Customer Details Box */}
@@ -702,7 +702,7 @@ export default function CheckoutPage() {
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div className="form-grid-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '6px' }}>
                     {t('select_governorate')} *
@@ -1046,7 +1046,7 @@ export default function CheckoutPage() {
         </form>
 
         {/* Right Order Summary & Cart Items */}
-        <div style={{ position: 'sticky', top: '90px' }}>
+        <div className="checkout-summary-sidebar" style={{ position: 'sticky', top: '90px' }}>
           <div
             style={{
               background: 'var(--card-bg)',
