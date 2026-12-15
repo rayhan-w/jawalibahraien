@@ -1883,8 +1883,18 @@ body.dark-theme .product-card button:disabled {
     border-radius: 6px !important;
   }
   .checkout-form-grid {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     gap: 20px !important;
+    max-width: 100%;
+  }
+  .checkout-form-grid > * {
+    min-width: 0 !important;
+    max-width: 100%;
+  }
+  .checkout-form-grid input,
+  .checkout-form-grid select,
+  .checkout-form-grid textarea {
+    max-width: 100%;
   }
   .checkout-summary-sidebar {
     position: static !important;
