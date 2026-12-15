@@ -43,7 +43,7 @@ export async function createTapCharge(order) {
         email: order.customer_email || 'Jawaly.wll@gmail.com',
         phone: { country_code: '973', number: phoneNumber },
       },
-      source: { id: 'src_card' },
+      source: { id: 'src_all' },
       redirect: { url: `${SITE_URL}/api/payments/tap/callback` },
       post: { url: `${SITE_URL}/api/payments/tap/webhook` },
     }),
