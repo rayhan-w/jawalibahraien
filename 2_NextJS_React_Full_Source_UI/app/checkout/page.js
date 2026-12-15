@@ -1010,7 +1010,7 @@ export default function CheckoutPage() {
                     </label>
 
                     {/* Additional Payment Info if Selected and Needs TrxID or Account */}
-                    {isSelected && (m.account_number || m.iban || m.type === 'mobile_wallet') && (
+                    {isSelected && m.code !== 'card' && m.type !== 'gateway' && (m.account_number || m.iban || m.type === 'mobile_wallet') && (
                       <div style={{ padding: '0 18px 18px', borderTop: '1px dashed #FED7AA', marginTop: '4px', paddingTop: '14px' }}>
                         {m.code === 'benefitpay' && (
                           <div style={{ textAlign: 'center', marginBottom: '12px' }}>
