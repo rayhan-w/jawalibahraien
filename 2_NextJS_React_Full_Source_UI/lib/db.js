@@ -364,7 +364,7 @@ const mockDb = {
     },
     {
       id: 'credit_card',
-      name: 'Debit & Credit Cards (Visa / Mastercard)',
+      name: 'Online Payment (BenefitPay / Apple Pay / Card)',
       name_ar: 'بطاقات مدى والائتمان (فيزا / ماستركارد)',
       code: 'card',
       type: 'gateway',
