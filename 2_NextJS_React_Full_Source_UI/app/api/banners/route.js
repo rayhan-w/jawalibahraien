@@ -9,7 +9,7 @@ export async function GET() {
     if (db.hasDb) {
       try {
         const [rows] = await db.queryStrict('SELECT * FROM banners ORDER BY sort_order ASC, id ASC');
-        return NextResponse.json({ success: true, data: rows.map(mapBannerRow) });
+        return NextResponse.json({ success: true, data: rows.map(mapBannerRow) }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } });
       } catch (err) {
         console.warn('banners: DB read failed, using in-memory data:', err.message);
       }

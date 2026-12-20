@@ -78,7 +78,7 @@ export async function GET(req) {
         data: rows.map((r) => ({ ...r, logo_url: publicLogo(r) })),
       });
     }
-    return NextResponse.json({ success: true, data: await loadBrands() });
+    return NextResponse.json({ success: true, data: await loadBrands() }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } });
   } catch (err) {
     return NextResponse.json({ success: false, message: err.message }, { status: 500 });
   }

@@ -16,7 +16,7 @@ export async function GET() {
                      ELSE image END AS image
            FROM categories ORDER BY sort_order ASC, id ASC`
         );
-        return NextResponse.json({ success: true, data: rows.map(mapCategoryRow) });
+        return NextResponse.json({ success: true, data: rows.map(mapCategoryRow) }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } });
       } catch (err) {
         console.warn('categories: DB read failed, using in-memory data:', err.message);
       }

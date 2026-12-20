@@ -15,7 +15,7 @@ export async function GET() {
       const mock = db.getMockDb().settings;
       Object.assign(settingsObj, mock);
     }
-    return NextResponse.json({ success: true, data: settingsObj });
+    return NextResponse.json({ success: true, data: settingsObj }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } });
   } catch (err) {
     return NextResponse.json({ success: true, data: db.getMockDb().settings });
   }

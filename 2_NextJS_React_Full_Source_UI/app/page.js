@@ -15,7 +15,7 @@ import ProductSlider from '@/components/ProductSlider';
 import HomeBranches from '@/components/HomeBranches';
 import { brandsFromProducts } from '@/lib/brand';
 
-export const revalidate = 60;
+export const revalidate = 180;
 
 const PRODUCT_CARD_FIELDS = `
   p.id, p.title, p.title_ar, p.brand, p.price, p.old_price, p.stock, 
