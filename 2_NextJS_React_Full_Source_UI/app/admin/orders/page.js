@@ -818,7 +818,7 @@ export default function AdminOrdersPage() {
               {/* Header */}
               <div style={{ textAlign: 'center', borderBottom: '2px dashed #000', paddingBottom: '15px', marginBottom: '15px' }}>
                 <h2 style={{ margin: 0, fontSize: '22px', fontWeight: '800' }}>Jawaly Bahrain</h2>
-                <p style={{ margin: '3px 0', fontSize: '13px' }}>বাইপাস রোড, রামগঞ্জ টাওয়ারের সামনে, রামগঞ্জ, লক্ষ্মীপুর | Phone: 01339893391</p>
+                <p style={{ margin: '3px 0', fontSize: '13px' }}>Avenue 29, Restaurant Road, Arad, Bahrain | Phone: +973 1767 0616</p>
                 <span style={{ fontSize: '12px', fontWeight: '700', border: '1px solid #000', padding: '2px 8px', borderRadius: '4px' }}>OFFICIAL INVOICE / CASH MEMO</span>
               </div>
 
@@ -871,7 +871,7 @@ export default function AdminOrdersPage() {
               {/* Summary */}
               <div style={{ borderTop: '1px solid #000', paddingTop: '10px', fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '4px', textAlign: 'right' }}>
                 <div>Subtotal: {Number(selectedInvoice.subtotal).toLocaleString('en-US')} BHD</div>
-                <div>Shipping Fee: {Number(selectedInvoice.delivery_charge || 1.5).toLocaleString('en-US')} BHD</div>
+                <div>Shipping Fee: {Number(selectedInvoice.delivery_charge ?? 0).toLocaleString('en-US')} BHD</div>
                 {selectedInvoice.coupon_discount > 0 && (
                   <div style={{ color: '#059669', fontWeight: '600' }}>
                     Coupon Discount ({selectedInvoice.coupon_code || ''}): -{Number(selectedInvoice.coupon_discount).toLocaleString('en-US')} BHD

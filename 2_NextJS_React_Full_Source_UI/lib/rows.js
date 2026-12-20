@@ -193,6 +193,7 @@ export function mapOrderRow(row) {
     }
   }
   if (!Array.isArray(out.items)) out.items = out.items || [];
+  out.customer_address = [out.address, out.city, out.district, out.country].filter(Boolean).join(', ');
   if (out.created_at instanceof Date) out.created_at = out.created_at.toISOString();
   if (out.updated_at instanceof Date) out.updated_at = out.updated_at.toISOString();
   return out;
