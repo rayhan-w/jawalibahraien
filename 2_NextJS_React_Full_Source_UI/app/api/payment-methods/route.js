@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import db from '@/lib/db';
 import { mapPaymentMethodRow } from '@/lib/rows';
 
+export const revalidate = 30;
+
 export async function GET() {
   try {
     if (db.hasDb) {

@@ -5,6 +5,8 @@ import { shrinkDataUri, shrinkGallery } from '@/lib/serveImage';
 import { ensureBilingual } from '@/lib/translateServer';
 import { mapCategoryRow } from '@/lib/rows';
 
+export const revalidate = 60;
+
 export async function GET() {
   try {
     if (db.hasDb) {

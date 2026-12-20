@@ -3,6 +3,8 @@ import db from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
 import { brandsFromProducts, brandSlug } from '@/lib/brand';
 
+export const revalidate = 60;
+
 // Brands with logos. Source of truth is the `brands` table (managed from
 // Admin → Brands); product counts are merged in by brand slug. If the table
 // is empty/missing, brands are derived from products (previous behaviour).

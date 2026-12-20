@@ -4,6 +4,8 @@ import db from '@/lib/db';
 import { shrinkDataUri, shrinkGallery } from '@/lib/serveImage';
 import { mapBannerRow } from '@/lib/rows';
 
+export const revalidate = 60;
+
 export async function GET() {
   try {
     if (db.hasDb) {
