@@ -24,7 +24,7 @@ export async function loadBrands() {
       const [rows] = await db.query(
         `SELECT brand,
                 CASE WHEN image LIKE 'data:%'
-                     THEN CONCAT('/api/products/', id, '/image')
+                     THEN CONCAT('/api/products/', id, '/image?v=', MD5(image))
                      ELSE image END AS image
            FROM products`
       );

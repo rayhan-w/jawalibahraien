@@ -2,7 +2,7 @@ import React, { Suspense } from 'react';
 import pool from '@/lib/db';
 import ProductsClient from './ProductsClient';
 
-export const revalidate = 180;
+export const revalidate = 300;
 
 async function getInitialCatalogData() {
   try {

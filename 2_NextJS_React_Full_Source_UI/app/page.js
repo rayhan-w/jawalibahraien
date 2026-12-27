@@ -15,13 +15,13 @@ import ProductSlider from '@/components/ProductSlider';
 import HomeBranches from '@/components/HomeBranches';
 import { brandsFromProducts } from '@/lib/brand';
 
-export const revalidate = 180;
+export const revalidate = 300;
 
 const PRODUCT_CARD_FIELDS = `
   p.id, p.title, p.title_ar, p.brand, p.price, p.old_price, p.stock, 
   p.badge, p.badge_ar,
   CASE 
-    WHEN p.image LIKE 'data:%' THEN CONCAT('/api/products/', p.id, '/image') 
+    WHEN p.image LIKE 'data:%' THEN CONCAT('/api/products/', p.id, '/image?v=', MD5(p.image)) 
     ELSE COALESCE(p.image, '/logo.PNG') 
   END AS image, 
   p.rating, p.reviews_count, p.condition, 

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import pool from '@/lib/db';
 import ProductDetailClientView from '@/components/ProductDetailClientView';
 
-export const revalidate = 180;
+export const revalidate = 300;
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://jawalibahrain.com';
 
