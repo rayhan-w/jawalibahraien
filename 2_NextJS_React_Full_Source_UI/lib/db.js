@@ -19,8 +19,8 @@ if (DRIVER === 'pg') {
   pg.types.setTypeParser(1082, (v) => v); // DATE as 'YYYY-MM-DD'
   pgPool = new pg.Pool({
     connectionString: process.env.DATABASE_URL_PG,
-    max: 2,
-    idleTimeoutMillis: 10000,
+    max: 1,
+    idleTimeoutMillis: 5000,
     connectionTimeoutMillis: 10000,
     ssl: { rejectUnauthorized: false },
   });

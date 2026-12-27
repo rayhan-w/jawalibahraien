@@ -245,9 +245,9 @@ async function getHomepageSettings() {
 async function getBanners() {
   try {
     const [banners] = await pool.query(
-      `SELECT id, badge, title, subtitle, cta_primary, cta_primary_link, cta_secondary, cta_secondary_link, 
+      `SELECT id, badge, title, subtitle, button_text AS cta_primary, link AS cta_primary_link, 
               CASE WHEN image LIKE 'data:%' THEN CONCAT('/api/banners/', id, '/image?v=', CRC32(image)) ELSE image END AS image, 
-              alt, sort_order 
+              title AS alt, sort_order 
        FROM banners 
        WHERE is_active = 1 
        ORDER BY sort_order ASC, id DESC`
