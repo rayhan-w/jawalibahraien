@@ -27,6 +27,7 @@ export default function ProductViewCounter({ productId, initialViews = 0 }) {
       .catch((err) => console.error('Error tracking view:', err));
   }, [productId]);
 
+  return null; // views hidden on storefront until counts build up
   return (
     <div
       className="product-view-counter-badge"

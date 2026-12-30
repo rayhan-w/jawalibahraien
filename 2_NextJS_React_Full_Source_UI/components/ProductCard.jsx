@@ -120,16 +120,15 @@ export default function ProductCard({ product }) {
 
       {/* Card Content */}
       <div className="card-content">
+        {Number(product.reviews_count) > 0 && Number(product.rating) > 0 && (
         <div className="card-rating" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <i className="fa-solid fa-star" style={{ color: '#F59E0B' }}></i>
-            <span>{formatNumber(product.rating || '4.8')}</span>
-            <span className="rating-count">({formatNumber(product.reviews_count || 12)})</span>
+            <span>{formatNumber(Number(product.rating).toFixed(1))}</span>
+            <span className="rating-count">({formatNumber(product.reviews_count)})</span>
           </div>
-          <span style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>
-            {formatNumber(product.views || 24)} {t('views')}
-          </span>
         </div>
+        )}
 
         <h3 className="product-title" title={productTitle}>
           {productTitle}

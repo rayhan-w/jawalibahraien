@@ -18,7 +18,14 @@ export async function GET(req) {
         }
         sql += ' ORDER BY created_at DESC';
         const [rows] = await db.queryStrict(sql, params);
-        return NextResponse.json({ success: true, data: rows.map(mapReviewRow) });
+        const reviews = rows.map(mapReviewRow);
+        const totalReviews = reviews.length;
+        const averageRating = totalReviews ? reviews.reduce((s, r) => s + Number(r.rating || 0), 0) / totalReviews : 0;
+        const distribution = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+        reviews.forEach((r) => { const k = Math.round(Number(r.rating || 0)); if (distribution[k] !== undefined) distribution[k]++; });
+        const percentage = {};
+        Object.keys(distribution).forEach((k) => { percentage[k] = totalReviews ? Math.round((distribution[k] / totalReviews) * 100) : 0; });
+        return NextResponse.json({ success: true, data: reviews, reviews, totalReviews, averageRating, distribution, percentage });
       } catch (err) {
         console.warn('reviews: DB read failed, using in-memory data:', err.message);
       }

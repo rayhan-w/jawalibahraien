@@ -24,7 +24,9 @@ const PRODUCT_CARD_FIELDS = `
     WHEN p.image LIKE 'data:%' THEN CONCAT('/api/products/', p.id, '/image?v=', MD5(p.image)) 
     ELSE COALESCE(p.image, '/logo.PNG') 
   END AS image, 
-  p.rating, p.reviews_count, p.condition, 
+  (SELECT COALESCE(AVG(rating),0) FROM reviews WHERE product_id = p.id AND status = 'approved') AS rating,
+  (SELECT COUNT(*) FROM reviews WHERE product_id = p.id AND status = 'approved') AS reviews_count,
+  p.condition, 
   p.category_id, p.sub_category, p.is_featured, p.is_bestseller, p.is_new, p.sort_order,
   COALESCE(p.views, 0) AS views
 `;

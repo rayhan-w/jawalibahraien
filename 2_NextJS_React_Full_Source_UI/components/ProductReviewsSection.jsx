@@ -2,12 +2,12 @@
 
 import React, { useState, useEffect } from 'react';
 
-export default function ProductReviewsSection({ productId, initialRating = 4.8, initialReviewsCount = 0 }) {
+export default function ProductReviewsSection({ productId, initialRating = 0, initialReviewsCount = 0 }) {
   const [reviewsData, setReviewsData] = useState({
     averageRating: initialRating,
     totalReviews: initialReviewsCount,
     distribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
-    percentage: { 5: 75, 4: 20, 3: 5, 2: 0, 1: 0 },
+    percentage: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
     reviews: [],
   });
   const [loading, setLoading] = useState(true);

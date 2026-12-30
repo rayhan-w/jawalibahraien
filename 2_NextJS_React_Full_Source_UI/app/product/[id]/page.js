@@ -15,7 +15,10 @@ async function getProduct(id) {
          p.stock, p.badge, p.badge_ar,
          CASE WHEN p.image LIKE 'data:%' THEN CONCAT('/api/products/', p.id, '/image') ELSE COALESCE(p.image, '/logo.PNG') END AS image,
          p.gallery_images, p.description, p.description_ar, p.is_featured, p.is_bestseller, p.is_new, p.is_active, 
-         p.created_at, p.condition, p.rating, p.reviews_count, p.features, p.features_ar, p.warranty, 
+         p.created_at, p.condition,
+         (SELECT COALESCE(AVG(rating),0) FROM reviews WHERE product_id = p.id AND status = 'approved') AS rating,
+         (SELECT COUNT(*) FROM reviews WHERE product_id = p.id AND status = 'approved') AS reviews_count,
+         p.features, p.features_ar, p.warranty, 
          p.colors, p.sizes, p.short_description, p.short_description_ar, COALESCE(p.views, 0) AS views,
          c.name AS category_name, c.name_ar AS category_name_ar, c.slug AS category_slug 
        FROM products p
@@ -80,7 +83,9 @@ async function getRelatedProducts(categoryId, currentId) {
       `SELECT 
          id, title, title_ar, brand, price, old_price, stock, badge, badge_ar,
          CASE WHEN image LIKE 'data:%' THEN CONCAT('/api/products/', id, '/image') ELSE COALESCE(image, '/logo.PNG') END AS image,
-         rating, reviews_count, condition, category_id, is_featured, is_bestseller, is_new
+         (SELECT COALESCE(AVG(rating),0) FROM reviews WHERE product_id = products.id AND status = 'approved') AS rating,
+         (SELECT COUNT(*) FROM reviews WHERE product_id = products.id AND status = 'approved') AS reviews_count,
+         condition, category_id, is_featured, is_bestseller, is_new
        FROM products 
        WHERE category_id = ? AND id != ? AND (is_active = 1 OR is_active IS NULL)
        LIMIT 4`,
@@ -132,11 +137,11 @@ export default async function ProductDetailPage({ params }) {
         name: 'Jawaly Bahrain',
       },
     },
-    aggregateRating: {
+    ...(Number(product.reviews_count) > 0 ? { aggregateRating: {
       '@type': 'AggregateRating',
-      ratingValue: product.rating ? parseFloat(product.rating) : 4.8,
-      reviewCount: product.reviews_count ? parseInt(product.reviews_count, 10) : 15,
-    },
+      ratingValue: parseFloat(product.rating),
+      reviewCount: parseInt(product.reviews_count, 10),
+    } } : {}),
   };
 
   return (

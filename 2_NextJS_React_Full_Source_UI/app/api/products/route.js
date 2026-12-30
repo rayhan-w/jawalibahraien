@@ -23,7 +23,9 @@ async function loadProducts() {
                 CASE WHEN image LIKE 'data:%'
                      THEN CONCAT('/api/products/', id, '/image?v=', MD5(image))
                      ELSE image END AS image,
-                rating, reviews_count, category_id, sub_category, is_featured,
+                (SELECT COALESCE(AVG(rating),0) FROM reviews WHERE product_id = products.id AND status = 'approved') AS rating,
+                (SELECT COUNT(*) FROM reviews WHERE product_id = products.id AND status = 'approved') AS reviews_count,
+                category_id, sub_category, is_featured,
                 is_bestseller, is_new, is_active, sort_order, views,
                 description, description_ar, short_description,
                 short_description_ar, features, features_ar, warranty, colors,
@@ -216,19 +218,15 @@ export async function POST(req) {
       stock: Number(body.stock || 10),
       badge: body.badge || '',
       image: body.image || '/logo.PNG',
-      rating: body.rating !== undefined && body.rating !== '' && body.rating !== null
-        ? Number(body.rating)
-        : 4.8,
-      reviews_count: body.reviews_count !== undefined && body.reviews_count !== '' && body.reviews_count !== null
-        ? Number(body.reviews_count)
-        : 0,
+      rating: 0,
+      reviews_count: 0,
       category_id: body.category_id ? Number(body.category_id) : 1,
       sub_category: body.sub_category || '',
       is_featured: body.is_featured ? 1 : 0,
       is_bestseller: body.is_bestseller ? 1 : 0,
       is_new: body.is_new ? 1 : 0,
       sort_order: body.sort_order || 1,
-      views: 1,
+      views: 0,
       description: body.description || '',
       description_ar: body.description_ar || '',
     };
