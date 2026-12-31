@@ -1,13 +1,13 @@
-import React from 'react';
+import React, { cache } from 'react';
 import { notFound } from 'next/navigation';
 import pool from '@/lib/db';
 import ProductDetailClientView from '@/components/ProductDetailClientView';
 
-export const revalidate = 300;
+export const revalidate = 900;
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://jawalibahrain.com';
 
-async function getProduct(id) {
+const getProduct = cache(async (id) => {
   try {
     const [rows] = await pool.query(
       `SELECT 
@@ -32,7 +32,7 @@ async function getProduct(id) {
     console.error('Error fetching product:', e);
     return null;
   }
-}
+});
 
 export async function generateMetadata({ params }) {
   const { id } = await params;

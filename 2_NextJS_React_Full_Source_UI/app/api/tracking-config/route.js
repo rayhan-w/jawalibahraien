@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import db from '@/lib/db';
 
+export const revalidate = 300;
+
 function toBool(value, defaultValue = true) {
   if (value === undefined || value === null || value === '') return defaultValue;
   if (value === true || value === 'true' || value === '1' || value === 1) return true;
@@ -32,5 +34,5 @@ export async function GET() {
       pixel_id: settingsObj.tracking_pixel_id ? String(settingsObj.tracking_pixel_id).trim() : '',
       browser_events_enabled: toBool(settingsObj.tracking_browser_enabled, true),
     },
-  });
+  }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900' } });
 }

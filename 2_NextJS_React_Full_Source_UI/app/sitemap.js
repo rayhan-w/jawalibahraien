@@ -2,7 +2,7 @@ import pool from '@/lib/db';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://jawalibahrain.com';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 export default async function sitemap() {
   const staticRoutes = [

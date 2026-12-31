@@ -3,7 +3,7 @@ import db from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
 import { brandsFromProducts, brandSlug } from '@/lib/brand';
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 // Brands with logos. Source of truth is the `brands` table (managed from
 // Admin → Brands); product counts are merged in by brand slug. If the table
@@ -80,7 +80,7 @@ export async function GET(req) {
         data: rows.map((r) => ({ ...r, logo_url: publicLogo(r) })),
       });
     }
-    return NextResponse.json({ success: true, data: await loadBrands() }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } });
+    return NextResponse.json({ success: true, data: await loadBrands() }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900' } });
   } catch (err) {
     return NextResponse.json({ success: false, message: err.message }, { status: 500 });
   }

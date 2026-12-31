@@ -3,7 +3,7 @@ import { getAdminFromRequest, requireAdmin, requireSuperadmin } from '@/lib/auth
 import { logActivity } from '@/lib/activity';
 import db from '@/lib/db';
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export async function GET() {
   try {
@@ -17,7 +17,7 @@ export async function GET() {
       const mock = db.getMockDb().settings;
       Object.assign(settingsObj, mock);
     }
-    return NextResponse.json({ success: true, data: settingsObj }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } });
+    return NextResponse.json({ success: true, data: settingsObj }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900' } });
   } catch (err) {
     return NextResponse.json({ success: true, data: db.getMockDb().settings });
   }

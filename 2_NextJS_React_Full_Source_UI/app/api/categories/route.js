@@ -5,7 +5,7 @@ import { shrinkDataUri, shrinkGallery } from '@/lib/serveImage';
 import { ensureBilingual } from '@/lib/translateServer';
 import { mapCategoryRow } from '@/lib/rows';
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export async function GET() {
   try {
@@ -18,7 +18,7 @@ export async function GET() {
                      ELSE image END AS image
            FROM categories ORDER BY sort_order ASC, id ASC`
         );
-        return NextResponse.json({ success: true, data: rows.map(mapCategoryRow) }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } });
+        return NextResponse.json({ success: true, data: rows.map(mapCategoryRow) }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900' } });
       } catch (err) {
         console.warn('categories: DB read failed, using in-memory data:', err.message);
       }

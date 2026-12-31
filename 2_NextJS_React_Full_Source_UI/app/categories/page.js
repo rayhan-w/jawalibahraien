@@ -3,7 +3,7 @@ import Link from 'next/link';
 import pool from '@/lib/db';
 import { imgVersion } from '@/lib/rows';
 
-export const revalidate = 60;
+export const revalidate = 900;
 
 export const metadata = {
   title: 'All Categories | Jawaly Bahrain',

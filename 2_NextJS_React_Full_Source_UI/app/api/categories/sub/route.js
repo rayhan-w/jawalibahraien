@@ -5,19 +5,22 @@ import { mapSubCategoryRow } from '@/lib/rows';
 
 // Sub-categories live in the shared mock (db.getMockDb().subCategories) in
 // mock mode and in the sub_categories table when a real DB is configured.
-export async function GET() {
+export async function GET(req) {
+  const cacheHeaders = (req?.headers.get('cookie') || '').includes('jawali_admin_token')
+    ? undefined
+    : { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900' } };
   try {
     if (db.hasDb) {
       try {
         const [rows] = await db.queryStrict(
           'SELECT * FROM sub_categories ORDER BY sort_order ASC, id ASC'
         );
-        return NextResponse.json({ success: true, data: rows.map(mapSubCategoryRow) });
+        return NextResponse.json({ success: true, data: rows.map(mapSubCategoryRow) }, cacheHeaders);
       } catch (err) {
         console.warn('sub-categories: DB read failed, using in-memory data:', err.message);
       }
     }
-    return NextResponse.json({ success: true, data: db.getMockDb().subCategories });
+    return NextResponse.json({ success: true, data: db.getMockDb().subCategories }, cacheHeaders);
   } catch (err) {
     return NextResponse.json({ success: false, message: err.message }, { status: 500 });
   }

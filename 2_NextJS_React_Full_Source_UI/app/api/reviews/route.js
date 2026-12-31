@@ -25,7 +25,7 @@ export async function GET(req) {
         reviews.forEach((r) => { const k = Math.round(Number(r.rating || 0)); if (distribution[k] !== undefined) distribution[k]++; });
         const percentage = {};
         Object.keys(distribution).forEach((k) => { percentage[k] = totalReviews ? Math.round((distribution[k] / totalReviews) * 100) : 0; });
-        return NextResponse.json({ success: true, data: reviews, reviews, totalReviews, averageRating, distribution, percentage });
+        return NextResponse.json({ success: true, data: reviews, reviews, totalReviews, averageRating, distribution, percentage }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900' } });
       } catch (err) {
         console.warn('reviews: DB read failed, using in-memory data:', err.message);
       }
@@ -35,7 +35,7 @@ export async function GET(req) {
     if (productId) {
       approved = approved.filter((r) => r.product_id?.toString() === productId?.toString());
     }
-    return NextResponse.json({ success: true, data: approved });
+    return NextResponse.json({ success: true, data: approved }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900' } });
   } catch (err) {
     return NextResponse.json({ success: false, message: err.message }, { status: 500 });
   }

@@ -4,14 +4,14 @@ import db from '@/lib/db';
 import { shrinkDataUri, shrinkGallery } from '@/lib/serveImage';
 import { mapBannerRow } from '@/lib/rows';
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export async function GET() {
   try {
     if (db.hasDb) {
       try {
         const [rows] = await db.queryStrict('SELECT * FROM banners ORDER BY sort_order ASC, id ASC');
-        return NextResponse.json({ success: true, data: rows.map(mapBannerRow) }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } });
+        return NextResponse.json({ success: true, data: rows.map(mapBannerRow) }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900' } });
       } catch (err) {
         console.warn('banners: DB read failed, using in-memory data:', err.message);
       }

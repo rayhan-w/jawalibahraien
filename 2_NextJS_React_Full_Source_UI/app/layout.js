@@ -8,6 +8,7 @@ import WishlistDrawer from '@/components/WishlistDrawer';
 import Toast from '@/components/Toast';
 import TrackingScripts from '@/components/TrackingScripts';
 import db from '@/lib/db';
+import { unstable_cache } from 'next/cache';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://jawalibahrain.com';
 
@@ -76,7 +77,7 @@ export const metadata = {
   },
 };
 
-async function getDomainVerification() {
+const getDomainVerification = unstable_cache(async () => {
   try {
     const [rows] = await db.query(
       "SELECT setting_value FROM settings WHERE setting_key = 'facebook_domain_verification'"
@@ -86,7 +87,7 @@ async function getDomainVerification() {
     }
   } catch (e) {}
   return 'geq73wy8k8tnl26k28agvpb8usr4x6';
-}
+}, ['fb-domain-verification'], { revalidate: 3600 });
 
 export default async function RootLayout({ children }) {
   const fbDomainVerification = await getDomainVerification();

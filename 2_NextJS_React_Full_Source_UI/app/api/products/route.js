@@ -187,7 +187,7 @@ export async function GET(req) {
       { success: true, data: page, total: items.length },
       isAdminReq
         ? undefined
-        : { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } }
+        : { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900' } }
     );
   } catch (err) {
     return NextResponse.json({ success: false, message: err.message }, { status: 500 });
